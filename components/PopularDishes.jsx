@@ -76,7 +76,7 @@ const dishes = [
     },
     {
         name: 'Um Ali',
-        image: "https://res.cloudinary.com/doigzeztt/image/upload/v1736789016/Caltec_Customers/133.jpg",
+        image: 'https://res.cloudinary.com/doigzeztt/image/upload/v1736789016/Caltec_Customers/133.jpg',
         ingredients: ['Puff', 'Milk', 'Nuts'],
         price: '0.8 AED',
     },
@@ -91,12 +91,12 @@ export default function PopularDishes() {
         <div className='mx-auto py-12'>
             <div className='text-center mb-8'>
                 <p className='text-red-600 font-semibold mb-2'>
-                    - SPECIALS CHOICE -
+                    - POPULAR DISHES -
                 </p>
                 <h2
                     className={`text-4xl md:text-5xl font-bold text-gray-900 ${pangaiaBold.className}`}
                 >
-                    Popular Dishes
+                    Dine-in
                 </h2>
             </div>
             <div
