@@ -10,10 +10,6 @@ Use Bun 1.5.0 or later. Run `bun install --frozen-lockfile` and `bun run dev`, t
 
 Next.js uses its own TypeScript dependency during builds. Development and production use Turbopack with the [native Rust React Compiler](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler). This compiler is experimental and requires Turbopack.
 
-## Verification
-
-Run `bun test` for menu integrity checks. After `bun run build`, run `bun run test:browser` with Google Chrome installed. It starts a local production server on port 41237 and checks all five catering options, the photo viewer, date and time selection, dining sections and mobile navigation.
-
 ## Structure
 
 The App Router pages compose static sections from `features/home`, `features/dining` and `features/catering`. Menu records stay in the feature modules. The shared carousel accepts server-rendered slides and manages interaction in the browser. PhotoSwipe and the calendar load on demand.

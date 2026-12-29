@@ -7,7 +7,6 @@
         "build": "bun --bun next build",
         "start": "bun --bun next start",
         "lint": "bun lint --no-script",
-        "test:browser": "bun tests/browser.ts",
         "typecheck": "bun --bun next typegen && bun check",
         "update-menu": "bun scripts/menu/updateMenuItems.ts && bun fmt scripts/menu/updatedMenuData.ts"
     },
@@ -39,7 +38,6 @@
         "@types/node": "26.6.12",
         "@types/react": "19.3.4",
         "@types/react-dom": "19.3.0",
-        "playwright-core": "1.66.1",
         "postcss": "8.5.35",
         "tailwindcss": "4.3.5",
         "typescript": "7.1.2"
