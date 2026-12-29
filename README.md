@@ -1,6 +1,6 @@
 # Bait Al Ayawed
 
-Use Bun 1.5.0 or later. Run `bun install --frozen-lockfile` and `bun run dev`, then open [localhost:3000](http://localhost:3000).
+Use Node.js 26 LTS and Bun 1.5.0 or later. Run `bun install --frozen-lockfile` and `bun run dev`, then open [localhost:3000](http://localhost:3000).
 
 - `bun lint` runs Bun's built-in linter.
 - `bun check` checks TypeScript. On a fresh clone, run `bun run typecheck` to generate Next.js route types first.
