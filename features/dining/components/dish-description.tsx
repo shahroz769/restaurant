@@ -19,7 +19,7 @@ export default function DishDescription({ text }: { text: string }) {
     }, [text]);
 
     return (
-        <CardDescription className="min-w-0 text-sm md:text-base leading-snug text-gray-600">
+        <CardDescription className="min-w-0 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground">
             <Tooltip open={open && clipped} onOpenChange={setOpen} triggerId={id}>
                 <TooltipTrigger
                     id={id}

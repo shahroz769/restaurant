@@ -20,7 +20,7 @@ export default function Marquee() {
                                 <span
                                     className="text-transparent"
                                     style={{
-                                        WebkitTextStroke: `1px ${index % 2 ? '#dc2626' : '#000'}`,
+                                        WebkitTextStroke: `1px ${index % 2 ? 'var(--color-primary)' : 'var(--foreground)'}`,
                                     }}
                                 >
                                     {word}

@@ -1,0 +1,40 @@
+import Link from 'next/link';
+
+export default function Footer({ brand }: { brand: string }) {
+    return (
+        <footer className="bg-neutral-900 pt-8 pb-[calc(8rem+env(safe-area-inset-bottom))] text-white md:pb-8">
+            <div className="container mx-auto px-4">
+                <div className="grid gap-8 md:grid-cols-3">
+                    <div className="space-y-4">
+                        <h2 className="text-xl font-semibold">{brand}</h2>
+                        <p className="text-sm">Home delivery · Cash on delivery</p>
+                    </div>
+                    <div>
+                        <h3 className="mb-4 font-semibold">Contact</h3>
+                        <a
+                            href="mailto:baitalayawed@gmail.com"
+                            className="break-all hover:underline"
+                        >
+                            baitalayawed@gmail.com
+                        </a>
+                    </div>
+                    <nav aria-label="Footer" className="flex flex-col items-start gap-2">
+                        <h3 className="mb-2 font-semibold">Orders</h3>
+                        <a href="#menu" className="hover:underline">
+                            Menu
+                        </a>
+                        <Link href="/track" className="hover:underline">
+                            Track order
+                        </Link>
+                        <Link href="/account" className="hover:underline">
+                            My orders
+                        </Link>
+                    </nav>
+                </div>
+                <p className="mt-8 border-t border-gray-700 pt-8 text-sm">
+                    © {new Date().getFullYear()} {brand}
+                </p>
+            </div>
+        </footer>
+    );
+}

@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import zcoolBold from '@/app/fonts/zcoolBold';
 import type { Dish } from '@/features/order/options';
 import { categoryId } from '../categories';
 import DummyImage from '@/assets/images/dummy.png';
@@ -12,8 +13,12 @@ function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
 
     return (
         <div id={id} className="scroll-mt-20 sm:scroll-mt-24 flex items-center gap-4 w-full">
-            <h2 className="text-xl md:text-2xl font-bold whitespace-nowrap">{categoryTitle}</h2>
-            <div className="h-px w-full bg-gray-300" />
+            <h2
+                className={`${zcoolBold.className} text-xl md:text-2xl font-bold tracking-widest wrap-anywhere`}
+            >
+                {categoryTitle}
+            </h2>
+            <div className="h-px flex-1 bg-gray-300 dark:bg-border" />
         </div>
     );
 }
@@ -22,26 +27,26 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
     return (
         <Card
             id={`dish-${menuItem.productId}`}
-            className="group h-40 sm:h-44 flex-row w-full scroll-mt-24 rounded-2xl p-3 gap-3 bg-white/75 ring-0"
+            className="group h-36 sm:h-40 flex-row w-full scroll-mt-24 rounded-2xl py-0 pr-3 gap-3 bg-white/75 dark:bg-card ring-0"
         >
-            <div className="relative size-24 sm:size-32 self-center shrink-0 overflow-hidden rounded-xl">
+            <div className="relative my-2.5 ml-2.5 h-[calc(100%-20px)] aspect-square shrink-0 overflow-hidden rounded-xl">
                 <Image
                     src={menuItem.image || DummyImage}
                     alt={menuItem.engName}
                     className="object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"
                     fill
-                    sizes="(max-width: 639px) 96px, 128px"
+                    sizes="(max-width: 639px) 124px, 140px"
                 />
             </div>
-            <div className="flex flex-col justify-between min-w-0 flex-1">
+            <div className="flex flex-col justify-center gap-1 min-w-0 flex-1">
                 <CardHeader className="gap-1 px-0">
-                    <CardTitle className="line-clamp-2 text-lg md:text-xl leading-[22px] sm:leading-6 font-semibold text-gray-800">
+                    <CardTitle className="line-clamp-2 text-lg md:text-xl leading-5 sm:leading-6 font-semibold text-gray-800 dark:text-card-foreground">
                         {menuItem.engName}
                     </CardTitle>
                     <DishDescription text={menuItem.description} />
                 </CardHeader>
                 <CardContent className="flex items-center justify-between gap-1 px-0">
-                    <p className="text-sm md:text-base font-bold text-gray-800">
+                    <p className="text-sm md:text-base font-bold text-gray-800 dark:text-card-foreground">
                         {money(menuItem.price, currency)}
                     </p>
                     {menuItem.price !== null && <AddDish dish={menuItem} />}

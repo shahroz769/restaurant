@@ -1,6 +1,10 @@
 import { storefront } from '@/db/store';
 import Hero from '@/features/home/components/hero';
 import Marquee from '@/features/home/components/marquee';
+import Testimonials from '@/features/home/components/testimonials';
+import Deals from '@/features/home/components/deals';
+import DeliverySection from '@/features/home/components/delivery-section';
+import Footer from '@/components/Footer';
 import CategoriesNavigation from '@/features/dining/components/categories-navigation';
 import CategoryCarousel from '@/features/dining/components/category-carousel';
 import MenuCategory from '@/features/dining/components/menu-category';
@@ -13,19 +17,12 @@ export default async function Home() {
         <>
             <Hero brand={config.brand} />
             <Marquee />
-            <section id="menu" className="pb-32 pt-12">
+            <section id="menu" className="pb-10 pt-12">
                 <SectionHeader sub="BROWSE BY CATEGORY">Menu</SectionHeader>
                 {categories.length > 0 && (
                     <>
                         <CategoryCarousel categories={categories} items={items} />
-                        {!config.accepting && (
-                            <p className="px-4 pt-4 text-center text-sm">
-                                Ordering is currently closed. You can still browse the menu.
-                            </p>
-                        )}
-                        <div className="sticky top-0 z-20 h-0">
-                            <CategoriesNavigation categories={categories.map((c) => c.name)} />
-                        </div>
+                        <CategoriesNavigation categories={categories.map((c) => c.name)} />
                     </>
                 )}
                 <TooltipProvider delay={250}>
@@ -39,6 +36,10 @@ export default async function Home() {
                     ))}
                 </TooltipProvider>
             </section>
+            <Deals />
+            <Testimonials />
+            <DeliverySection />
+            <Footer brand={config.brand} />
         </>
     );
 }

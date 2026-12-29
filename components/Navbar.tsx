@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { House, UserRound, Search, Utensils } from 'lucide-react';
+import { House, UserRound, Search, Truck, Utensils } from 'lucide-react';
 import { CartSheet, useCart } from '@/features/order/cart';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -68,7 +68,7 @@ export default function Navbar() {
     return (
         <nav
             aria-label="Main"
-            className="store-nav flex items-center text-foreground md:justify-center md:gap-3 md:bg-background md:px-6 md:py-2"
+            className="store-nav flex items-center text-foreground md:justify-center md:gap-3 md:bg-background md:pl-6 md:pr-20 md:py-2"
         >
             <Link href="/" className="mr-auto hidden font-semibold md:block">
                 {store.config.brand}
@@ -81,14 +81,8 @@ export default function Navbar() {
                 <Utensils className="size-6" />
                 <span className="hidden md:inline">Menu</span>
             </Link>
-            <Link
-                className={buttonVariants({
-                    variant: 'ghost',
-                    className: 'hidden md:inline-flex',
-                })}
-                href="/track"
-            >
-                Track order
+            <Link href="/track" className={style} aria-label="Track order" title="Track order">
+                <Truck className="size-6" />
             </Link>
             <CartSheet />
             <SearchMenu />

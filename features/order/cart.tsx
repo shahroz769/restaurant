@@ -37,7 +37,7 @@ const CartContext = createContext<{
     manual: boolean;
     saving: boolean;
     ready: boolean;
-    add: (item: Item) => void;
+    add: (item: Item, quantity?: number) => void;
     change: (key: string, quantity: number) => void;
     clear: () => void;
     open: boolean;
@@ -121,8 +121,8 @@ export function CartProvider({
             /* Keep in memory. */
         }
     }, [lines, ready, uid, manual]);
-    function add(item: Item) {
-        setLines((prev) => merge(prev, [makeLine(item)]));
+    function add(item: Item, quantity = 1) {
+        setLines((prev) => merge(prev, [makeLine(item, quantity)]));
         if (!manual) setOpen(true);
     }
     function change(key: string, quantity: number) {

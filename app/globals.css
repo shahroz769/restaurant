@@ -3,7 +3,23 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 .category-strip {
-    background-color: #f4efe3;
+    background-color: var(--color-secondary);
+}
+.category-pills {
+    --fade: min(10%, 2.5rem);
+    mask-image: linear-gradient(
+        to right,
+        var(--left-edge, black),
+        black var(--fade),
+        black calc(100% - var(--fade)),
+        var(--right-edge, black)
+    );
+}
+.category-pills[data-left='true'] {
+    --left-edge: transparent;
+}
+.category-pills[data-right='true'] {
+    --right-edge: transparent;
 }
 .category-pictures {
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
@@ -20,6 +36,20 @@
 }
 
 @media (width < 48rem) {
+    body:has(.store-nav)::after {
+        content: '';
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 39;
+        height: calc(5.5rem + env(safe-area-inset-bottom));
+        background: linear-gradient(
+            to bottom,
+            transparent,
+            color-mix(in srgb, var(--color-secondary) 10%, transparent) 55%,
+            color-mix(in srgb, var(--color-secondary) 40%, transparent)
+        );
+        pointer-events: none;
+    }
     .store-nav {
         position: fixed;
         inset-inline: 0;
@@ -29,12 +59,17 @@
         margin-inline: auto;
         padding: 6px 8px;
         justify-content: space-around;
-        border: 1px solid rgb(255 255 255 / 80%);
+        border: 1px solid rgb(255 255 255 / 14%);
         border-radius: 999px;
-        background-color: white;
+        background-color: #202329;
+        color: #fafafa;
         box-shadow:
             0 4px 20px #301d1229,
             0 1px 3px #301d1214;
+    }
+    .store-nav > :is(a, button):hover {
+        background-color: #393d45;
+        color: white;
     }
 }
 
@@ -65,7 +100,7 @@
     }
 }
 
-@theme inline {
+@theme static {
     --color-card: white;
     --color-card-foreground: #251e19;
     --color-primary: #b72424;
@@ -95,7 +130,7 @@
     ::before,
     ::backdrop,
     ::file-selector-button {
-        border-color: var(--color-gray-200, currentColor);
+        border-color: var(--color-border);
     }
 
     button:not(:disabled),
@@ -107,6 +142,27 @@
         --background: #fff;
         --foreground: #251e19;
         --radius: 0.5rem;
+    }
+    :root.dark {
+        color-scheme: dark;
+        --background: #191b20;
+        --foreground: #faf6ef;
+        --color-card: #24272d;
+        --color-card-foreground: var(--foreground);
+        --color-primary: #ff8980;
+        --color-primary-foreground: #310e0b;
+        --color-secondary: #14161a;
+        --color-secondary-foreground: var(--foreground);
+        --color-muted: #30333a;
+        --color-muted-foreground: #c6c5c3;
+        --color-accent: #492928;
+        --color-accent-foreground: #ffbfb7;
+        --color-destructive: #ff8980;
+        --color-popover: #202329;
+        --color-popover-foreground: var(--foreground);
+        --color-input: #696c74;
+        --color-border: #41444c;
+        --color-ring: #ff8980;
     }
 }
 

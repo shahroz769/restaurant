@@ -6,7 +6,7 @@ export default function Hero({ brand }: { brand: string }) {
     return (
         <section
             id="home"
-            className="relative isolate grid min-h-[max(32rem,74svh)] place-items-center bg-stone-900 px-4 pt-32 pb-20 text-center text-white md:min-h-[max(35rem,78svh)]"
+            className="relative isolate grid min-h-dvh place-items-center bg-stone-900 px-4 pt-32 pb-20 text-center text-white md:min-h-[max(35rem,78svh)]"
         >
             <Image
                 src="/images/hero3.avif"

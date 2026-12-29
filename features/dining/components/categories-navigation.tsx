@@ -15,7 +15,8 @@ export default function CategoriesNavigation({ categories }: { categories: reado
     useEffect(() => {
         const bar = scrollContainerRef.current;
         const pictures = document.getElementById('category-pictures');
-        if (!bar || !pictures) return;
+        const menu = document.getElementById('menu');
+        if (!bar || !pictures || !menu) return;
         const headings = categories.map((name) => document.getElementById(categoryId(name)));
         const updateButtons = () => {
             setCanScrollLeft(bar.scrollLeft > 1);
@@ -25,9 +26,11 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         let frame = 0;
         const updateCategory = () => {
             frame = 0;
-            const pastPictures = pictures.getBoundingClientRect().bottom <= 0;
-            setShowStrip(pastPictures);
-            if (!pastPictures) return;
+            const inMenu =
+                pictures.getBoundingClientRect().bottom <= 0 &&
+                menu.getBoundingClientRect().bottom > bar.offsetHeight;
+            setShowStrip(inMenu);
+            if (!inMenu) return;
             let active = 0;
             for (const [index, heading] of headings.entries()) {
                 if (!heading) continue;
@@ -58,14 +61,17 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         });
         observer.observe(bar);
         observer.observe(pictures);
+        observer.observe(menu);
         bar.addEventListener('scroll', updateButtons, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
         onScroll();
         return () => {
             cancelAnimationFrame(frame);
             observer.disconnect();
             bar.removeEventListener('scroll', updateButtons);
             window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
         };
     }, [categories]);
 
@@ -88,7 +94,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
     return (
         <nav
             aria-label="Menu categories"
-            className="category-strip w-full shadow-sm"
+            className="category-strip fixed inset-x-0 top-0 z-20 pt-[env(safe-area-inset-top)] shadow-sm"
             style={{ visibility: showStrip ? 'visible' : 'hidden' }}
         >
             <div className="mx-auto grid max-w-screen-xl grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
@@ -102,7 +108,9 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                     <ChevronLeft className="size-5" />
                 </Button>
                 <div
-                    className="flex snap-x snap-proximity overflow-x-auto py-3 sm:py-4 gap-1 sm:gap-2 no-scrollbar"
+                    className="category-pills flex snap-x snap-proximity overflow-x-auto py-3 sm:py-4 gap-1 sm:gap-2 no-scrollbar"
+                    data-left={canScrollLeft}
+                    data-right={canScrollRight}
                     ref={scrollContainerRef}
                 >
                     {categories.map((category, index) => (
@@ -113,7 +121,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                             className={buttonVariants({
                                 variant: index === activeCategory ? 'default' : 'ghost',
                                 className:
-                                    'snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm bg-white text-gray-800 hover:bg-red-50 hover:text-red-800 aria-[current=location]:bg-primary aria-[current=location]:text-white aria-[current=location]:shadow-sm',
+                                    'snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground aria-[current=location]:shadow-sm',
                             })}
                         >
                             {category}
