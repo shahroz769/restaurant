@@ -3,8 +3,20 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 .category-strip {
-    background-color: rgb(24 23 22 / 92%);
-    backdrop-filter: blur(6px);
+    background-color: #f4efe3;
+}
+.category-pictures {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+@media (width >= 48rem) {
+    .category-pictures {
+        mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+    }
+}
+@media (width >= 64rem) {
+    .category-pictures {
+        mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+    }
 }
 
 @media (width < 48rem) {
@@ -19,39 +31,25 @@
         justify-content: space-around;
         border: 1px solid rgb(255 255 255 / 80%);
         border-radius: 999px;
-        background-color: rgb(255 255 255 / 88%);
-        backdrop-filter: blur(8px);
+        background-color: white;
         box-shadow:
             0 4px 20px #301d1229,
             0 1px 3px #301d1214;
     }
-    .store-nav[data-compact='true'] {
-        width: min(15rem, 100% - 1rem);
-        padding: 1px 5px;
-    }
-    .store-nav[data-compact='true'] > :is(a, button) {
-        width: 44px;
-        height: 44px;
-    }
-    .store-nav[data-compact='true'] svg {
-        width: 19px;
-        height: 19px;
-    }
-    .store-nav[data-compact='true'] button span {
-        min-width: 16px;
-        font-size: 10px;
-        line-height: 16px;
-    }
 }
 
-::view-transition-group(restaurant-dock) {
-    animation-duration: 200ms;
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+@keyframes marquee {
+    to {
+        transform: translateX(-50%);
+    }
 }
-::view-transition-old(restaurant-dock),
-::view-transition-new(restaurant-dock) {
-    height: 100%;
-    animation-duration: 150ms;
+@media (prefers-reduced-motion: no-preference) {
+    .food-marquee {
+        animation: marquee 100s linear infinite;
+    }
+    .food-marquee:hover {
+        animation-play-state: paused;
+    }
 }
 
 .dish-drawer[data-side='bottom'] {
@@ -61,24 +59,9 @@
     translate: 0 100%;
     opacity: 1;
 }
-@media (prefers-reduced-transparency: reduce) {
-    .store-nav {
-        background: white;
-        backdrop-filter: none;
-    }
-    .category-strip {
-        background: #181716;
-        backdrop-filter: none;
-    }
-}
 @media (prefers-reduced-motion: reduce) {
     .dish-drawer[data-side='bottom'] {
         transition: none;
-    }
-    ::view-transition-group(restaurant-dock),
-    ::view-transition-old(restaurant-dock),
-    ::view-transition-new(restaurant-dock) {
-        animation: none;
     }
 }
 

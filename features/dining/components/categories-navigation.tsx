@@ -88,22 +88,21 @@ export default function CategoriesNavigation({ categories }: { categories: reado
     return (
         <nav
             aria-label="Menu categories"
-            className="category-strip w-full text-white shadow-sm"
+            className="category-strip w-full shadow-sm"
             style={{ visibility: showStrip ? 'visible' : 'hidden' }}
         >
-            <div className="mx-auto grid max-w-screen-xl grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center sm:gap-2">
+            <div className="mx-auto grid max-w-screen-xl grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
                 <Button
                     size="icon"
-                    variant="ghost"
                     disabled={!canScrollLeft}
-                    className="size-11 rounded-full disabled:opacity-25"
+                    className="size-8 sm:size-10 justify-self-center rounded-full bg-gray-900 text-white shadow-md hover:bg-gray-700 disabled:invisible"
                     onClick={() => step(-1)}
                     aria-label="Scroll left"
                 >
                     <ChevronLeft className="size-5" />
                 </Button>
                 <div
-                    className="flex snap-x snap-proximity overflow-x-auto py-3 sm:py-4 gap-2 no-scrollbar"
+                    className="flex snap-x snap-proximity overflow-x-auto py-3 sm:py-4 gap-1 sm:gap-2 no-scrollbar"
                     ref={scrollContainerRef}
                 >
                     {categories.map((category, index) => (
@@ -114,7 +113,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                             className={buttonVariants({
                                 variant: index === activeCategory ? 'default' : 'ghost',
                                 className:
-                                    'snap-center rounded-full h-9 bg-white/10 aria-[current=location]:bg-primary',
+                                    'snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm bg-white text-gray-800 hover:bg-red-50 hover:text-red-800 aria-[current=location]:bg-primary aria-[current=location]:text-white aria-[current=location]:shadow-sm',
                             })}
                         >
                             {category}
@@ -123,9 +122,8 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 </div>
                 <Button
                     size="icon"
-                    variant="ghost"
                     disabled={!canScrollRight}
-                    className="size-11 rounded-full disabled:opacity-25"
+                    className="size-8 sm:size-10 justify-self-center rounded-full bg-gray-900 text-white shadow-md hover:bg-gray-700 disabled:invisible"
                     onClick={() => step(1)}
                     aria-label="Scroll right"
                 >

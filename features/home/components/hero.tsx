@@ -2,8 +2,6 @@ import Image from 'next/image';
 import logo from '@/assets/images/Logo1.png';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 
-import { buttonVariants } from '@/components/ui/button';
-import Link from 'next/link';
 export default function Hero({ brand }: { brand: string }) {
     return (
         <section
@@ -18,7 +16,7 @@ export default function Hero({ brand }: { brand: string }) {
                 sizes="100vw"
                 className="-z-20 object-cover"
             />
-            <div className="absolute inset-0 -z-10 bg-linear-to-b from-black/75 via-black/55 to-black/30" />
+            <div className="absolute inset-0 -z-10 bg-black/55" />
             <Image
                 src={logo}
                 alt={brand}
@@ -33,24 +31,6 @@ export default function Hero({ brand }: { brand: string }) {
                 <h1 className={`mt-5 text-5xl sm:text-7xl lg:text-8xl ${pangaiaBold.className}`}>
                     {brand}
                 </h1>
-                <div className="mt-7 flex flex-wrap justify-center gap-3">
-                    <Link
-                        className={buttonVariants({ size: 'lg', className: 'rounded-full h-12' })}
-                        href="#menu"
-                    >
-                        Order now
-                    </Link>
-                    <Link
-                        className={buttonVariants({
-                            size: 'lg',
-                            variant: 'secondary',
-                            className: 'rounded-full h-12',
-                        })}
-                        href="/track"
-                    >
-                        Track order
-                    </Link>
-                </div>
             </div>
         </section>
     );

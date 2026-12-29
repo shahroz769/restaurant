@@ -17,6 +17,13 @@ import soup from '@/assets/images/category/SOUP.png';
 import sweets from '@/assets/images/category/SWEETS.png';
 import refreshments from '@/assets/images/category/REFRESHMENTS.png';
 import placeholder from '@/assets/images/dummy.png';
+import zcoolBold from '@/app/fonts/zcoolBold';
+
+const shortNames = new Map([
+    ['BURGER & SHAWARMA', 'SHAWARMA'],
+    ['CURRY ITEMS', 'CURRY'],
+    ['DISH OF THE DAY', 'DAY'],
+]);
 
 const photos = new Map<string, StaticImageData>([
     ['SALADS', salads],
@@ -42,7 +49,7 @@ export default function CategoryCarousel({
         <nav
             id="category-pictures"
             aria-label="Browse by category"
-            className="mx-auto flex max-w-7xl snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 py-2"
+            className="category-pictures mt-8 flex w-full snap-x snap-mandatory overflow-x-auto no-scrollbar px-4 sm:px-6 md:px-8 lg:px-12 scroll-px-4 sm:scroll-px-6 md:scroll-px-8 lg:scroll-px-12"
         >
             {categories.map(({ id, name }) => {
                 const dishes = items.filter((d) => d.category === id);
@@ -51,22 +58,30 @@ export default function CategoryCarousel({
                     <Link
                         key={id}
                         href={'#' + encodeURIComponent(categoryId(name))}
-                        className="w-36 shrink-0 snap-start rounded-3xl sm:w-44"
+                        className="group flex-[0_0_45%] sm:flex-[0_0_33.333%] md:flex-[0_0_25%] lg:flex-[0_0_20%] min-w-0 p-2 max-w-[200px] snap-start"
                     >
-                        <Card className="h-full items-center justify-between gap-2 rounded-3xl bg-linear-to-b from-secondary to-card px-2 pb-4 text-center ring-0">
-                            <Image
-                                src={image}
-                                alt=""
-                                width={160}
-                                height={160}
-                                className="aspect-square w-full rounded-2xl object-contain"
+                        <Card className="h-full items-center justify-center gap-1.5 rounded-3xl bg-linear-to-t from-white to-[#f4efe3] px-2 py-4 text-center ring-0">
+                            <div className="w-full flex-1">
+                                <Image
+                                    src={image}
+                                    alt=""
+                                    width={160}
+                                    height={160}
+                                    className="w-full h-auto"
+                                    sizes="(min-width: 1024px) 184px, 33vw"
+                                />
+                            </div>
+                            <span
+                                aria-hidden
+                                className="h-0.5 w-10 rounded-full my-2 bg-[#D12525]"
                             />
-                            <span aria-hidden className="h-0.5 w-10 bg-primary" />
-                            <CardTitle className="my-auto max-w-full wrap-anywhere">
-                                {name}
+                            <CardTitle
+                                className={`max-w-full wrap-anywhere text-xl font-bold tracking-widest text-black group-hover:text-[#D12525] ${zcoolBold.className}`}
+                            >
+                                {shortNames.get(name) ?? name}
                             </CardTitle>
-                            <CardDescription className="font-semibold text-primary">
-                                {dishes.length} {dishes.length === 1 ? 'dish' : 'dishes'}
+                            <CardDescription className="text-xs font-semibold text-[#D12525] group-hover:text-black">
+                                {dishes.length} {dishes.length === 1 ? 'PRODUCT' : 'PRODUCTS'}
                             </CardDescription>
                         </Card>
                     </Link>
