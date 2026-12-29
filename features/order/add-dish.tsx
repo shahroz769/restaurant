@@ -1,9 +1,17 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { ShoppingCart, X } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Popover, PopoverTrigger, PopoverContent, PopoverTitle } from '@/components/ui/popover';
+import {
+    Sheet,
+    SheetTrigger,
+    SheetContent,
+    SheetHeader,
+    SheetTitle,
+    SheetDescription,
+} from '@/components/ui/sheet';
 import {
     Select,
     SelectTrigger,
@@ -14,7 +22,8 @@ import {
 } from '@/components/ui/select';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
-import { money, optionsFor, products } from './options';
+import { money, optionsFor, quote, type Dish } from './options';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useCart } from './cart';
 
 function Choice({
@@ -55,36 +64,53 @@ function Choice({
     );
 }
 
-function DishOptions({ id, close }: { id: string; close: () => void }) {
-    const { add } = useCart();
-    const { name, sizes, initial, preference, productId } = optionsFor(id);
-    const [size, setSize] = useState(sizes[initial].label);
-    const [flavor, setFlavor] = useState(preference?.choices[0] ?? '');
+function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
+    const {
+        add,
+        store: { config },
+    } = useCart();
+    const { sizes, flavors } = optionsFor(dish);
+    const { productId, engName: name } = dish;
+    const [size, setSize] = useState('Regular');
+    const [cheese, setCheese] = useState(false);
+    const [flavor, setFlavor] = useState(flavors[0]);
     const [notes, setNotes] = useState('');
     const notesId = useId();
-    const price = sizes.find((option) => option.label === size)!.price;
+    const price = quote(dish, size, cheese);
     return (
         <>
-            <div className="flex items-center justify-between gap-2">
-                <PopoverTitle>{name}</PopoverTitle>
-                <Button variant="ghost" size="icon" aria-label="Close options" onClick={close}>
-                    <X />
-                </Button>
-            </div>
-            <FieldGroup className="gap-3">
-                <Choice
-                    label="Size"
-                    choices={sizes.map((s) => s.label)}
-                    value={size}
-                    select={setSize}
-                />
-                {preference && (
+            <SheetHeader className="flex-row items-center gap-4 p-0 pr-7">
+                {dish.image && (
+                    <Image
+                        src={dish.image}
+                        alt=""
+                        width={80}
+                        height={80}
+                        className="size-20 shrink-0 rounded-xl object-cover"
+                    />
+                )}
+                <div className="flex flex-col gap-1">
+                    <SheetTitle>{name}</SheetTitle>
+                    <SheetDescription>{dish.description}</SheetDescription>
+                </div>
+            </SheetHeader>
+            <FieldGroup className="gap-5">
+                {sizes.length > 1 && (
+                    <Choice label="Size" choices={sizes} value={size} select={setSize} />
+                )}
+                {flavors.length > 1 && (
                     <Choice
-                        label={preference.label}
-                        choices={preference.choices}
+                        label="Spice level"
+                        choices={flavors}
                         value={flavor}
                         select={setFlavor}
                     />
+                )}
+                {dish.cheese !== null && (
+                    <FieldLabel>
+                        <Checkbox checked={cheese} onCheckedChange={setCheese} />
+                        Extra cheese (+{money(dish.cheese, config.currency)})
+                    </FieldLabel>
                 )}
                 <Field>
                     <FieldLabel htmlFor={notesId}>Notes (optional)</FieldLabel>
@@ -98,42 +124,44 @@ function DishOptions({ id, close }: { id: string; close: () => void }) {
                 </Field>
                 <Button
                     size="lg"
+                    className="h-12 rounded-full"
                     onClick={() => {
+                        if (price === null) return;
                         close();
                         add({
                             productId,
                             name,
                             size,
                             preference: flavor,
+                            cheese,
                             notes: notes.trim(),
                             price,
                         });
                     }}
                 >
-                    Add to cart · {money(price)}
+                    Add to cart · {money(price, config.currency)}
                 </Button>
             </FieldGroup>
         </>
     );
 }
 
-export default function AddDish({ id }: { id: string }) {
+export default function AddDish({ dish }: { dish: Dish }) {
     const [open, setOpen] = useState(false);
     return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger
-                aria-label={`Add ${products.get(id)!.engName} to cart`}
+        <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+                aria-label={`Add ${dish.engName} to cart`}
                 render={<Button size="icon" className="size-11 rounded-full" />}
             >
                 <ShoppingCart className="size-5" />
-            </PopoverTrigger>
-            <PopoverContent
-                align="end"
-                sideOffset={8}
-                className="max-h-(--available-height) w-[min(21rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl p-4"
+            </SheetTrigger>
+            <SheetContent
+                side="bottom"
+                className="dish-drawer mx-auto max-h-[90dvh] max-w-lg gap-6 overflow-y-auto overscroll-contain rounded-t-3xl px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
             >
-                <DishOptions id={id} close={() => setOpen(false)} />
-            </PopoverContent>
-        </Popover>
+                <DishOptions dish={dish} close={() => setOpen(false)} />
+            </SheetContent>
+        </Sheet>
     );
 }

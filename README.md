@@ -1,17 +1,42 @@
-# Bait Al Ayawed
+# Restaurant delivery
 
-Use Node.js 26 LTS and Bun 1.5.0 or later. Run `bun install --frozen-lockfile` and `bun run dev`, then open [localhost:3000](http://localhost:3000).
+Next.js App Router, Tailwind CSS v4, shadcn Base UI, Better Auth, PostgreSQL and Drizzle 1.0 RC. Orders are for home delivery with cash payment. `/` contains the menu, `/checkout` collects delivery details, `/track` shows public status, `/account` shows customer history and `/admin` manages the store.
 
-- `bun lint` runs Bun's built-in linter.
-- `bun check` checks TypeScript. On a fresh clone, run `bun run typecheck` to generate Next.js route types first.
-- `bun fmt --check` checks formatting without writing files.
-- `bun run build` creates the production build. Run `bun start` to serve it.
-- `bun run update-menu` runs in `scripts/menu/` and regenerates `updatedMenuData.ts` from `menuData copy 2.ts` and `links.ts`. The homepage reads `features/dining/menu.ts`.
+## Setup
 
-Next.js uses its own TypeScript dependency during builds. Development and production use Turbopack with the [native Rust React Compiler](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler). This compiler is experimental and requires Turbopack.
+Use Node 26 and Bun 1.5 or later. Run `bun install --frozen-lockfile`. Set these server-side variables in the host environment or Vercel project settings. Use separate credentials and databases for development, preview and production.
 
-## Structure
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string. Use the provider's pooled endpoint with TLS on Vercel. Use the direct endpoint when running migrations if required by the provider. |
+| `BETTER_AUTH_URL` | Exact public origin, e.g. `http://localhost:3000` locally. |
+| `BETTER_AUTH_SECRET` | A stable, private random secret of at least 32 bytes. It also protects authenticator secrets. Replacing it requires a factor recovery plan. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google web OAuth credentials. Register `<BETTER_AUTH_URL>/api/auth/callback/google` as an authorized redirect URI. Enable external sign-in for public customers. |
+| `CLOUDINARY_URL` | Cloudinary server connection URL from the Cloudinary console. Required to upload new photos. |
+| `SUPER_ADMIN_EMAIL` | Seed-time only. Set this to the verified Google address of the single owner. Leave unset to create no owner. |
 
-The homepage combines `features/home` and `features/dining`. The full menu starts at `/#menu`, and each category has its own anchor. The shared carousel accepts server-rendered slides and manages interaction in the browser.
+With the target database selected, run:
 
-The reservation form has no booking backend. Visitors must call the restaurant to confirm a table.
+```sh
+bun run db:migrate
+bun run db:seed
+bun run dev
+```
+
+The seed is repeatable. It preserves menu edits and store settings. To assign the first owner later, set `SUPER_ADMIN_EMAIL` and rerun the seed. The database enforces at most one owner. A different address cannot replace an existing owner through the app or seed.
+
+Without `DATABASE_URL`, the app shows a read-only sample store. With a database, apply the migration and seed before visiting. Orders start closed. **Review all sample PKR prices** and delivery fees before enabling orders in Settings. Four market-price dishes require a fixed price to become orderable. Changing the currency label does not convert prices. The size options price small at 75% and large at 150% of regular. Cheese is an optional per-item surcharge.
+
+## Sign-in and orders
+
+- Google sign-in is optional. Guest carts live in browser storage. Signing in merges them with the account cart in PostgreSQL. Only orders placed while signed in enter account history.
+- Public tracking accepts a random order number and returns only the delivery status. The dashboard and tracking view refresh every 20 seconds while visible.
+- The owner manages roles under Users & roles. Assign an email before or after the person signs in. Customer removes dashboard access. Manager can manage orders and the catalog. Kitchen can view and update orders. Custom roles can combine order, menu and settings permissions.
+- Dashboard users must enroll an authenticator app and verify each session. Verification expires after 12 hours. There is no self-service authenticator reset; recovery requires a trusted database operator to verify identity and revoke the affected sessions and factor.
+- Orders progress from Received to Preparing, Out for delivery and Delivered. Staff can cancel open orders. Manual orders use a separate cart.
+
+## Deployment and checks
+
+Use the Next.js preset on Vercel. Set the variables for the correct environment, apply the database commands from a trusted shell, then deploy. Migrations and seeding never run automatically during builds. Use `bun run db:generate` after schema changes and review generated SQL before applying it.
+
+Run `bun lint`, `bun run typecheck` and `bun run build` before release.

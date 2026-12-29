@@ -2,7 +2,89 @@
 @plugin "tailwindcss-animate";
 @custom-variant dark (&:where(.dark, .dark *));
 
+.category-strip {
+    background-color: rgb(24 23 22 / 92%);
+    backdrop-filter: blur(6px);
+}
+
+@media (width < 48rem) {
+    .store-nav {
+        position: fixed;
+        inset-inline: 0;
+        bottom: calc(1rem + env(safe-area-inset-bottom));
+        z-index: 40;
+        width: min(28rem, 100% - 2rem);
+        margin-inline: auto;
+        padding: 6px 8px;
+        justify-content: space-around;
+        border: 1px solid rgb(255 255 255 / 80%);
+        border-radius: 999px;
+        background-color: rgb(255 255 255 / 88%);
+        backdrop-filter: blur(8px);
+        box-shadow:
+            0 4px 20px #301d1229,
+            0 1px 3px #301d1214;
+    }
+    .store-nav[data-compact='true'] {
+        width: min(15rem, 100% - 1rem);
+        padding: 1px 5px;
+    }
+    .store-nav[data-compact='true'] > :is(a, button) {
+        width: 44px;
+        height: 44px;
+    }
+    .store-nav[data-compact='true'] svg {
+        width: 19px;
+        height: 19px;
+    }
+    .store-nav[data-compact='true'] button span {
+        min-width: 16px;
+        font-size: 10px;
+        line-height: 16px;
+    }
+}
+
+::view-transition-group(restaurant-dock) {
+    animation-duration: 200ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+::view-transition-old(restaurant-dock),
+::view-transition-new(restaurant-dock) {
+    height: 100%;
+    animation-duration: 150ms;
+}
+
+.dish-drawer[data-side='bottom'] {
+    transition: translate 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.dish-drawer[data-side='bottom']:is([data-starting-style], [data-ending-style]) {
+    translate: 0 100%;
+    opacity: 1;
+}
+@media (prefers-reduced-transparency: reduce) {
+    .store-nav {
+        background: white;
+        backdrop-filter: none;
+    }
+    .category-strip {
+        background: #181716;
+        backdrop-filter: none;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dish-drawer[data-side='bottom'] {
+        transition: none;
+    }
+    ::view-transition-group(restaurant-dock),
+    ::view-transition-old(restaurant-dock),
+    ::view-transition-new(restaurant-dock) {
+        animation: none;
+    }
+}
+
 @theme inline {
+    --color-card: white;
+    --color-card-foreground: #251e19;
     --color-primary: #b72424;
     --color-primary-foreground: white;
     --color-secondary: #f4efe3;
@@ -22,35 +104,6 @@
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
-    --animate-infinite-scroll: infinite-scroll 100s linear infinite;
-}
-
-@keyframes infinite-scroll {
-    from {
-        transform: translateX(0%);
-    }
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-@utility feather-shadow-sm {
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-
-@utility feather-shadow-md {
-    mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
-}
-
-@utility feather-shadow-lg {
-    mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
-}
-
-@utility text-stroke-red {
-    -webkit-text-stroke: 1px #dc2626;
-}
-@utility text-stroke-black {
-    -webkit-text-stroke: 1px #000;
 }
 
 @layer base {

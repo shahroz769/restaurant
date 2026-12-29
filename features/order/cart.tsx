@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -14,17 +14,8 @@ import {
     SheetTrigger,
     SheetDescription,
 } from '@/components/ui/sheet';
-import { money } from './options';
-
-type Item = {
-    productId: string;
-    name: string;
-    size: string;
-    preference: string;
-    notes: string;
-    price: number | null;
-};
-type Line = Item & { key: string; quantity: number };
+import { money, merge, makeLine, type Item, type Line, type Store } from './options';
+import { saveCart } from './actions';
 function isLine(value: unknown): value is Line {
     if (!value || typeof value !== 'object') return false;
     const row = value as Record<string, unknown>;
@@ -35,12 +26,16 @@ function isLine(value: unknown): value is Line {
         ['productId', 'name', 'key', 'size', 'notes', 'preference'].every(
             (k) => typeof row[k] === 'string',
         ) &&
-        (row.price === null || Number.isInteger(row.price))
+        typeof row.cheese === 'boolean' &&
+        Number.isInteger(row.price)
     );
 }
-const storageKey = 'bait-cart-v1';
+const storageKey = 'restaurant-cart-v2';
 const CartContext = createContext<{
     lines: Line[];
+    store: Store;
+    manual: boolean;
+    saving: boolean;
     ready: boolean;
     add: (item: Item) => void;
     change: (key: string, quantity: number) => void;
@@ -55,37 +50,80 @@ export function useCart() {
     return cart;
 }
 
-export function CartProvider({ children }: { children: ReactNode }) {
+export function CartProvider({
+    children,
+    store,
+    uid,
+    existing,
+    manual = false,
+}: {
+    children: ReactNode;
+    store: Store;
+    uid?: string;
+    existing?: { lines: Line[]; version: number };
+    manual?: boolean;
+}) {
     const [lines, setLines] = useState<Line[]>([]);
     const [open, setOpen] = useState(false);
     const [ready, setReady] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState('');
+    const version = useRef(existing?.version ?? 0);
+    const pending = useRef(Promise.resolve());
+    const previous = useRef(existing?.lines ?? []);
+    const initialized = useRef(false);
+    const skip = useRef(false);
     useEffect(() => {
+        if (initialized.current) return;
+        initialized.current = true;
+        let guest: Line[] = [];
         try {
             const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-            if (Array.isArray(saved) && saved.every(isLine)) setLines(saved);
+            if (!manual && Array.isArray(saved) && saved.every(isLine)) guest = saved;
         } catch {
             /* Storage may be disabled. */
         }
+        setLines(guest.length ? merge(previous.current, guest) : previous.current);
         setReady(true);
-    }, []);
+    }, [manual]);
     useEffect(() => {
-        if (!ready) return;
+        if (!ready || manual) return;
+        if (uid) {
+            if (previous.current === lines) return;
+            previous.current = lines;
+            if (skip.current) {
+                skip.current = false;
+                version.current++;
+                return;
+            }
+            setSaving(true);
+            pending.current = pending.current
+                .then(async () => {
+                    const result = await saveCart(lines, version.current, uid);
+                    if (result === null) throw Error();
+                    version.current = result;
+                    setError('');
+                    try {
+                        localStorage.removeItem(storageKey);
+                    } catch {
+                        /* Account cart is already saved. */
+                    }
+                })
+                .catch(() => setError('Cart could not sync. Check for changed items or refresh.'))
+                .finally(() => {
+                    if (previous.current === lines) setSaving(false);
+                });
+            return;
+        }
         try {
             localStorage.setItem(storageKey, JSON.stringify(lines));
         } catch {
             /* Keep in memory. */
         }
-    }, [lines, ready]);
+    }, [lines, ready, uid, manual]);
     function add(item: Item) {
-        const key = JSON.stringify(item);
-        setLines((prev) =>
-            prev.some((row) => row.key === key)
-                ? prev.map((row) =>
-                      row.key === key ? { ...row, quantity: row.quantity + 1 } : row,
-                  )
-                : [...prev, { ...item, key, quantity: 1 }],
-        );
-        setOpen(true);
+        setLines((prev) => merge(prev, [makeLine(item)]));
+        if (!manual) setOpen(true);
     }
     function change(key: string, quantity: number) {
         setLines((prev) =>
@@ -96,15 +134,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
     return (
         <CartContext.Provider
-            value={{ lines, ready, add, change, clear: () => setLines([]), open, setOpen }}
+            value={{
+                lines,
+                ready,
+                add,
+                change,
+                clear: () => {
+                    skip.current = true;
+                    setLines([]);
+                },
+                open,
+                setOpen,
+                store,
+                manual,
+                saving: saving || !!error,
+            }}
         >
+            {error && (
+                <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
+                    {error}
+                </p>
+            )}
             {children}
         </CartContext.Provider>
     );
 }
 
 export function CartLines() {
-    const { lines, change } = useCart();
+    const { lines, change, store } = useCart();
     if (!lines.length)
         return (
             <Empty>
@@ -121,11 +178,13 @@ export function CartLines() {
                     <div className="flex justify-between gap-3 font-semibold">
                         <span>{row.name}</span>
                         <span className="shrink-0">
-                            {money(row.price === null ? null : row.price * row.quantity)}
+                            {money(row.price * row.quantity, store.config.currency)}
                         </span>
                     </div>
                     <p className="text-muted-foreground">
-                        {[row.size, row.preference].filter(Boolean).join(' · ')}
+                        {[row.size, row.preference, row.cheese ? 'Extra cheese' : '']
+                            .filter(Boolean)
+                            .join(' · ')}
                     </p>
                     {row.notes && <p className="wrap-anywhere">Note: {row.notes}</p>}
                     <div className="flex items-center gap-3">
@@ -143,6 +202,7 @@ export function CartLines() {
                             variant="outline"
                             size="icon"
                             aria-label={`Increase ${row.name}`}
+                            disabled={row.quantity >= 99}
                             onClick={() => change(row.key, row.quantity + 1)}
                         >
                             <Plus />
@@ -164,20 +224,21 @@ export function CartLines() {
 }
 
 export function Total() {
-    const { lines } = useCart();
-    const market = lines.some((row) => row.price === null);
-    const total = lines.reduce((sum, row) => sum + (row.price ?? 0) * row.quantity, 0);
+    const {
+        lines,
+        store: { config },
+    } = useCart();
+    const total = lines.reduce((sum, row) => sum + row.price * row.quantity, config.delivery);
     return (
         <div aria-live="polite">
-            <div className="flex justify-between font-semibold">
-                <span>{market ? 'Fixed-price subtotal' : 'Total'}</span>
-                {money(total)}
+            <div className="mb-2 flex justify-between">
+                <span>Home delivery</span>
+                {money(config.delivery, config.currency)}
             </div>
-            {market && (
-                <p className="mt-1 text-sm text-muted-foreground">
-                    Market prices are extra. The final total is unconfirmed.
-                </p>
-            )}
+            <div className="flex justify-between font-semibold">
+                <span>Total</span>
+                {money(total, config.currency)}
+            </div>
         </div>
     );
 }

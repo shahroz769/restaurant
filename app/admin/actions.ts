@@ -1,0 +1,181 @@
+'use server';
+
+import { and, eq, ne, inArray, sql } from 'drizzle-orm';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { v2 as cloudinary } from 'cloudinary';
+import { db } from '@/db';
+import {
+    groups,
+    dishes,
+    members,
+    roles,
+    settings,
+    orders,
+    grants,
+    session,
+    user,
+} from '@/db/schema';
+import { staff } from '@/lib/auth';
+import { permissions, statuses } from '@/features/order/options';
+
+function value(form: FormData, key: string) {
+    const raw = form.get(key);
+    return typeof raw === 'string' ? raw.trim() : '';
+}
+function fail(tab: string, message: string): never {
+    redirect(`/admin?tab=${tab}&error=${encodeURIComponent(message)}`);
+}
+function done(tab: string): never {
+    revalidatePath('/', 'layout');
+    redirect(`/admin?tab=${tab}&saved=1`);
+}
+function amount(raw: string, tab: string) {
+    if (!/^\d{1,7}(?:\.\d{1,2})?$/.test(raw))
+        fail(tab, 'Enter a valid amount with up to two decimal places.');
+    return Math.round(Number(raw) * 100);
+}
+export async function saveSettings(form: FormData) {
+    await staff('settings');
+    const brand = value(form, 'brand');
+    const currency = value(form, 'currency').toUpperCase();
+    if (!brand || brand.length > 70 || !Intl.supportedValuesOf('currency').includes(currency))
+        fail('settings', 'Check the brand and currency code.');
+    await db
+        .update(settings)
+        .set({
+            brand,
+            currency,
+            delivery: amount(value(form, 'delivery'), 'settings'),
+            accepting: form.has('accepting'),
+        })
+        .where(eq(settings.id, 'main'));
+    done('settings');
+}
+export async function saveGroup(form: FormData) {
+    await staff('menu');
+    const name = value(form, 'name'),
+        id = value(form, 'id');
+    const position = Number(value(form, 'position'));
+    if (
+        !name ||
+        name.length > 45 ||
+        !Number.isInteger(position) ||
+        position < 0 ||
+        position > 10000
+    )
+        fail('categories', 'Check the category name and position.');
+    const data = { name, position, active: form.has('active') };
+    try {
+        if (id) await db.update(groups).set(data).where(eq(groups.id, id));
+        else await db.insert(groups).values({ ...data, id: crypto.randomUUID() });
+    } catch {
+        fail('categories', 'Could not save category. Check for a duplicate name.');
+    }
+    done('categories');
+}
+export async function saveDish(form: FormData) {
+    await staff('menu');
+    const id = value(form, 'id'),
+        engName = value(form, 'name'),
+        category = value(form, 'category'),
+        description = value(form, 'description');
+    if (!engName || engName.length > 100 || description.length > 600 || !category)
+        fail('menu', 'Check the item details.');
+    const price = amount(value(form, 'price'), 'menu');
+    if (!price) fail('menu', 'Enter a positive price.');
+    const cheese = value(form, 'cheese') ? amount(value(form, 'cheese'), 'menu') : null;
+    const [current] = id ? await db.select().from(dishes).where(eq(dishes.productId, id)) : [];
+    if (id && !current) fail('menu', 'Item not found.');
+    let image = current?.image ?? '';
+    const file = form.get('image');
+    if (file instanceof File && file.size) {
+        if (file.size > 3000000 || !['image/jpeg', 'image/webp', 'image/png'].includes(file.type))
+            fail('menu', 'Upload a JPG, PNG or WebP under 3 MB.');
+        try {
+            const data = Buffer.from(await file.arrayBuffer()).toString('base64');
+            const result = await cloudinary.uploader.upload(`data:${file.type};base64,${data}`, {
+                folder: 'restaurant',
+                resource_type: 'image',
+                allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+            });
+            image = result.secure_url;
+        } catch {
+            fail('menu', 'Upload failed. Check Cloudinary configuration and file format.');
+        }
+    }
+    const data = {
+        engName,
+        category,
+        description,
+        price,
+        cheese,
+        image,
+        spicy: form.has('spicy'),
+        sizes: form.has('sizes'),
+        active: form.has('active'),
+    };
+    if (id) await db.update(dishes).set(data).where(eq(dishes.productId, id));
+    else await db.insert(dishes).values({ ...data, productId: crypto.randomUUID() });
+    done('menu');
+}
+export async function assign(form: FormData) {
+    await staff('staff');
+    const email = z.email().safeParse(value(form, 'email').toLowerCase());
+    const role = value(form, 'role');
+    if (!email.success || role === 'owner' || !role)
+        fail('staff', 'Choose a valid email and non-owner role.');
+    const updated = await db.transaction(async (tx) => {
+        const [assignment] = await tx
+            .insert(members)
+            .values({ email: email.data, role })
+            .onConflictDoUpdate({
+                target: members.email,
+                set: { role },
+                setWhere: ne(members.role, 'owner'),
+            })
+            .returning();
+        if (assignment) {
+            const sessions = tx
+                .select({ id: session.id })
+                .from(session)
+                .innerJoin(user, eq(user.id, session.userId))
+                .where(eq(sql`lower(${user.email})`, email.data));
+            await tx.delete(grants).where(inArray(grants.sessionId, sessions));
+        }
+        return assignment;
+    });
+    if (!updated) fail('staff', 'The super admin cannot be changed here.');
+    done('staff');
+}
+export async function createRole(form: FormData) {
+    await staff('staff');
+    const name = value(form, 'name');
+    const allowed = permissions.filter((p) => p !== 'staff' && form.has(p));
+    if (!name || name.length > 50 || !allowed.length || name.toLowerCase() === 'super admin')
+        fail('staff', 'Choose a role name and at least one permission.');
+    const [created] = await db
+        .insert(roles)
+        .values({ id: crypto.randomUUID(), name, permissions: allowed })
+        .onConflictDoNothing()
+        .returning();
+    if (!created) fail('staff', 'That role already exists.');
+    done('staff');
+}
+export async function updateStatus(form: FormData) {
+    await staff('orders');
+    const status = value(form, 'status'),
+        number = value(form, 'number'),
+        before = value(form, 'before');
+    const allowed = statuses.slice(0, 3).findIndex((s) => s === before);
+    if (allowed < 0 || (status !== 'Cancelled' && status !== statuses[allowed + 1]))
+        fail('orders', 'Invalid order transition.');
+    const [changed] = await db
+        .update(orders)
+        .set({ status, updatedAt: new Date() })
+        .where(and(eq(orders.number, number), eq(orders.status, before)))
+        .returning({ number: orders.number });
+    if (!changed) fail('orders', 'Order already updated. Refresh and try again.');
+    revalidatePath('/admin');
+}

@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { categoryId } from '../categories';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 export default function CategoriesNavigation({ categories }: { categories: readonly string[] }) {
+    const [showStrip, setShowStrip] = useState(false);
     const [activeCategory, setActiveCategory] = useState(0);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
@@ -13,7 +14,8 @@ export default function CategoriesNavigation({ categories }: { categories: reado
 
     useEffect(() => {
         const bar = scrollContainerRef.current;
-        if (!bar) return;
+        const pictures = document.getElementById('category-pictures');
+        if (!bar || !pictures) return;
         const headings = categories.map((name) => document.getElementById(categoryId(name)));
         const updateButtons = () => {
             setCanScrollLeft(bar.scrollLeft > 1);
@@ -23,6 +25,9 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         let frame = 0;
         const updateCategory = () => {
             frame = 0;
+            const pastPictures = pictures.getBoundingClientRect().bottom <= 0;
+            setShowStrip(pastPictures);
+            if (!pastPictures) return;
             let active = 0;
             for (const [index, heading] of headings.entries()) {
                 if (!heading) continue;
@@ -36,7 +41,9 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 const offset = link.getBoundingClientRect().left - bar.getBoundingClientRect().left;
                 bar.scrollBy({
                     left: offset + (link.clientWidth - bar.clientWidth) / 2,
-                    behavior: 'smooth',
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                        ? 'instant'
+                        : 'smooth',
                 });
             }
             current = active;
@@ -50,6 +57,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
             onScroll();
         });
         observer.observe(bar);
+        observer.observe(pictures);
         bar.addEventListener('scroll', updateButtons, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
@@ -61,67 +69,68 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         };
     }, [categories]);
 
-    const scrollLeft = () => {
-        scrollContainerRef.current?.scrollBy({
-            left: -200,
-            behavior: 'smooth',
+    function step(direction: number) {
+        const bar = scrollContainerRef.current;
+        if (!bar) return;
+        const center = bar.getBoundingClientRect().left + bar.clientWidth / 2;
+        const distances = Array.from(bar.children, (child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.left + rect.width / 2 - center;
         });
-    };
-
-    const scrollRight = () => {
-        scrollContainerRef.current?.scrollBy({
-            left: 200,
-            behavior: 'smooth',
+        const offset =
+            direction > 0 ? distances.find((x) => x > 1) : distances.findLast((x) => x < -1);
+        bar.scrollBy({
+            left: offset ?? direction * bar.clientWidth,
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         });
-    };
+    }
 
     return (
         <nav
             aria-label="Menu categories"
-            className="z-50 w-full bg-[#f4efe3]/95 backdrop-blur-md shadow-sm"
+            className="category-strip w-full text-white shadow-sm"
+            style={{ visibility: showStrip ? 'visible' : 'hidden' }}
         >
-            <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 relative">
-                {canScrollLeft && (
-                    <Button
-                        size="icon"
-                        className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-gray-900 p-1 sm:p-2 rounded-full shadow-md z-10 transition-opacity duration-200 hover:bg-gray-700 active:bg-gray-800"
-                        onClick={scrollLeft}
-                        aria-label="Scroll left"
-                    >
-                        <ChevronLeft size={16} className="text-white sm:hidden" />
-                        <ChevronLeft size={20} className="text-white hidden sm:block" />
-                    </Button>
-                )}
+            <div className="mx-auto grid max-w-screen-xl grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center sm:gap-2">
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    disabled={!canScrollLeft}
+                    className="size-11 rounded-full disabled:opacity-25"
+                    onClick={() => step(-1)}
+                    aria-label="Scroll left"
+                >
+                    <ChevronLeft className="size-5" />
+                </Button>
                 <div
-                    className="flex overflow-x-auto py-3 sm:py-4 space-x-1 sm:space-x-2 no-scrollbar"
+                    className="flex snap-x snap-proximity overflow-x-auto py-3 sm:py-4 gap-2 no-scrollbar"
                     ref={scrollContainerRef}
                 >
                     {categories.map((category, index) => (
                         <a
                             key={category}
-                            href={'#' + categoryId(category)}
+                            href={'#' + encodeURIComponent(categoryId(category))}
                             aria-current={index === activeCategory ? 'location' : undefined}
-                            className={`whitespace-nowrap px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full transition-all duration-200 text-xs sm:text-sm font-medium ${
-                                index === activeCategory
-                                    ? 'bg-[#b72424] text-white shadow-sm'
-                                    : 'bg-white text-gray-800 hover:bg-red-50 hover:text-red-800'
-                            }`}
+                            className={buttonVariants({
+                                variant: index === activeCategory ? 'default' : 'ghost',
+                                className:
+                                    'snap-center rounded-full h-9 bg-white/10 aria-[current=location]:bg-primary',
+                            })}
                         >
                             {category}
                         </a>
                     ))}
                 </div>
-                {canScrollRight && (
-                    <Button
-                        size="icon"
-                        className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-gray-900 p-1 sm:p-2 rounded-full shadow-md z-10 transition-opacity duration-200 hover:bg-gray-700 active:bg-gray-800"
-                        onClick={scrollRight}
-                        aria-label="Scroll right"
-                    >
-                        <ChevronRight size={16} className="text-white sm:hidden" />
-                        <ChevronRight size={20} className="text-white hidden sm:block" />
-                    </Button>
-                )}
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    disabled={!canScrollRight}
+                    className="size-11 rounded-full disabled:opacity-25"
+                    onClick={() => step(1)}
+                    aria-label="Scroll right"
+                >
+                    <ChevronRight className="size-5" />
+                </Button>
             </div>
         </nav>
     );
