@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { categoryId } from '../categories';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function CategoriesNavigation({ categories }: { categories: readonly string[] }) {
     const [activeCategory, setActiveCategory] = useState(0);
@@ -29,8 +30,6 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                     break;
                 active = index;
             }
-            if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2)
-                active = categories.length - 1;
             if (active === current) return;
             const link = bar.children[active];
             if (link instanceof HTMLElement) {
@@ -40,8 +39,6 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                     behavior: 'smooth',
                 });
             }
-            if (current !== -1)
-                history.replaceState(null, '', '#' + categoryId(categories[active]));
             current = active;
             setActiveCategory(active);
         };
@@ -81,18 +78,19 @@ export default function CategoriesNavigation({ categories }: { categories: reado
     return (
         <nav
             aria-label="Menu categories"
-            className="z-50 w-full bg-white/40 backdrop-blur-md shadow-md"
+            className="z-50 w-full bg-[#f4efe3]/95 backdrop-blur-md shadow-sm"
         >
             <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-8 lg:px-12 relative">
                 {canScrollLeft && (
-                    <button
+                    <Button
+                        size="icon"
                         className="absolute left-0 top-1/2 transform -translate-y-1/2 bg-gray-900 p-1 sm:p-2 rounded-full shadow-md z-10 transition-opacity duration-200 hover:bg-gray-700 active:bg-gray-800"
                         onClick={scrollLeft}
                         aria-label="Scroll left"
                     >
                         <ChevronLeft size={16} className="text-white sm:hidden" />
                         <ChevronLeft size={20} className="text-white hidden sm:block" />
-                    </button>
+                    </Button>
                 )}
                 <div
                     className="flex overflow-x-auto py-3 sm:py-4 space-x-1 sm:space-x-2 no-scrollbar"
@@ -105,8 +103,8 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                             aria-current={index === activeCategory ? 'location' : undefined}
                             className={`whitespace-nowrap px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full transition-all duration-200 text-xs sm:text-sm font-medium ${
                                 index === activeCategory
-                                    ? 'bg-gray-900 text-white shadow-md'
-                                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300 hover:text-gray-900'
+                                    ? 'bg-[#b72424] text-white shadow-sm'
+                                    : 'bg-white text-gray-800 hover:bg-red-50 hover:text-red-800'
                             }`}
                         >
                             {category}
@@ -114,14 +112,15 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                     ))}
                 </div>
                 {canScrollRight && (
-                    <button
+                    <Button
+                        size="icon"
                         className="absolute right-0 top-1/2 transform -translate-y-1/2 bg-gray-900 p-1 sm:p-2 rounded-full shadow-md z-10 transition-opacity duration-200 hover:bg-gray-700 active:bg-gray-800"
                         onClick={scrollRight}
                         aria-label="Scroll right"
                     >
                         <ChevronRight size={16} className="text-white sm:hidden" />
                         <ChevronRight size={20} className="text-white hidden sm:block" />
-                    </button>
+                    </Button>
                 )}
             </div>
         </nav>

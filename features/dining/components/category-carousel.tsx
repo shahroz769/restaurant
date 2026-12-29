@@ -75,7 +75,7 @@ const dishes = [
 export default function CategoryCarousel() {
     return (
         <section className="feather-shadow-sm md:feather-shadow-md lg:feather-shadow-lg flex flex-col items-center gap-8 px-4 sm:px-6 md:px-8 lg:px-12 w-full">
-            <SectionHeader sub="DINE-IN MENU">Categories</SectionHeader>
+            <SectionHeader sub="BROWSE BY CATEGORY">Menu</SectionHeader>
             <Carousel options={{ align: 'start', loop: true }}>
                 <CarouselViewport>
                     {dishes.map(({ category, image }) => (
@@ -84,7 +84,7 @@ export default function CategoryCarousel() {
                             className="flex-[0_0_45%] sm:flex-[0_0_33.333%] md:flex-[0_0_25%] lg:flex-[0_0_20%] min-w-0 p-2 max-w-[200px]"
                         >
                             <Link
-                                href={'/dine-in#' + categoryId(category)}
+                                href={'#' + categoryId(category)}
                                 className="group bg-linear-to-t from-white to-[#F4EFE3] rounded-3xl flex flex-col items-center justify-center gap-1.5 h-full py-4 px-2"
                             >
                                 <div className="w-full flex-1">

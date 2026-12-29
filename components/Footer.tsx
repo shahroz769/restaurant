@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function Footer() {
     return (
-        <footer className="bg-neutral-900 text-white py-8">
+        <footer className="bg-neutral-900 text-white pt-8 pb-32">
             <div className="container mx-auto px-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {/* Logo and Description */}
@@ -20,8 +20,8 @@ export default function Footer() {
                         <h3 className="font-semibold mb-4">Contact</h3>
                         <ul className="space-y-2">
                             <li>
-                                <a href="#" className="hover:text-white">
-                                    Book a consultation
+                                <a href="https://wa.me/97333220068" className="hover:text-white">
+                                    WhatsApp
                                 </a>
                             </li>
                             <li>baitalayawed@gmail.com</li>
@@ -38,7 +38,7 @@ export default function Footer() {
                             <br />
                             Muharraq, Kingdom of Bahrain
                         </p>
-                        <h3 className="font-semibold mt-4 mb-2">Dine-in Hours:</h3>
+                        <h3 className="font-semibold mt-4 mb-2">Opening Hours:</h3>
                         <p className="text-sm">
                             11.00 AM - 03.00 PM
                             <br />

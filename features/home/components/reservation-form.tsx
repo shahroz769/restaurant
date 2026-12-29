@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
+    SelectGroup,
     SelectItem,
     SelectTrigger,
     SelectValue,
@@ -72,20 +73,22 @@ export default function ReservationForm() {
             <div className="space-y-2">
                 <Label htmlFor="date">Date</Label>
                 <Popover>
-                    <PopoverTrigger asChild>
-                        <Button
-                            type="button"
-                            id="date"
-                            onPointerEnter={loadCalendar}
-                            onFocus={loadCalendar}
-                            variant="outline"
-                            className={`w-full justify-start text-left font-normal ${
-                                date ? '' : 'text-neutral-500'
-                            }`}
-                        >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
-                            {date ? dateFormat.format(date) : <span>Pick a date</span>}
-                        </Button>
+                    <PopoverTrigger
+                        render={
+                            <Button
+                                type="button"
+                                id="date"
+                                onPointerEnter={loadCalendar}
+                                onFocus={loadCalendar}
+                                variant="outline"
+                                className={`w-full justify-start text-left font-normal ${
+                                    date ? '' : 'text-neutral-500'
+                                }`}
+                            />
+                        }
+                    >
+                        <CalendarIcon data-icon="inline-start" />
+                        {date ? dateFormat.format(date) : <span>Pick a date</span>}
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0" align="start">
                         <Calendar mode="single" selected={date} onSelect={setDate} autoFocus />
@@ -95,15 +98,17 @@ export default function ReservationForm() {
             <div className="space-y-2 pb-4">
                 <Label htmlFor="time">Time</Label>
                 <Select name="time">
-                    <SelectTrigger id="time">
+                    <SelectTrigger id="time" className="w-full">
                         <SelectValue placeholder="Select a time" />
                     </SelectTrigger>
                     <SelectContent>
-                        {timeOptions.map((time) => (
-                            <SelectItem key={time} value={time}>
-                                {time}
-                            </SelectItem>
-                        ))}
+                        <SelectGroup>
+                            {timeOptions.map((time) => (
+                                <SelectItem key={time} value={time}>
+                                    {time}
+                                </SelectItem>
+                            ))}
+                        </SelectGroup>
                     </SelectContent>
                 </Select>
             </div>

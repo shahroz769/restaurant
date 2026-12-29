@@ -2,12 +2,14 @@ import Image from 'next/image';
 import { dishesFor, type MenuItem as Dish } from '../catalog';
 import { categoryId, type Category } from '../categories';
 import DummyImage from '@/assets/images/dummy.png';
+import AddDish from '@/features/order/add-dish';
+import { money } from '@/features/order/options';
 
 function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
     const id = categoryId(categoryTitle);
 
     return (
-        <div id={id} className="flex items-center gap-4 w-full">
+        <div id={id} className="scroll-mt-20 sm:scroll-mt-24 flex items-center gap-4 w-full">
             <h2 className="text-xl md:text-2xl font-bold whitespace-nowrap">{categoryTitle}</h2>
             <div className="h-px w-full bg-gray-300" />
         </div>
@@ -16,8 +18,11 @@ function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
 
 function MenuItem({ menuItem }: { menuItem: Dish }) {
     return (
-        <div className="flex flex-row items-center overflow-hidden w-full rounded-lg [content-visibility:auto] [contain-intrinsic-size:auto_160px] hover:bg-[#01010111] transition-colors duration-200 group">
-            <div className="relative w-32 h-32 flex-shrink-0 overflow-hidden rounded-lg">
+        <div
+            id={`dish-${menuItem.productId}`}
+            className="flex items-center w-full scroll-mt-24 rounded-2xl bg-white/75 p-3 gap-3 group"
+        >
+            <div className="relative size-24 sm:size-32 flex-shrink-0 overflow-hidden rounded-xl">
                 <Image
                     src={menuItem.image || DummyImage}
                     alt={menuItem.engName}
@@ -26,16 +31,19 @@ function MenuItem({ menuItem }: { menuItem: Dish }) {
                     height={128}
                 />
             </div>
-            <div className="p-4 flex flex-col gap-2 w-full">
+            <div className="flex flex-col gap-2 min-w-0 flex-1">
                 <h3 className="text-lg md:text-xl font-semibold text-gray-800">
                     {menuItem.engName}
                 </h3>
                 <p className="text-sm md:text-base text-gray-600 leading-snug">
                     {menuItem.description}
                 </p>
-                <p className="text-sm md:text-base font-bold text-gray-800">
-                    {Number(menuItem.price).toFixed(3)} AED
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                    <p className="text-sm md:text-base font-bold text-gray-800">
+                        {money(Math.round(Number(menuItem.price) * 1000) || null)}
+                    </p>
+                    <AddDish id={menuItem.productId} />
+                </div>
             </div>
         </div>
     );

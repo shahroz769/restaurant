@@ -1,18 +1,12 @@
-import { categories } from '@/features/dining/categories';
-import CategoriesNavigation from '@/features/dining/components/categories-navigation';
-import HeroDineIn from '@/features/dining/components/hero-dine-in';
-import MenuCategory from '@/features/dining/components/menu-category';
+'use client';
 
-export default function RestaurantMenu() {
-    return (
-        <div>
-            <HeroDineIn />
-            <div className="sticky top-16 z-50">
-                <CategoriesNavigation categories={categories} />
-            </div>
-            {categories.map((category) => (
-                <MenuCategory category={category} key={category} />
-            ))}
-        </div>
-    );
+import { useEffect } from 'react';
+import Link from 'next/link';
+
+export default function LegacyMenu() {
+    useEffect(() => {
+        window.location.replace('/' + (window.location.hash || '#menu'));
+    }, []);
+
+    return <Link href="/#menu">View menu</Link>;
 }

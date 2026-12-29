@@ -1,4 +1,5 @@
 'use client';
+import { Button } from '@/components/ui/button';
 
 import { createContext, use, useSyncExternalStore, type ReactNode } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
@@ -66,13 +67,15 @@ export function CarouselDots({ count }: { count: number }) {
     return (
         <div className="flex justify-center mt-4">
             {Array.from({ length: count }, (_, index) => (
-                <button
+                <Button
+                    variant="ghost"
+                    size="icon"
                     key={index}
                     type="button"
                     aria-label={`Go to slide ${index + 1}`}
                     aria-pressed={current === index}
                     onClick={() => goTo(index)}
-                    className="w-3 h-3 rounded-full mx-1 bg-gray-300 aria-pressed:bg-red-600"
+                    className="size-3 p-0 rounded-full mx-1 bg-gray-300 aria-pressed:bg-red-600"
                 />
             ))}
         </div>
