@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { House, UserRound, Search, Truck, Utensils } from 'lucide-react';
 import { CartSheet, useCart } from '@/features/order/cart';
@@ -59,6 +59,39 @@ function SearchMenu() {
 export default function Navbar() {
     const path = usePathname();
     const { store } = useCart();
+    useEffect(() => {
+        if (path.startsWith('/admin') || path === '/verify') return;
+        const mobile = matchMedia('(width < 48rem)');
+        let anchor = window.scrollY;
+        let hidden = false;
+        function reset() {
+            anchor = window.scrollY;
+            hidden = false;
+            document.body.removeAttribute('data-nav-hidden');
+        }
+        function onScroll() {
+            if (!mobile.matches) return;
+            const y = Math.max(0, window.scrollY);
+            anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
+            if (y < 32 || (hidden && anchor - y >= 8)) {
+                if (hidden) reset();
+                else anchor = y;
+            } else if (!hidden && y - anchor >= 20) {
+                anchor = y;
+                hidden = true;
+                document.body.setAttribute('data-nav-hidden', '');
+            }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('hashchange', reset);
+        mobile.addEventListener('change', reset);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('hashchange', reset);
+            mobile.removeEventListener('change', reset);
+            reset();
+        };
+    }, [path]);
     if (path.startsWith('/admin') || path === '/verify') return null;
     const style = buttonVariants({
         variant: 'ghost',

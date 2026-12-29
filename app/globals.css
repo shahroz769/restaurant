@@ -71,6 +71,24 @@
         background-color: #393d45;
         color: white;
     }
+    body[data-nav-hidden] .category-strip:not(:has(:focus-visible)) {
+        translate: 0 calc(-100% - 6px);
+    }
+    body[data-nav-hidden] .store-nav:not(:has(:focus-visible)) {
+        translate: 0 calc(100% + 3rem + env(safe-area-inset-bottom));
+    }
+    body[data-nav-hidden]::after {
+        opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .store-nav,
+        .category-strip {
+            transition: translate 180ms ease-out;
+        }
+        body:has(.store-nav)::after {
+            transition: opacity 180ms ease-out;
+        }
+    }
 }
 
 @keyframes marquee {
