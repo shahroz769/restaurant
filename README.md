@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Bait Al Ayawed
 
-## Getting Started
+Use Bun 1.5.0 or later. Run `bun install --frozen-lockfile` and `bun run dev`, then open [localhost:3000](http://localhost:3000).
 
-First, run the development server:
+- `bun lint` runs Bun's built-in linter.
+- `bun check` checks TypeScript. On a fresh clone, run `bun run typecheck` to generate Next.js route types first.
+- `bun fmt --check` checks formatting without writing files.
+- `bun run build` creates the production build. Run `bun start` to serve it.
+- `bun run update-menu` runs in `scripts/menu/` and regenerates `updatedMenuData.ts` from `menuData copy 2.ts` and `links.ts`. The dine-in page reads `features/dining/menu.ts`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Next.js uses its own TypeScript dependency during builds. Development and production use Turbopack with the [native Rust React Compiler](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler). This compiler is experimental and requires Turbopack.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verification
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Run `bun test` for menu integrity checks. After `bun run build`, run `bun run test:browser` with Google Chrome installed. It starts a local production server on port 41237 and checks all five catering options, the photo viewer, date and time selection, dining sections and mobile navigation.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Structure
 
-## Learn More
+The App Router pages compose static sections from `features/home`, `features/dining` and `features/catering`. Menu records stay in the feature modules. The shared carousel accepts server-rendered slides and manages interaction in the browser. PhotoSwipe and the calendar load on demand.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The reservation form has no booking backend. Visitors must call the restaurant to confirm a table.

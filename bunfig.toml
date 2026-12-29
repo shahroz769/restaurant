@@ -1,0 +1,14 @@
+[lint]
+typeAware = true
+
+[lint.rules]
+"nextjs/no-async-client-component" = "error"
+"nextjs/no-img-element" = "warn"
+"nextjs/no-html-link-for-pages" = "error"
+"react-hooks/rules-of-hooks" = "error"
+"react-hooks/exhaustive-deps" = "warn"
+
+[fmt]
+printWidth = 100
+tabWidth = 4
+singleQuote = true
