@@ -4,7 +4,7 @@ import pizza from '@/assets/images/pizza.png';
 import barlow from '@/app/fonts/barlowCondensedBold';
 
 export default function Marquee({ brand }: { brand: string }) {
-    const words = [brand, 'Burgers', 'Broast', 'Fries', 'Deals', 'Cold drinks'];
+    const words = [brand, 'Burgers', 'Pizza', 'Fries', 'Shawarma', 'Cold drinks'];
     return (
         <div className="shrink-0 overflow-hidden py-2">
             <p className="sr-only">{words.join(' ')}</p>
