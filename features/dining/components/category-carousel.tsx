@@ -1,44 +1,22 @@
-import Image, { type StaticImageData } from 'next/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import type { Store } from '@/features/order/options';
 import { categoryId } from '../categories';
-import appetizers from '@/assets/images/category/APPETIZERS.png';
-import bread from '@/assets/images/category/BREAD.png';
-import shawarma from '@/assets/images/category/SHAWARMA.png';
-import chinese from '@/assets/images/category/CHINESE.png';
-import curry from '@/assets/images/category/CURRY.png';
-import day from '@/assets/images/category/DAY.png';
-import grill from '@/assets/images/category/GRILL.png';
-import pastas from '@/assets/images/category/PASTAS.png';
-import rice from '@/assets/images/category/RICE.png';
-import salads from '@/assets/images/category/SALADS.png';
-import soup from '@/assets/images/category/SOUP.png';
-import sweets from '@/assets/images/category/SWEETS.png';
-import refreshments from '@/assets/images/category/REFRESHMENTS.png';
 import placeholder from '@/assets/images/dummy.png';
 import zcoolBold from '@/app/fonts/zcoolBold';
 
-const shortNames = new Map([
-    ['BURGER & SHAWARMA', 'SHAWARMA'],
-    ['CURRY ITEMS', 'CURRY'],
-    ['DISH OF THE DAY', 'DAY'],
-]);
+const shortNames = new Map([['DRINKS & EXTRAS', 'EXTRAS']]);
 
-const photos = new Map<string, StaticImageData>([
-    ['SALADS', salads],
-    ['APPETIZERS', appetizers],
-    ['SOUP', soup],
-    ['GRILL', grill],
-    ['CHINESE', chinese],
-    ['PASTAS', pastas],
-    ['CURRY ITEMS', curry],
-    ['DISH OF THE DAY', day],
-    ['RICE', rice],
-    ['BREAD', bread],
-    ['BURGER & SHAWARMA', shawarma],
-    ['REFRESHMENTS', refreshments],
-    ['SWEETS', sweets],
+const photos = new Map<string, string>([
+    ['DEALS', '/images/krunchy/cat-deals.webp'],
+    ['BURGERS', '/images/krunchy/cat-burgers.webp'],
+    ['BROAST', '/images/krunchy/cat-broast.webp'],
+    ['SANDWICHES', '/images/krunchy/cat-sandwiches.webp'],
+    ['FRIES', '/images/krunchy/cat-fries.webp'],
+    ['WRAPS', '/images/krunchy/cat-wraps.webp'],
+    ['STARTERS', '/images/krunchy/cat-starters.webp'],
+    ['DRINKS & EXTRAS', '/images/krunchy/cat-addons.webp'],
 ]);
 
 export default function CategoryCarousel({
@@ -67,7 +45,7 @@ export default function CategoryCarousel({
                                     src={image}
                                     alt=""
                                     fill
-                                    className="object-contain"
+                                    className="rounded-2xl object-cover"
                                     sizes="(min-width: 1024px) 184px, 33vw"
                                 />
                             </div>

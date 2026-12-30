@@ -11,27 +11,39 @@ import styles from './hero.module.css';
 const slides = [
     {
         image: 'burger',
+        src: '/images/krunchy/hero-pc.webp',
+        width: 1600,
+        height: 900,
         title: 'Burger',
         color: '#790509',
-        alt: 'Crispy chicken burger with fries, ketchup and iced cola',
+        alt: 'Crispy zinger burger with fries and broast chicken',
     },
     {
-        image: 'pizza',
-        title: 'Pizza',
-        color: '#932908',
-        alt: 'Basil pizza with chicken wings, garlic dip and orange soda',
-    },
-    {
-        image: 'drink',
-        title: 'Shawarma',
-        color: '#004329',
-        alt: 'Chicken shawarma with fries, garlic dip and mint lemonade',
+        image: 'broast',
+        src: '/images/cover-fries.webp',
+        width: 1672,
+        height: 941,
+        title: 'Broast',
+        color: '#975004',
+        alt: 'Crispy broast chicken with fries, two dips and iced cola',
     },
     {
         image: 'fries',
-        title: 'Tenders',
-        color: '#975004',
-        alt: 'Chicken tenders with fries, two dips and iced cola',
+        src: '/images/krunchy/masala-fries.webp',
+        width: 800,
+        height: 600,
+        title: 'Fries',
+        color: '#932908',
+        alt: 'Masala fries',
+    },
+    {
+        image: 'family',
+        src: '/images/krunchy/hero-family-wide.webp',
+        width: 1344,
+        height: 756,
+        title: 'Family',
+        color: '#004329',
+        alt: 'Krunchy Palace family deal with burgers, broast and fries',
     },
 ];
 
@@ -104,10 +116,10 @@ export default function Hero({ brand }: { brand: string }) {
                 >
                     <div className={styles.photo}>
                         <Image
-                            src={'/images/cover-' + s.image + '.webp'}
+                            src={s.src}
                             alt={s.alt}
-                            width={1672}
-                            height={941}
+                            width={s.width}
+                            height={s.height}
                             unoptimized
                             draggable={false}
                             {...(i === 0

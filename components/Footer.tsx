@@ -11,12 +11,9 @@ export default function Footer({ brand }: { brand: string }) {
                     </div>
                     <div>
                         <h3 className="mb-4 font-semibold">Contact</h3>
-                        <a
-                            href="mailto:baitalayawed@gmail.com"
-                            className="break-all hover:underline"
-                        >
-                            baitalayawed@gmail.com
-                        </a>
+                        <p className="text-sm">
+                            A-44 Block 13-A, Gulshan-e-Iqbal, Karachi
+                        </p>
                     </div>
                     <nav aria-label="Footer" className="flex flex-col items-start gap-2">
                         <h3 className="mb-2 font-semibold">Orders</h3>
