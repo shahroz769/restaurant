@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { createPngDataUri } from 'unlazy/thumbhash';
 import fallback from '@/assets/images/dummy.png';
 import assets from '@/lib/asset-previews.json';
+import { savePhoto } from '@/lib/offline-photos';
 
 const previews = new Map<string, string>();
 const pending = new WeakMap<Element, () => void>();
@@ -72,6 +73,7 @@ function decodePreview(hash: string) {
 }
 
 type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
+    offlinePhoto?: boolean;
     thumbhash?: string | null;
     asset?: keyof typeof assets;
 };
@@ -83,7 +85,14 @@ export function ThumbHashImage({ hash }: { hash: string }) {
     ) : null;
 }
 
-export default function PreviewImage({ src, asset, thumbhash, alt, ...props }: Props) {
+export default function PreviewImage({
+    src,
+    asset,
+    thumbhash,
+    alt,
+    offlinePhoto,
+    ...props
+}: Props) {
     const [failed, setFailed] = useState<ImageProps['src'] | null>(null);
     const [nearby, setNearby] = useState(false);
     const observe = useCallback((image: HTMLImageElement | null) => {
@@ -105,6 +114,9 @@ export default function PreviewImage({ src, asset, thumbhash, alt, ...props }: P
             blurDataURL={blurDataURL}
             onLoad={(event) => {
                 const image = event.currentTarget;
+                if (offlinePhoto && !missing && typeof src === 'string') {
+                    void savePhoto(image, src).catch(() => {});
+                }
                 if (blurDataURL && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     reveal(image);
                 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useRef, type SubmitEvent } from 'react';
 import { placeOrder } from './actions';
+import { useOnline } from '@/components/AppStatus';
 import { Banknote, CircleCheck } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -12,6 +13,7 @@ import { CartLines, Total, useCart } from '@/features/order/cart';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 
 export default function Checkout() {
+    const online = useOnline();
     const {
         lines,
         ready,
@@ -26,7 +28,7 @@ export default function Checkout() {
     const request = useRef('');
     async function submit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
-        if (!lines.length || number || busy || saving) return;
+        if (!online || !lines.length || number || busy || saving) return;
         setBusy(true);
         request.current ||= crypto.randomUUID();
         try {
@@ -146,15 +148,17 @@ export default function Checkout() {
                         <Button
                             type="submit"
                             size="lg"
-                            disabled={busy || saving || (!manual && !config.accepting)}
+                            disabled={!online || busy || saving || (!manual && !config.accepting)}
                         >
                             {busy
                                 ? 'Placing order…'
-                                : !manual && !config.accepting
-                                  ? 'Ordering is closed'
-                                  : saving
-                                    ? 'Syncing cart…'
-                                    : 'Place order'}
+                                : !online
+                                  ? 'Reconnect to place order'
+                                  : !manual && !config.accepting
+                                    ? 'Ordering is closed'
+                                    : saving
+                                      ? 'Syncing cart…'
+                                      : 'Place order'}
                         </Button>
                     </FieldGroup>
                 </form>

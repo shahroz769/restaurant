@@ -82,7 +82,7 @@ export default function OrderDrawer({
                         render={
                             <Button
                                 size="icon"
-                                className="absolute top-3 right-3 size-11 rounded-full shadow-md ring-1 ring-white/25 hover:bg-palace-red hover:text-white"
+                                className="absolute top-3 right-3 size-11 rounded-full border-0 shadow-md outline-0! hover:bg-palace-red hover:text-white focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-0"
                             />
                         }
                     >

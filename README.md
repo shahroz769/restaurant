@@ -27,6 +27,14 @@ The seed is repeatable. It preserves menu edits and store settings. To assign th
 
 Without `DATABASE_URL`, the app shows a read-only sample store. With a database, apply the migration and seed before visiting. Orders start closed. **Review all sample PKR prices** and delivery fees before enabling orders in Settings. Four market-price dishes require a fixed price to become orderable. Changing the currency label does not convert prices. The size options price small at 75% and large at 150% of regular. Cheese is an optional per-item surcharge.
 
+## Installed app and order alerts
+
+Run `bun run icons:generate` to regenerate the icons and Apple launch images. Service workers require a production build on HTTPS or localhost. The offline menu stores public prices and thumbnails of loaded dishes. Ordering and live tracking require a connection.
+
+For optional Web Push, apply `bun run db:migrate` and generate a separate key pair per environment with `bunx web-push generate-vapid-keys`. Save `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (a monitored `mailto:` address) in the server environment and redeploy. Never commit the private key. Keep the pair stable across deployments.
+
+Customers can enable or disable alerts per active order on `/track`. On iOS, open the installed Home Screen app first. Status changes send best-effort notifications via Google, Mozilla or Apple push services. Delivery or cancellation removes the order's subscriptions. Badge counts reflect outstanding notifications on supported platforms.
+
 ## Image previews
 
 Admin uploads store a Base64 ThumbHash alongside the Cloudinary URL in `dishes`. After `bun run db:migrate`, run `bun run images:backfill` once for an existing catalog. It skips populated hashes and empty images, reuses the bundled menu hashes, and fetches other photos from Cloudinary only when needed. New seeds include hashes.

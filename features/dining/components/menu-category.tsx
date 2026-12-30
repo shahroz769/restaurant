@@ -34,6 +34,7 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
             <div className="relative my-2.5 ml-2.5 h-[calc(100%-20px)] aspect-square shrink-0 overflow-hidden rounded-xl">
                 <Image
                     src={menuItem.image}
+                    offlinePhoto
                     thumbhash={menuItem.thumbhash}
                     loading="lazy"
                     alt={menuItem.engName}

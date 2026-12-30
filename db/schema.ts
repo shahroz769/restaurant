@@ -163,3 +163,14 @@ export const orders = pgTable(
     },
     (t) => [index().on(t.customer, t.createdAt), index().on(t.createdAt)],
 );
+export const orderAlerts = pgTable(
+    'order_alerts',
+    {
+        id: id(),
+        orderNumber: text()
+            .notNull()
+            .references(() => orders.number, { onDelete: 'cascade' }),
+        subscription: jsonb().$type<import('web-push').PushSubscription>().notNull(),
+    },
+    (t) => [index().on(t.orderNumber)],
+);
