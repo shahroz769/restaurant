@@ -22,6 +22,31 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         const menu = document.getElementById('menu');
         if (!bar || !strip || !menu) return;
         const headings = categories.map((name) => document.getElementById(categoryId(name)));
+        const links = bar.querySelectorAll('a');
+        const marker = bar.querySelector<HTMLElement>('.category-marker');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const highlight = (index: number, animate: boolean) => {
+            const link = links[index];
+            if (!marker || !link) return;
+            const left = link.offsetLeft;
+            const width = link.offsetWidth;
+            const previous = animate ? marker.getBoundingClientRect() : null;
+            const x = previous ? previous.left - link.getBoundingClientRect().left : 0;
+            marker.getAnimations().forEach((animation) => animation.cancel());
+            marker.style.width = `${width}px`;
+            marker.style.transform = `translateX(${left}px)`;
+            if (previous?.width && width && Math.abs(x) < bar.clientWidth) {
+                marker.animate(
+                    [
+                        {
+                            transform: `translateX(${left + x}px) scaleX(${previous.width / width})`,
+                        },
+                        { transform: `translateX(${left}px)` },
+                    ],
+                    { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' },
+                );
+            }
+        };
         const updateButtons = () => {
             setCanScrollLeft(bar.scrollLeft > 1);
             setCanScrollRight(bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 1);
@@ -47,17 +72,13 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 offsets.findLastIndex((top) => top <= y + threshold),
             );
             if (active === current) return;
-            const link = bar.children[active];
+            const link = links[active];
             if (link instanceof HTMLElement) {
-                const offset = link.getBoundingClientRect().left - bar.getBoundingClientRect().left;
-                bar.scrollBy({
-                    left: offset + (link.clientWidth - bar.clientWidth) / 2,
-                    behavior:
-                        current === -1 ||
-                        fastScroll ||
-                        matchMedia('(prefers-reduced-motion: reduce)').matches
-                            ? 'instant'
-                            : 'smooth',
+                const smooth = current !== -1 && !fastScroll && !reduced.matches;
+                highlight(active, smooth);
+                bar.scrollTo({
+                    left: link.offsetLeft + (link.offsetWidth - bar.clientWidth) / 2,
+                    behavior: smooth ? 'smooth' : 'instant',
                 });
             }
             current = active;
@@ -72,12 +93,14 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 heading ? heading.getBoundingClientRect().top + y : Infinity,
             );
             updateButtons();
+            if (current >= 0) highlight(current, false);
             updateCategory();
         };
         const observer = new ResizeObserver(measure);
         observer.observe(bar);
         observer.observe(strip);
         observer.observe(menu);
+        links.forEach((link) => observer.observe(link));
         const hero = document.getElementById('home');
         if (hero) observer.observe(hero);
         bar.addEventListener('scroll', updateButtons, { passive: true });
@@ -96,7 +119,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         const bar = scrollContainerRef.current;
         if (!bar) return;
         const center = bar.getBoundingClientRect().left + bar.clientWidth / 2;
-        const distances = Array.from(bar.children, (child) => {
+        const distances = Array.from(bar.querySelectorAll('a'), (child) => {
             const rect = child.getBoundingClientRect();
             return rect.left + rect.width / 2 - center;
         });
@@ -128,11 +151,15 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                             </Button>
                         </NavHint>
                         <div
-                            className="category-pills flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
+                            className="category-pills relative flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
                             data-left={canScrollLeft}
                             data-right={canScrollRight}
                             ref={scrollContainerRef}
                         >
+                            <span
+                                aria-hidden
+                                className="category-marker pointer-events-none absolute left-0 inset-y-1 origin-left rounded-full bg-palace-yellow shadow-sm"
+                            />
                             {categories.map((category, index) => (
                                 <SectionLink
                                     key={category}
@@ -140,9 +167,9 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                                     aria-current={index === activeCategory ? 'location' : undefined}
                                     className={cn(
                                         buttonVariants({
-                                            variant: index === activeCategory ? 'default' : 'ghost',
+                                            variant: 'ghost',
                                             className:
-                                                'snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm bg-transparent text-white hover:bg-palace-red hover:text-white dark:hover:bg-palace-red aria-[current=location]:bg-palace-yellow aria-[current=location]:text-[#230101] aria-[current=location]:font-bold aria-[current=location]:shadow-sm',
+                                                'relative snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:text-[#230101] aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
                                         }),
                                     )}
                                 >

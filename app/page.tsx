@@ -41,7 +41,7 @@ export default async function Home() {
             </section>
             <Deals />
             <Testimonials />
-            <DeliverySection />
+            <DeliverySection photo={config.deliveryPhoto} />
             <Footer brand={config.brand} />
         </>
     );

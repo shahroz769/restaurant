@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "050fd25a-4f26-4a07-a86c-9b5bb89136bb",
+  "prevIds": [
+    "3ec30a36-aac4-4be9-9bee-a09b79cbab56"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "store",
+        "deliveryPhoto"
+      ],
+      "writes": [
+        "s|col|public.store.deliveryPhoto",
+        "n|col|public.store.deliveryPhoto",
+        "e|col|public.store.deliveryPhoto"
+      ],
+      "reads": [
+        "n|tbl|public.store",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "store",
+        "name": "deliveryPhoto",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

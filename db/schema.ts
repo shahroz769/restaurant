@@ -100,6 +100,7 @@ export const grants = pgTable('grants', {
 });
 export const settings = pgTable('store', {
     id: id(),
+    deliveryPhoto: jsonb().$type<{ image: string; thumbhash: string }>(),
     brand: text().notNull(),
     currency: text().notNull(),
     delivery: integer().notNull(),

@@ -31,6 +31,8 @@ Without `DATABASE_URL`, the app shows a read-only sample store. With a database,
 
 Admin uploads store a Base64 ThumbHash alongside the Cloudinary URL in `dishes`. After `bun run db:migrate`, run `bun run images:backfill` once for an existing catalog. It skips populated hashes and empty images, reuses the bundled menu hashes, and fetches other photos from Cloudinary only when needed. New seeds include hashes.
 
+In **Admin → Settings → Home delivery background**, upload a JPG, PNG or WebP up to 3 MB or restore the bundled photo. The `store.deliveryPhoto` column holds the Cloudinary URL and ThumbHash together. The loading preview and frosted panel share that hash, so there is no separate blur upload.
+
 Run `bun run images:generate` when replacing bundled photos or updating the sample menu. Commit both `lib/*-previews.json` files. The logo and authentication QR code intentionally load without a preview.
 
 ## Sign-in and orders

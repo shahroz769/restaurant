@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import PreviewImage from '@/components/PreviewImage';
 import { desc, eq, count } from 'drizzle-orm';
 import {
     ClipboardList,
@@ -478,6 +479,39 @@ function SettingsForm({ store: { config } }: { store: Store }) {
                             name="accepting"
                             checked={config.accepting}
                         />
+                        <fieldset className="space-y-3">
+                            <legend className="text-sm font-medium">
+                                Home delivery background
+                            </legend>
+                            <div className="relative aspect-video overflow-hidden rounded-xl">
+                                <PreviewImage
+                                    src={config.deliveryPhoto?.image ?? '/images/bg.avif'}
+                                    thumbhash={config.deliveryPhoto?.thumbhash}
+                                    asset="/images/bg.avif"
+                                    alt="Current home delivery background"
+                                    fill
+                                    sizes="(max-width: 512px) 100vw, 480px"
+                                    className="object-cover"
+                                />
+                            </div>
+                            <Entry
+                                label="Replace photo · JPG, PNG or WebP up to 3 MB"
+                                type="file"
+                                name="deliveryPhoto"
+                                accept="image/jpeg,image/webp,image/png"
+                                required={false}
+                            />
+                            <p className="text-sm text-muted-foreground">
+                                The blurred panel is generated automatically when you save.
+                            </p>
+                            {config.deliveryPhoto && (
+                                <Check
+                                    name="resetDeliveryPhoto"
+                                    label="Restore default photo"
+                                    checked={false}
+                                />
+                            )}
+                        </fieldset>
                         <Save />
                     </FieldGroup>
                 </form>

@@ -1,9 +1,17 @@
 'use client';
 
-import { createContext, useContext, useId, useState, type ReactNode } from 'react';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useId,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 import { Drawer } from '@base-ui/react/drawer';
 import OrderDrawer from '@/components/OrderDrawer';
-import { useSheetBack } from '@/components/use-sheet-back';
+import Quantity from './quantity';
 import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import Image from '@/components/PreviewImage';
 import { Button } from '@/components/ui/button';
@@ -87,9 +95,10 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const remaining = 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
     return (
         <>
-            <div className="relative h-[min(28dvh,17rem)] shrink-0 bg-muted lg:h-[min(32dvh,22rem)]">
+            <div className="relative h-[min(28dvh,17rem)] shrink-0 cursor-grab touch-pinch-zoom bg-muted select-none active:cursor-grabbing lg:h-[min(32dvh,22rem)]">
                 <Image
                     src={dish.image}
+                    draggable={false}
                     thumbhash={dish.thumbhash}
                     alt=""
                     fill
@@ -186,9 +195,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             <Minus />
                         </Button>
                         <output className="min-w-5 text-center font-semibold tabular-nums">
-                            <span key={quantity} className="quantity">
-                                {quantity}
-                            </span>
+                            <Quantity value={quantity} />
                         </output>
                         <Button
                             variant="ghost"
@@ -222,19 +229,26 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     );
 }
 
-const DishHandle = createContext<Drawer.Handle<Dish> | null>(null);
+const ShowDish = createContext<((dish: Dish, trigger: HTMLElement) => void) | null>(null);
 
 export function DishProvider({ children }: { children: ReactNode }) {
     const [handle] = useState(() => Drawer.createHandle<Dish>());
+    const trigger = useRef<HTMLElement>(null);
+    const show = useCallback(
+        (dish: Dish, button: HTMLElement) => {
+            trigger.current = button;
+            handle.openWithPayload(dish);
+        },
+        [handle],
+    );
     const [open, setOpen] = useState(false);
-    useSheetBack(open, () => setOpen(false));
     return (
-        <DishHandle.Provider value={handle}>
+        <ShowDish.Provider value={show}>
             {children}
             <Drawer.Root handle={handle} open={open} onOpenChange={setOpen}>
                 {({ payload }) =>
                     payload && (
-                        <OrderDrawer>
+                        <OrderDrawer finalFocus={trigger} close={() => setOpen(false)}>
                             <DishOptions
                                 key={payload.productId}
                                 dish={payload}
@@ -244,21 +258,22 @@ export function DishProvider({ children }: { children: ReactNode }) {
                     )
                 }
             </Drawer.Root>
-        </DishHandle.Provider>
+        </ShowDish.Provider>
     );
 }
 
 export default function AddDish({ dish }: { dish: Dish }) {
-    const handle = useContext(DishHandle);
-    if (!handle) throw new Error('Missing dish provider');
+    const show = useContext(ShowDish);
+    if (!show) throw new Error('Missing dish provider');
     return (
-        <Drawer.Trigger
-            handle={handle}
-            payload={dish}
+        <Button
+            size="icon"
+            className="size-11 rounded-full"
+            aria-haspopup="dialog"
+            onClick={(event) => show(dish, event.currentTarget)}
             aria-label={`Add ${dish.engName} to cart`}
-            render={<Button size="icon" className="size-11 rounded-full" />}
         >
             <ShoppingCart className="size-5" />
-        </Drawer.Trigger>
+        </Button>
     );
 }

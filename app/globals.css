@@ -264,48 +264,87 @@ body:has(.store-nav)::after {
     }
 }
 .order-drawer {
-    transform: translateY(var(--drawer-swipe-movement-y, 0px));
+    isolation: isolate;
+    will-change: transform;
+    transform: translate3d(0, var(--drawer-swipe-movement-y, 0px), 0);
+    contain: layout paint;
     overscroll-behavior: contain;
 }
 .order-backdrop {
+    will-change: opacity;
     opacity: calc(1 - var(--drawer-swipe-progress, 0));
 }
+/* The drawer covers the dock. Keep its sliding marker, but avoid repainting
+   the obscured icons on every frame of the drawer transition. */
+body:has(.order-drawer) .nav-options > :is(a, button),
+body:has(.order-drawer) .nav-options > :is(a, button) > svg {
+    transition: none;
+}
 .order-drawer:is([data-starting-style], [data-ending-style]) {
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
 }
 .order-backdrop:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
-}
-.quantity {
-    display: inline-block;
-    font-variant-numeric: tabular-nums;
-}
-@keyframes quantity-change {
-    from {
-        opacity: 0.55;
-        transform: translateY(2px) scale(0.94);
-    }
 }
 :where(button, a[href]) {
     touch-action: manipulation;
 }
 @media (prefers-reduced-motion: no-preference) {
+    .theme-icons svg {
+        transition-property: opacity, scale, filter;
+        transition-duration: 300ms;
+        transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    }
+    [data-slot='sheet-content'] {
+        transition:
+            translate 260ms cubic-bezier(0.23, 1, 0.32, 1),
+            opacity 180ms ease-out;
+    }
+    [data-slot='sheet-content'][data-ending-style] {
+        transition-duration: 180ms, 150ms;
+    }
+    .category-pills a {
+        transition:
+            background-color 160ms ease-out,
+            color 160ms ease-out,
+            scale 150ms ease-out;
+    }
+    .category-pills a:active {
+        scale: 0.96;
+    }
     .order-drawer:not([data-swiping]) {
-        transition: transform calc(350ms * var(--drawer-swipe-strength, 1))
+        transition: transform calc(300ms * var(--drawer-swipe-strength, 1))
             cubic-bezier(0.32, 0.72, 0, 1);
     }
     .order-backdrop:not([data-swiping]) {
         transition: opacity 220ms ease-out;
     }
-    .quantity {
-        animation: quantity-change 150ms ease-out;
+    .order-drawer[data-ending-style]:not([data-swiping]) {
+        transition-duration: calc(230ms * var(--drawer-swipe-strength, 1));
+        transition-timing-function: cubic-bezier(0.32, 0, 0.67, 0.35);
     }
     @media (pointer: coarse) {
+        :is(.order-drawer, #menu, #deal-carousel) button[data-slot='button'],
+        .order-drawer a {
+            transition:
+                scale 150ms ease-out,
+                background-color 150ms ease-out,
+                color 150ms ease-out,
+                border-color 150ms ease-out;
+        }
         :is(.order-drawer, #menu, #deal-carousel, .nav-options) button:enabled:active,
         :is(.order-drawer, .nav-options) a:active {
             scale: 0.96;
-            transition-duration: 100ms;
+            translate: none;
+            transition-duration: 150ms;
         }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-slot='sheet-content'],
+    [data-slot='sheet-overlay'],
+    .category-pills a {
+        transition: none;
     }
 }
 

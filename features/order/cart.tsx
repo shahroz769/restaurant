@@ -6,6 +6,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useLayoutEffect,
     useState,
     useRef,
     type ReactNode,
@@ -14,12 +15,14 @@ import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import SectionLink from '@/components/SectionLink';
 import NavHint from '@/components/NavHint';
+import PreviewImage from '@/components/PreviewImage';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import { SheetHeader, SheetFooter } from '@/components/ui/sheet';
 import { Drawer } from '@base-ui/react/drawer';
 import OrderDrawer from '@/components/OrderDrawer';
-import { leaveSheet, useSheetBack } from '@/components/use-sheet-back';
+import { leaveSheet } from '@/components/use-sheet-back';
+import Quantity from './quantity';
 import { money, merge, makeLine, type Item, type Line, type Store } from './options';
 import { saveCart } from './actions';
 function isLine(value: unknown): value is Line {
@@ -57,7 +60,6 @@ const CartContext = createContext<{
     add: (item: Item | Item[], quantity?: number) => void;
     change: (key: string, quantity: number) => void;
     clear: () => void;
-    open: boolean;
     setOpen: (open: boolean) => void;
 } | null>(null);
 
@@ -168,7 +170,6 @@ export function CartProvider({
                             skip.current = true;
                             setLines([]);
                         },
-                        open,
                         setOpen,
                         store,
                         manual,
@@ -189,6 +190,40 @@ export function CartProvider({
 
 export function CartLines() {
     const { lines, change, store } = useCart();
+    const list = useRef<HTMLUListElement>(null);
+    const positions = useRef(new Map<Element, number>());
+    const update = useCallback(
+        (key: string, quantity: number) => {
+            if (
+                !quantity &&
+                list.current &&
+                !matchMedia('(prefers-reduced-motion: reduce)').matches
+            ) {
+                for (const row of list.current.children) {
+                    positions.current.set(row, row.getBoundingClientRect().top);
+                }
+            }
+            change(key, quantity);
+        },
+        [change],
+    );
+    useLayoutEffect(() => {
+        if (!positions.current.size) return;
+        const moves = [];
+        for (const [row, top] of positions.current) {
+            if (!row.isConnected) continue;
+            row.getAnimations().forEach((animation) => animation.cancel());
+            moves.push({ row, delta: top - row.getBoundingClientRect().top });
+        }
+        positions.current.clear();
+        for (const { row, delta } of moves) {
+            if (delta)
+                row.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], {
+                    duration: 220,
+                    easing: 'cubic-bezier(.23,1,.32,1)',
+                });
+        }
+    }, [lines]);
     if (!lines.length)
         return (
             <Empty>
@@ -199,9 +234,9 @@ export function CartLines() {
             </Empty>
         );
     return (
-        <ul className="divide-y">
+        <ul ref={list} className="divide-y">
             {lines.map((row) => (
-                <CartRow key={row.key} row={row} currency={store.config.currency} change={change} />
+                <CartRow key={row.key} row={row} currency={store.config.currency} change={update} />
             ))}
         </ul>
     );
@@ -216,17 +251,35 @@ const CartRow = memo(function CartRow({
     currency: string;
     change: (key: string, quantity: number) => void;
 }) {
+    const { items } = useStore();
+    const coverId = row.dealIds?.[0] ?? row.productId;
+    const dish = items.find((item) => item.productId === coverId);
     return (
         <li className="flex flex-col gap-2 py-4 text-sm">
-            <div className="flex justify-between gap-3 font-semibold">
-                <span>{row.name}</span>
-                <span className="shrink-0">{money(row.price * row.quantity, currency)}</span>
+            <div className="flex items-center gap-3">
+                <PreviewImage
+                    src={dish?.image ?? ''}
+                    thumbhash={dish?.thumbhash}
+                    alt=""
+                    width={64}
+                    height={64}
+                    draggable={false}
+                    className="size-16 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1 space-y-1 wrap-anywhere">
+                    <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
+                        <span>{row.name}</span>
+                        <span className="shrink-0">
+                            {money(row.price * row.quantity, currency)}
+                        </span>
+                    </div>
+                    <p className="text-muted-foreground">
+                        {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
+                            .filter(Boolean)
+                            .join(' · ')}
+                    </p>
+                </div>
             </div>
-            <p className="text-muted-foreground">
-                {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
-                    .filter(Boolean)
-                    .join(' · ')}
-            </p>
             {row.notes && <p className="wrap-anywhere">Note: {row.notes}</p>}
             <div className="flex items-center gap-3">
                 <Button
@@ -239,9 +292,7 @@ const CartRow = memo(function CartRow({
                     <Minus />
                 </Button>
                 <output className="min-w-5 text-center tabular-nums">
-                    <span key={row.quantity} className="quantity">
-                        {row.quantity}
-                    </span>
+                    <Quantity value={row.quantity} />
                 </output>
                 <Button
                     variant="outline"
@@ -280,15 +331,15 @@ export function Total() {
             </div>
             <div className="flex justify-between font-semibold">
                 <span>Total</span>
-                {money(total, config.currency)}
+                <Quantity value={money(total, config.currency)} />
             </div>
         </div>
     );
 }
 
 export function CartSheet() {
-    const { lines, open, setOpen } = useCart();
-    useSheetBack(open, () => setOpen(false));
+    const { lines, setOpen } = useCart();
+    const open = useCartOpen();
     const count = lines.reduce((sum, row) => sum + row.quantity, 0);
     return (
         <Drawer.Root open={open} onOpenChange={setOpen}>
@@ -305,15 +356,13 @@ export function CartSheet() {
                 >
                     <ShoppingBag className="size-6" />
                     {count > 0 && (
-                        <span className="absolute bottom-0 right-0 min-w-5 rounded-full bg-palace-red px-1 text-xs font-bold leading-5 text-white ring-1 ring-palace-yellow">
-                            <span key={count} className="quantity">
-                                {count}
-                            </span>
+                        <span className="absolute bottom-0.5 right-0.5 min-w-4 rounded-full bg-palace-red px-0.5 text-center text-[10px] font-bold leading-4 text-white">
+                            <Quantity value={count} />
                         </span>
                     )}
                 </Drawer.Trigger>
             </NavHint>
-            <OrderDrawer cart>
+            <OrderDrawer cart close={() => setOpen(false)}>
                 <SheetHeader className="pt-1 pr-14">
                     <Drawer.Title className="font-semibold">Your cart ({count})</Drawer.Title>
                     <Drawer.Description className="text-sm text-muted-foreground">
@@ -330,6 +379,7 @@ export function CartSheet() {
                             <Link
                                 className={buttonVariants({ size: 'lg' })}
                                 href="/checkout"
+                                prefetch={false}
                                 replace
                                 onNavigate={leaveSheet}
                                 onClick={() => setOpen(false)}
@@ -341,6 +391,7 @@ export function CartSheet() {
                     <SectionLink
                         className={buttonVariants({ variant: 'outline' })}
                         href="/#menu"
+                        prefetch={false}
                         replace
                         onClick={() => setOpen(false)}
                     >

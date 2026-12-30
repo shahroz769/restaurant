@@ -76,6 +76,13 @@ type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
     asset?: keyof typeof assets;
 };
 
+export function ThumbHashImage({ hash }: { hash: string }) {
+    const src = decodePreview(hash);
+    return src ? (
+        <Image src={src} alt="" fill unoptimized className="object-cover opacity-30" />
+    ) : null;
+}
+
 export default function PreviewImage({ src, asset, thumbhash, alt, ...props }: Props) {
     const [failed, setFailed] = useState<ImageProps['src'] | null>(null);
     const [nearby, setNearby] = useState(false);

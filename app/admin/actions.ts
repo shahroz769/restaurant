@@ -40,18 +40,46 @@ function amount(raw: string, tab: string) {
         fail(tab, 'Enter a valid amount with up to two decimal places.');
     return Math.round(Number(raw) * 100);
 }
+async function uploadPhoto(file: FormDataEntryValue | null, tab: 'menu' | 'settings') {
+    if (!(file instanceof File) || !file.size) return;
+    if (file.size > 3000000 || !['image/jpeg', 'image/webp', 'image/png'].includes(file.type))
+        fail(tab, 'Upload a JPG, PNG or WebP up to 3 MB.');
+    try {
+        const data = Buffer.from(await file.arrayBuffer());
+        const thumbhash = await generateThumbHash(data);
+        const result = await cloudinary.uploader.upload(
+            `data:${file.type};base64,${data.toString('base64')}`,
+            {
+                folder: 'restaurant',
+                resource_type: 'image',
+                allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+            },
+        );
+        return { image: result.secure_url, thumbhash };
+    } catch {
+        fail(tab, 'Upload failed. Check Cloudinary configuration and file format.');
+    }
+}
+
 export async function saveSettings(form: FormData) {
     await staff('settings');
     const brand = value(form, 'brand');
     const currency = value(form, 'currency').toUpperCase();
     if (!brand || brand.length > 70 || !Intl.supportedValuesOf('currency').includes(currency))
         fail('settings', 'Check the brand and currency code.');
+    const delivery = amount(value(form, 'delivery'), 'settings');
+    const photo = form.get('deliveryPhoto');
+    const reset = form.has('resetDeliveryPhoto');
+    if (reset && photo instanceof File && photo.size)
+        fail('settings', 'Choose a replacement photo or restore the default, one at a time.');
+    const deliveryPhoto = reset ? null : await uploadPhoto(photo, 'settings');
     await db
         .update(settings)
         .set({
             brand,
             currency,
-            delivery: amount(value(form, 'delivery'), 'settings'),
+            delivery,
+            deliveryPhoto,
             accepting: form.has('accepting'),
         })
         .where(eq(settings.id, 'main'));
@@ -143,27 +171,7 @@ export async function saveDish(form: FormData) {
     const cheese = value(form, 'cheese') ? amount(value(form, 'cheese'), 'menu') : null;
     const [current] = id ? await db.select().from(dishes).where(eq(dishes.productId, id)) : [];
     if (id && !current) fail('menu', 'Item not found.');
-    let photo: { image: string; thumbhash: string } | undefined;
-    const file = form.get('image');
-    if (file instanceof File && file.size) {
-        if (file.size > 3000000 || !['image/jpeg', 'image/webp', 'image/png'].includes(file.type))
-            fail('menu', 'Upload a JPG, PNG or WebP under 3 MB.');
-        try {
-            const data = Buffer.from(await file.arrayBuffer());
-            const thumbhash = await generateThumbHash(data);
-            const result = await cloudinary.uploader.upload(
-                `data:${file.type};base64,${data.toString('base64')}`,
-                {
-                    folder: 'restaurant',
-                    resource_type: 'image',
-                    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-                },
-            );
-            photo = { image: result.secure_url, thumbhash };
-        } catch {
-            fail('menu', 'Upload failed. Check Cloudinary configuration and file format.');
-        }
-    }
+    const photo = await uploadPhoto(form.get('image'), 'menu');
     const data = {
         engName,
         badge: badge.data === 'None' ? null : badge.data,

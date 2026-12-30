@@ -20,8 +20,10 @@ export default function ThemeToggle({ standalone = false }: { standalone?: boole
                 document.cookie = `theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
             }}
         >
-            <Moon className="size-5 dark:hidden" />
-            <Sun className="hidden size-5 dark:block" />
+            <span aria-hidden className="theme-icons grid size-5">
+                <Moon className="col-start-1 row-start-1 size-5 dark:scale-25 dark:opacity-0 dark:motion-safe:blur-[4px]" />
+                <Sun className="col-start-1 row-start-1 size-5 scale-25 opacity-0 motion-safe:blur-[4px] dark:scale-100 dark:opacity-100 dark:motion-safe:blur-none" />
+            </span>
             <span className={standalone ? 'sr-only' : undefined}>
                 <span className="dark:hidden">Switch to dark mode</span>
                 <span className="hidden dark:block">Switch to light mode</span>

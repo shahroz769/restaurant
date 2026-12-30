@@ -73,7 +73,14 @@ export const defaults: Store = {
             ids: ['40', '109', '999'],
         },
     ],
-    config: { id: 'main', brand: 'Krunchy Palace', currency: 'PKR', accepting: false, delivery: 0 },
+    config: {
+        id: 'main',
+        brand: 'Krunchy Palace',
+        currency: 'PKR',
+        accepting: false,
+        delivery: 0,
+        deliveryPhoto: null,
+    },
     categories: categories.map((name, position) => ({ id: name, name, position, active: true })),
     items: menuItems.map(({ productId, description, image, category, engName, price }) => ({
         productId,

@@ -1,4 +1,6 @@
-import Image from '@/components/PreviewImage';
+import Image, { ThumbHashImage } from '@/components/PreviewImage';
+import assets from '@/lib/asset-previews.json';
+import type { Store } from '@/features/order/options';
 import SectionLink from '@/components/SectionLink';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
@@ -6,22 +8,27 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field, FieldLabel } from '@/components/ui/field';
 
-export default function DeliverySection() {
+export default function DeliverySection({ photo }: { photo: Store['config']['deliveryPhoto'] }) {
+    const hash = photo?.thumbhash ?? assets['/images/bg.avif'];
     return (
         <section
             id="contact-section"
             className="relative isolate flex min-h-[600px] items-center justify-center px-4 py-12"
         >
             <Image
-                src="/images/bg.avif"
-                asset="/images/bg.avif"
+                src={photo?.image ?? '/images/bg.avif'}
+                thumbhash={hash}
                 alt=""
                 fill
                 sizes="100vw"
                 className="-z-20 object-cover"
             />
             <div className="absolute inset-0 -z-10 bg-black/50" />
-            <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-black/40 shadow-2xl backdrop-blur-lg md:grid-cols-2">
+            <div className="relative isolate grid w-full max-w-4xl overflow-hidden rounded-3xl bg-black shadow-2xl md:grid-cols-2">
+                {/* Match the section's crop, including its py-12 padding, without a live filter. */}
+                <div className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[calc(100%+6rem)] min-h-[600px] w-screen -translate-1/2">
+                    <ThumbHashImage hash={hash} />
+                </div>
                 <div className="self-center p-8 text-white">
                     <h2 className={`mb-4 text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}>
                         Home delivery
