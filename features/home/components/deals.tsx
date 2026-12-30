@@ -7,11 +7,11 @@ import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
 import SectionHeader from '@/components/SectionHeader';
 import { Button } from '@/components/ui/button';
-import { useCart } from '@/features/order/cart';
+import { useCart, useStore } from '@/features/order/cart';
 import { fixedDealLine, makeLine, money, optionsFor, quote } from '@/features/order/options';
 
 function useDeals() {
-    const { store, lines } = useCart();
+    const store = useStore();
     return store.deals.flatMap((deal) => {
         const { id, title, ids } = deal;
         const items = ids.flatMap((productId) => {
@@ -37,9 +37,6 @@ function useDeals() {
         const fixed = fixedDealLine(deal, store.items);
         const cartItems = fixed ? [fixed] : items;
         const total = cartItems.reduce((sum, item) => sum + item.price, 0);
-        const atLimit = cartItems.some((item) =>
-            lines.some((line) => line.key === item.key && line.quantity >= 99),
-        );
         return [
             {
                 title,
@@ -49,7 +46,6 @@ function useDeals() {
                 image,
                 thumbhash: cover.thumbhash,
                 price: money(total, store.config.currency),
-                atLimit,
             },
         ];
     });
@@ -58,15 +54,21 @@ function useDeals() {
 type Deal = ReturnType<typeof useDeals>[number];
 
 function AddDeal({ deal }: { deal: Deal }) {
-    const { ready, add } = useCart();
+    const { ready, add, lines } = useCart();
+    const atLimit = deal.cartItems.some((item) =>
+        lines.some((line) => line.key === item.key && line.quantity >= 99),
+    );
     return (
-        <Button
-            disabled={!ready || deal.atLimit}
-            onClick={() => deal.cartItems.forEach((item) => add(item))}
-            className="h-11 rounded-full px-5"
-        >
-            <ShoppingCart /> Add deal · {deal.price}
-        </Button>
+        <>
+            <Button
+                disabled={!ready || atLimit}
+                onClick={() => add(deal.cartItems)}
+                className="h-11 rounded-full px-5"
+            >
+                <ShoppingCart /> Add deal · {deal.price}
+            </Button>
+            {atLimit && <p role="status">One of these items is already at the cart limit.</p>}
+        </>
     );
 }
 
@@ -124,11 +126,6 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
                             <div className="mt-4">
                                 <AddDeal deal={deal} />
                             </div>
-                            {deal.atLimit && (
-                                <p role="status">
-                                    One of these items is already at the cart limit.
-                                </p>
-                            )}
                         </article>
                     ))}
                 </div>

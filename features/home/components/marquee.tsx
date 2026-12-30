@@ -10,6 +10,7 @@ export default function Marquee({ brand }: { brand: string }) {
             <p className="sr-only">{words.join(' ')}</p>
             <div
                 aria-hidden="true"
+                data-marquee=""
                 className={`food-marquee flex w-max text-6xl leading-none uppercase md:text-[100px] ${barlow.className}`}
             >
                 {Array.from({ length: 4 }, (_, copy) => (

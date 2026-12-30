@@ -28,25 +28,24 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         };
         let current = -1;
         let previousY = window.scrollY;
+        let start = 0;
+        let end = 0;
+        let offsets: number[] = [];
+        let threshold = 0;
         const updateCategory = () => {
-            const fastScroll = Math.abs(window.scrollY - previousY) > 80;
-            previousY = window.scrollY;
-            const inMenu =
-                menu.getBoundingClientRect().bottom > strip.offsetHeight &&
-                strip.getBoundingClientRect().top <= 0;
-            // Apply visibility in the scroll event, before React updates the active link.
-            strip.toggleAttribute('data-in-menu', inMenu);
+            const y = window.scrollY;
+            const fastScroll = Math.abs(y - previousY) > 80;
+            previousY = y;
+            const inMenu = y >= start && y < end;
+            if (inMenu !== (current !== -1)) strip.toggleAttribute('data-in-menu', inMenu);
             if (!inMenu) {
                 current = -1;
                 return;
             }
-            let active = 0;
-            for (const [index, heading] of headings.entries()) {
-                if (!heading) continue;
-                if (heading.getBoundingClientRect().top > Math.max(180, window.innerHeight / 3))
-                    break;
-                active = index;
-            }
+            const active = Math.max(
+                0,
+                offsets.findLastIndex((top) => top <= y + threshold),
+            );
             if (active === current) return;
             const link = bar.children[active];
             if (link instanceof HTMLElement) {
@@ -64,22 +63,32 @@ export default function CategoriesNavigation({ categories }: { categories: reado
             current = active;
             setActiveCategory(active);
         };
-        const observer = new ResizeObserver(() => {
+        const measure = () => {
+            const y = window.scrollY;
+            start = (strip.previousElementSibling?.getBoundingClientRect().bottom ?? 0) + y;
+            end = menu.getBoundingClientRect().bottom + y - strip.offsetHeight;
+            threshold = Math.max(180, window.innerHeight / 3);
+            offsets = headings.map((heading) =>
+                heading ? heading.getBoundingClientRect().top + y : Infinity,
+            );
             updateButtons();
             updateCategory();
-        });
+        };
+        const observer = new ResizeObserver(measure);
         observer.observe(bar);
         observer.observe(strip);
         observer.observe(menu);
+        const hero = document.getElementById('home');
+        if (hero) observer.observe(hero);
         bar.addEventListener('scroll', updateButtons, { passive: true });
         window.addEventListener('scroll', updateCategory, { passive: true });
-        window.addEventListener('resize', updateCategory);
-        updateCategory();
+        window.addEventListener('resize', measure);
+        measure();
         return () => {
             observer.disconnect();
             bar.removeEventListener('scroll', updateButtons);
             window.removeEventListener('scroll', updateCategory);
-            window.removeEventListener('resize', updateCategory);
+            window.removeEventListener('resize', measure);
         };
     }, [categories]);
 

@@ -7,7 +7,8 @@ import ThemeToggle from '@/components/ThemeToggle';
 import NavHint from '@/components/NavHint';
 import SectionLink from '@/components/SectionLink';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { CartSheet, useCart } from '@/features/order/cart';
+import { CartSheet, useCart, useCartOpen, useStore } from '@/features/order/cart';
+import { leaveSheet, useSheetBack } from '@/components/use-sheet-back';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,7 @@ const rowStyle =
 
 function NavigationMenu({ onSearch }: { onSearch: () => void }) {
     const [open, setOpen] = useState(false);
+    useSheetBack(open, () => setOpen(false));
     const { store, lines, setOpen: setCartOpen } = useCart();
     const count = lines.reduce((sum, line) => sum + line.quantity, 0);
     return (
@@ -47,6 +49,8 @@ function NavigationMenu({ onSearch }: { onSearch: () => void }) {
                             <Item
                                 key={href}
                                 href={href}
+                                replace
+                                onNavigate={leaveSheet}
                                 onClick={() => setOpen(false)}
                                 className={rowStyle}
                             >
@@ -81,13 +85,7 @@ function NavigationMenu({ onSearch }: { onSearch: () => void }) {
 }
 
 function SearchMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
-    const [query, setQuery] = useState('');
-    const { store } = useCart();
-    const results = store.items.filter((item) =>
-        `${item.engName} ${store.categories.find((c) => c.id === item.category)?.name} ${item.description}`
-            .toLowerCase()
-            .includes(query.trim().toLowerCase()),
-    );
+    useSheetBack(open, () => setOpen(false));
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <NavHint label="Search menu">
@@ -99,32 +97,48 @@ function SearchMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean)
                 </SheetTrigger>
             </NavHint>
             <SheetContent className="data-[side=right]:w-full">
-                <SheetHeader>
-                    <SheetTitle>Search menu</SheetTitle>
-                    <Input
-                        aria-label="Search dishes"
-                        type="search"
-                        placeholder="Dish or ingredient"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                    />
-                </SheetHeader>
-                <ul className="overflow-y-auto px-4 pb-6">
-                    {!results.length && <li>No matching dishes. Try another name.</li>}
-                    {results.map((item) => (
-                        <li key={item.productId}>
-                            <SectionLink
-                                className="block rounded-lg p-3 hover:bg-muted"
-                                href={`/#dish-${item.productId}`}
-                                onClick={() => setOpen(false)}
-                            >
-                                {item.engName}
-                            </SectionLink>
-                        </li>
-                    ))}
-                </ul>
+                <SearchResults close={() => setOpen(false)} />
             </SheetContent>
         </Sheet>
+    );
+}
+
+function SearchResults({ close }: { close: () => void }) {
+    const [query, setQuery] = useState('');
+    const store = useStore();
+    const results = store.items.filter((item) =>
+        `${item.engName} ${store.categories.find((c) => c.id === item.category)?.name} ${item.description}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+    );
+    return (
+        <>
+            <SheetHeader>
+                <SheetTitle>Search menu</SheetTitle>
+                <Input
+                    aria-label="Search dishes"
+                    type="search"
+                    placeholder="Dish or ingredient"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </SheetHeader>
+            <ul className="overflow-y-auto overscroll-contain px-4 pb-6">
+                {!results.length && <li>No matching dishes. Try another name.</li>}
+                {results.map((item) => (
+                    <li key={item.productId}>
+                        <SectionLink
+                            className="block rounded-lg p-3 hover:bg-muted"
+                            href={`/#dish-${item.productId}`}
+                            replace
+                            onClick={close}
+                        >
+                            {item.engName}
+                        </SectionLink>
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
 
@@ -144,11 +158,20 @@ const navPositions: Record<string, number> = {
 
 export default function Navbar() {
     const path = usePathname();
-    const { store, open: cartOpen } = useCart();
+    const store = useStore();
+    const cartOpen = useCartOpen();
     const [searchOpen, setSearchOpen] = useState(false);
     const [inMenu, setInMenu] = useState(false);
     const [destination, setDestination] = useState<string | null>(null);
     const previousPath = useRef(path);
+    const returning = useRef(false);
+    useEffect(() => {
+        const back = () => {
+            returning.current = location.pathname !== path;
+        };
+        window.addEventListener('popstate', back);
+        return () => window.removeEventListener('popstate', back);
+    }, [path]);
     useEffect(() => {
         if (path !== '/') return;
         const hero = document.getElementById('home');
@@ -174,6 +197,14 @@ export default function Navbar() {
         let navigating = false;
         let frame = 0;
         let timer = 0;
+        let maxY = 0;
+        function measure() {
+            maxY = document.documentElement.scrollHeight - window.innerHeight;
+        }
+        const bounds = new ResizeObserver(measure);
+        bounds.observe(document.body);
+        window.addEventListener('resize', measure);
+        measure();
         function reset() {
             anchor = window.scrollY;
             hidden = false;
@@ -214,13 +245,7 @@ export default function Navbar() {
         function onScroll() {
             if (navigating) return;
             if (!mobile.matches) return;
-            const y = Math.max(
-                0,
-                Math.min(
-                    window.scrollY,
-                    document.documentElement.scrollHeight - window.innerHeight,
-                ),
-            );
+            const y = Math.max(0, Math.min(window.scrollY, maxY));
             anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
             if (y < 32 || (hidden && anchor - y >= 8)) {
                 if (hidden) reset();
@@ -231,7 +256,8 @@ export default function Navbar() {
                 document.body.setAttribute('data-nav-hidden', '');
             }
         }
-        if (enteredHome && location.hash) navigate();
+        if (enteredHome && location.hash && !returning.current) navigate();
+        returning.current = false;
         window.addEventListener('store:section', navigate);
         document.addEventListener('scrollend', finish);
         window.addEventListener('pointerdown', finish, { passive: true });
@@ -240,6 +266,8 @@ export default function Navbar() {
         window.addEventListener('hashchange', reset);
         mobile.addEventListener('change', reset);
         return () => {
+            bounds.disconnect();
+            window.removeEventListener('resize', measure);
             finish();
             window.removeEventListener('store:section', navigate);
             document.removeEventListener('scrollend', finish);

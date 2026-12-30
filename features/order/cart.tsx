@@ -1,21 +1,25 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from 'react';
+import {
+    createContext,
+    memo,
+    useCallback,
+    useContext,
+    useEffect,
+    useState,
+    useRef,
+    type ReactNode,
+} from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import SectionLink from '@/components/SectionLink';
 import NavHint from '@/components/NavHint';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
-import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetFooter,
-    SheetTrigger,
-    SheetDescription,
-} from '@/components/ui/sheet';
+import { SheetHeader, SheetFooter } from '@/components/ui/sheet';
+import { Drawer } from '@base-ui/react/drawer';
+import OrderDrawer from '@/components/OrderDrawer';
+import { leaveSheet, useSheetBack } from '@/components/use-sheet-back';
 import { money, merge, makeLine, type Item, type Line, type Store } from './options';
 import { saveCart } from './actions';
 function isLine(value: unknown): value is Line {
@@ -34,13 +38,23 @@ function isLine(value: unknown): value is Line {
     );
 }
 const storageKey = 'restaurant-cart-v2';
+const StoreContext = createContext<Store | null>(null);
+const CartOpen = createContext(false);
+export function useStore() {
+    const store = useContext(StoreContext);
+    if (!store) throw new Error('Missing store');
+    return store;
+}
+export function useCartOpen() {
+    return useContext(CartOpen);
+}
 const CartContext = createContext<{
     lines: Line[];
     store: Store;
     manual: boolean;
     saving: boolean;
     ready: boolean;
-    add: (item: Item, quantity?: number) => void;
+    add: (item: Item | Item[], quantity?: number) => void;
     change: (key: string, quantity: number) => void;
     clear: () => void;
     open: boolean;
@@ -124,42 +138,52 @@ export function CartProvider({
             /* Keep in memory. */
         }
     }, [lines, ready, uid, manual]);
-    function add(item: Item, quantity = 1) {
-        setLines((prev) => merge(prev, [makeLine(item, quantity)]));
-        if (!manual) setOpen(true);
+    function add(item: Item | Item[], quantity = 1) {
+        const next = Array.isArray(item)
+            ? item.map((i) => makeLine(i))
+            : [makeLine(item, quantity)];
+        setLines((prev) => merge(prev, next));
+        if (!manual) {
+            setOpen(true);
+            navigator.vibrate?.(12);
+        }
     }
-    function change(key: string, quantity: number) {
+    const change = useCallback((key: string, quantity: number) => {
         setLines((prev) =>
             prev
                 .map((row) => (row.key === key ? { ...row, quantity } : row))
                 .filter((row) => row.quantity > 0),
         );
-    }
+    }, []);
     return (
-        <CartContext.Provider
-            value={{
-                lines,
-                ready,
-                add,
-                change,
-                clear: () => {
-                    skip.current = true;
-                    setLines([]);
-                },
-                open,
-                setOpen,
-                store,
-                manual,
-                saving: saving || !!error,
-            }}
-        >
-            {error && (
-                <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
-                    {error}
-                </p>
-            )}
-            {children}
-        </CartContext.Provider>
+        <StoreContext.Provider value={store}>
+            <CartOpen.Provider value={open}>
+                <CartContext.Provider
+                    value={{
+                        lines,
+                        ready,
+                        add,
+                        change,
+                        clear: () => {
+                            skip.current = true;
+                            setLines([]);
+                        },
+                        open,
+                        setOpen,
+                        store,
+                        manual,
+                        saving: saving || !!error,
+                    }}
+                >
+                    {error && (
+                        <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
+                            {error}
+                        </p>
+                    )}
+                    {children}
+                </CartContext.Provider>
+            </CartOpen.Provider>
+        </StoreContext.Provider>
     );
 }
 
@@ -177,54 +201,70 @@ export function CartLines() {
     return (
         <ul className="divide-y">
             {lines.map((row) => (
-                <li key={row.key} className="flex flex-col gap-2 py-4 text-sm">
-                    <div className="flex justify-between gap-3 font-semibold">
-                        <span>{row.name}</span>
-                        <span className="shrink-0">
-                            {money(row.price * row.quantity, store.config.currency)}
-                        </span>
-                    </div>
-                    <p className="text-muted-foreground">
-                        {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
-                            .filter(Boolean)
-                            .join(' · ')}
-                    </p>
-                    {row.notes && <p className="wrap-anywhere">Note: {row.notes}</p>}
-                    <div className="flex items-center gap-3">
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            disabled={row.quantity === 1}
-                            aria-label={`Decrease ${row.name}`}
-                            onClick={() => change(row.key, row.quantity - 1)}
-                        >
-                            <Minus />
-                        </Button>
-                        <span>{row.quantity}</span>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            aria-label={`Increase ${row.name}`}
-                            disabled={row.quantity >= 99}
-                            onClick={() => change(row.key, row.quantity + 1)}
-                        >
-                            <Plus />
-                        </Button>
-                        <Button
-                            className="ml-auto"
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Remove ${row.name}`}
-                            onClick={() => change(row.key, 0)}
-                        >
-                            <Trash2 />
-                        </Button>
-                    </div>
-                </li>
+                <CartRow key={row.key} row={row} currency={store.config.currency} change={change} />
             ))}
         </ul>
     );
 }
+
+const CartRow = memo(function CartRow({
+    row,
+    currency,
+    change,
+}: {
+    row: Line;
+    currency: string;
+    change: (key: string, quantity: number) => void;
+}) {
+    return (
+        <li className="flex flex-col gap-2 py-4 text-sm">
+            <div className="flex justify-between gap-3 font-semibold">
+                <span>{row.name}</span>
+                <span className="shrink-0">{money(row.price * row.quantity, currency)}</span>
+            </div>
+            <p className="text-muted-foreground">
+                {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
+                    .filter(Boolean)
+                    .join(' · ')}
+            </p>
+            {row.notes && <p className="wrap-anywhere">Note: {row.notes}</p>}
+            <div className="flex items-center gap-3">
+                <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={row.quantity === 1}
+                    aria-label={`Decrease ${row.name}`}
+                    onClick={() => change(row.key, row.quantity - 1)}
+                >
+                    <Minus />
+                </Button>
+                <output className="min-w-5 text-center tabular-nums">
+                    <span key={row.quantity} className="quantity">
+                        {row.quantity}
+                    </span>
+                </output>
+                <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label={`Increase ${row.name}`}
+                    disabled={row.quantity >= 99}
+                    onClick={() => change(row.key, row.quantity + 1)}
+                >
+                    <Plus />
+                </Button>
+                <Button
+                    className="ml-auto"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Remove ${row.name}`}
+                    onClick={() => change(row.key, 0)}
+                >
+                    <Trash2 />
+                </Button>
+            </div>
+        </li>
+    );
+});
 
 export function Total() {
     const {
@@ -248,11 +288,12 @@ export function Total() {
 
 export function CartSheet() {
     const { lines, open, setOpen } = useCart();
+    useSheetBack(open, () => setOpen(false));
     const count = lines.reduce((sum, row) => sum + row.quantity, 0);
     return (
-        <Sheet open={open} onOpenChange={setOpen}>
+        <Drawer.Root open={open} onOpenChange={setOpen}>
             <NavHint label="Cart">
-                <SheetTrigger
+                <Drawer.Trigger
                     aria-label={`Cart, ${count} items`}
                     render={
                         <Button
@@ -265,26 +306,32 @@ export function CartSheet() {
                     <ShoppingBag className="size-6" />
                     {count > 0 && (
                         <span className="absolute bottom-0 right-0 min-w-5 rounded-full bg-palace-red px-1 text-xs font-bold leading-5 text-white ring-1 ring-palace-yellow">
-                            {count}
+                            <span key={count} className="quantity">
+                                {count}
+                            </span>
                         </span>
                     )}
-                </SheetTrigger>
+                </Drawer.Trigger>
             </NavHint>
-            <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-                <SheetHeader>
-                    <SheetTitle>Your cart ({count})</SheetTitle>
-                    <SheetDescription>Cash on delivery</SheetDescription>
+            <OrderDrawer cart>
+                <SheetHeader className="pt-1 pr-14">
+                    <Drawer.Title className="font-semibold">Your cart ({count})</Drawer.Title>
+                    <Drawer.Description className="text-sm text-muted-foreground">
+                        Cash on delivery
+                    </Drawer.Description>
                 </SheetHeader>
-                <div className="flex-1 overflow-y-auto px-5">
+                <div className="flex-1 overflow-y-auto overscroll-contain px-5 [&_button]:size-11">
                     <CartLines />
                 </div>
-                <SheetFooter className="gap-4 pb-6">
+                <SheetFooter className="gap-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
                     {count > 0 && (
                         <>
                             <Total />
                             <Link
                                 className={buttonVariants({ size: 'lg' })}
                                 href="/checkout"
+                                replace
+                                onNavigate={leaveSheet}
                                 onClick={() => setOpen(false)}
                             >
                                 Checkout
@@ -294,12 +341,13 @@ export function CartSheet() {
                     <SectionLink
                         className={buttonVariants({ variant: 'outline' })}
                         href="/#menu"
+                        replace
                         onClick={() => setOpen(false)}
                     >
                         Back to menu
                     </SectionLink>
                 </SheetFooter>
-            </SheetContent>
-        </Sheet>
+            </OrderDrawer>
+        </Drawer.Root>
     );
 }

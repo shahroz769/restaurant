@@ -10,6 +10,7 @@ import CategoryCarousel from '@/features/dining/components/category-carousel';
 import MenuCategory from '@/features/dining/components/menu-category';
 import SectionHeader from '@/components/SectionHeader';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { DishProvider } from '@/features/order/add-dish';
 
 export default async function Home() {
     const { config, categories, items } = await storefront();
@@ -25,16 +26,18 @@ export default async function Home() {
                         <CategoriesNavigation categories={categories.map((c) => c.name)} />
                     </>
                 )}
-                <TooltipProvider delay={250}>
-                    {categories.map((c) => (
-                        <MenuCategory
-                            key={c.id}
-                            category={c.name}
-                            items={items.filter((d) => d.category === c.id)}
-                            currency={config.currency}
-                        />
-                    ))}
-                </TooltipProvider>
+                <DishProvider>
+                    <TooltipProvider delay={250}>
+                        {categories.map((c) => (
+                            <MenuCategory
+                                key={c.id}
+                                category={c.name}
+                                items={items.filter((d) => d.category === c.id)}
+                                currency={config.currency}
+                            />
+                        ))}
+                    </TooltipProvider>
+                </DishProvider>
             </section>
             <Deals />
             <Testimonials />

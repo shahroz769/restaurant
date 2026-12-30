@@ -31,7 +31,7 @@ export default function Testimonials() {
         <section id="testimonials" className="pb-16">
             <SectionHeader sub="Testimonials">What Our Customers Say</SectionHeader>
             <div className="category-pictures mt-12 overflow-hidden motion-reduce:overflow-x-auto">
-                <div className="flex w-max motion-safe:animate-[marquee_48s_linear_infinite] hover:[animation-play-state:paused] active:[animation-play-state:paused]">
+                <div data-marquee="" className="flex w-max motion-safe:animate-[marquee_48s_linear_infinite] hover:[animation-play-state:paused] active:[animation-play-state:paused]">
                     {[...reviews, ...reviews].map(([title, body], index) => {
                         const repeated = index >= reviews.length;
                         const author = index % 2 ? 'Muhammad Usman' : 'Mehmood Khan';

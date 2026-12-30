@@ -52,15 +52,40 @@ export default function Hero({ brand }: { brand: string }) {
         const update = () => setReduced(media.matches);
         update();
         media.addEventListener('change', update);
+        const playing = new Set<Element>();
+        function sync() {
+            const active = !document.hidden && !!hero.current && playing.has(hero.current);
+            setVisible(active);
+            hero.current?.toggleAttribute('data-paused', !active);
+            for (const node of playing) {
+                if (node !== hero.current) node.toggleAttribute('data-playing', !document.hidden);
+            }
+        }
+        document.addEventListener('visibilitychange', sync);
         const observer = new IntersectionObserver(
-            ([entry]) => setVisible(entry.intersectionRatio >= 0.2),
+            (entries) => {
+                for (const entry of entries) {
+                    if (
+                        entry.isIntersecting &&
+                        (entry.target !== hero.current || entry.intersectionRatio >= 0.2)
+                    ) {
+                        playing.add(entry.target);
+                    } else {
+                        playing.delete(entry.target);
+                        entry.target.removeAttribute('data-playing');
+                    }
+                }
+                sync();
+            },
             {
-                threshold: 0.2,
+                threshold: [0, 0.2],
             },
         );
         if (hero.current) observer.observe(hero.current);
+        document.querySelectorAll('[data-marquee]').forEach((node) => observer.observe(node));
         return () => {
             observer.disconnect();
+            document.removeEventListener('visibilitychange', sync);
             media.removeEventListener('change', update);
         };
     }, []);

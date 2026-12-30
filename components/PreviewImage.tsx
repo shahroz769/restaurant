@@ -9,6 +9,29 @@ import assets from '@/lib/asset-previews.json';
 const previews = new Map<string, string>();
 const pending = new WeakMap<Element, () => void>();
 let observer: IntersectionObserver | undefined;
+const reveals = new WeakMap<Element, Animation>();
+let visibility: IntersectionObserver | undefined;
+
+function reveal(image: HTMLImageElement) {
+    // End a one-shot reveal offscreen so scrolling back never replays the blur.
+    visibility ??= new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) reveals.get(entry.target)?.finish();
+        }
+    });
+    const animation = image.animate([{ filter: 'blur(5px)' }, { filter: 'blur(0px)' }], {
+        duration: 220,
+        easing: 'ease-out',
+    });
+    reveals.set(image, animation);
+    visibility.observe(image);
+    animation.onfinish = animation.oncancel = () => {
+        if (reveals.get(image) === animation) {
+            visibility?.unobserve(image);
+            reveals.delete(image);
+        }
+    };
+}
 
 // Keep the full catalog's decoded PNGs out of the initial HTML. The browser
 // still owns lazy image fetching, including when JavaScript is unavailable.
@@ -76,10 +99,7 @@ export default function PreviewImage({ src, asset, thumbhash, alt, ...props }: P
             onLoad={(event) => {
                 const image = event.currentTarget;
                 if (blurDataURL && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    image.animate([{ filter: 'blur(5px)' }, { filter: 'blur(0px)' }], {
-                        duration: 220,
-                        easing: 'ease-out',
-                    });
+                    reveal(image);
                 }
                 props.onLoad?.(event);
             }}

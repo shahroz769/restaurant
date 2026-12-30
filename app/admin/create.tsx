@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CartProvider, useCart } from '@/features/order/cart';
 import type { Store } from '@/features/order/options';
 import Checkout from '@/features/order/checkout';
-import AddDish from '@/features/order/add-dish';
+import AddDish, { DishProvider } from '@/features/order/add-dish';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -52,7 +52,9 @@ function Picker() {
 export function CreateOrder({ store }: { store: Store }) {
     return (
         <CartProvider manual store={store}>
-            <Picker />
+            <DishProvider>
+                <Picker />
+            </DishProvider>
         </CartProvider>
     );
 }

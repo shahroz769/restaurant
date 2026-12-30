@@ -1,17 +1,13 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { createContext, useContext, useId, useState, type ReactNode } from 'react';
+import { Drawer } from '@base-ui/react/drawer';
+import OrderDrawer from '@/components/OrderDrawer';
+import { useSheetBack } from '@/components/use-sheet-back';
 import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import Image from '@/components/PreviewImage';
 import { Button } from '@/components/ui/button';
-import {
-    Sheet,
-    SheetTrigger,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetDescription,
-} from '@/components/ui/sheet';
+import { SheetHeader } from '@/components/ui/sheet';
 import {
     Select,
     SelectTrigger,
@@ -106,16 +102,16 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
             <div className="min-h-0 overflow-y-auto overscroll-contain bg-popover">
                 <SheetHeader className="gap-2 p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                        <SheetTitle className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere">
+                        <Drawer.Title className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere">
                             {name}
-                        </SheetTitle>
+                        </Drawer.Title>
                         <span className="text-lg font-bold text-primary">
                             {money(price, config.currency)}
                         </span>
                     </div>
-                    <SheetDescription className="leading-relaxed wrap-anywhere">
+                    <Drawer.Description className="text-sm text-muted-foreground leading-relaxed wrap-anywhere">
                         {dish.description}
-                    </SheetDescription>
+                    </Drawer.Description>
                 </SheetHeader>
                 <FieldGroup className="gap-5 px-5 pb-5">
                     {sizes.length > 1 && (
@@ -190,7 +186,9 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             <Minus />
                         </Button>
                         <output className="min-w-5 text-center font-semibold tabular-nums">
-                            {quantity}
+                            <span key={quantity} className="quantity">
+                                {quantity}
+                            </span>
                         </output>
                         <Button
                             variant="ghost"
@@ -224,22 +222,43 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     );
 }
 
-export default function AddDish({ dish }: { dish: Dish }) {
+const DishHandle = createContext<Drawer.Handle<Dish> | null>(null);
+
+export function DishProvider({ children }: { children: ReactNode }) {
+    const [handle] = useState(() => Drawer.createHandle<Dish>());
     const [open, setOpen] = useState(false);
+    useSheetBack(open, () => setOpen(false));
     return (
-        <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger
-                aria-label={`Add ${dish.engName} to cart`}
-                render={<Button size="icon" className="size-11 rounded-full" />}
-            >
-                <ShoppingCart className="size-5" />
-            </SheetTrigger>
-            <SheetContent
-                side="bottom"
-                className="dish-drawer mx-auto max-h-[92dvh] max-w-lg lg:max-w-2xl gap-0 overflow-hidden rounded-t-3xl bg-transparent data-[side=bottom]:border-t-0 [&_[data-slot=sheet-close]]:size-10 [&_[data-slot=sheet-close]]:rounded-full [&_[data-slot=sheet-close]]:bg-popover [&_[data-slot=sheet-close]]:shadow-sm"
-            >
-                <DishOptions dish={dish} close={() => setOpen(false)} />
-            </SheetContent>
-        </Sheet>
+        <DishHandle.Provider value={handle}>
+            {children}
+            <Drawer.Root handle={handle} open={open} onOpenChange={setOpen}>
+                {({ payload }) =>
+                    payload && (
+                        <OrderDrawer>
+                            <DishOptions
+                                key={payload.productId}
+                                dish={payload}
+                                close={() => setOpen(false)}
+                            />
+                        </OrderDrawer>
+                    )
+                }
+            </Drawer.Root>
+        </DishHandle.Provider>
+    );
+}
+
+export default function AddDish({ dish }: { dish: Dish }) {
+    const handle = useContext(DishHandle);
+    if (!handle) throw new Error('Missing dish provider');
+    return (
+        <Drawer.Trigger
+            handle={handle}
+            payload={dish}
+            aria-label={`Add ${dish.engName} to cart`}
+            render={<Button size="icon" className="size-11 rounded-full" />}
+        >
+            <ShoppingCart className="size-5" />
+        </Drawer.Trigger>
     );
 }
