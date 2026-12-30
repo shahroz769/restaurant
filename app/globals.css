@@ -108,15 +108,6 @@ body:has(.store-nav)::after {
         background-color: #393d45;
         color: white;
     }
-    @media (height < 32rem) {
-        #home {
-            padding-bottom: 5rem;
-        }
-        #home h1 {
-            font-size: 2.5rem;
-            margin-top: 0.5rem;
-        }
-    }
     .navigation-panel[data-side='left'] {
         inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
         margin-inline: auto;

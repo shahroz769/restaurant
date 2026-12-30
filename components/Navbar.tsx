@@ -209,11 +209,11 @@ export default function Navbar() {
                     </Link>
                 </div>
             </nav>
-            <div
-                className={`absolute right-4 z-10 md:hidden ${path === '/' ? 'top-8 text-white' : 'top-3'}`}
-            >
-                <ThemeToggle standalone />
-            </div>
+            {path !== '/' && (
+                <div className="absolute top-3 right-4 z-10 md:hidden">
+                    <ThemeToggle standalone />
+                </div>
+            )}
         </>
     );
 }

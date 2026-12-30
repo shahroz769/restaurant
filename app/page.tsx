@@ -17,7 +17,7 @@ export default async function Home() {
         <>
             <div className="flex min-h-dvh flex-col">
                 <Hero brand={config.brand} />
-                <Marquee />
+                <Marquee brand={config.brand} />
             </div>
             <section id="menu" className="pb-10 pt-4 md:pt-8">
                 <SectionHeader sub="BROWSE BY CATEGORY">Menu</SectionHeader>

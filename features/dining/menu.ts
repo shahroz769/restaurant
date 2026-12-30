@@ -249,7 +249,7 @@ export const menuItems = [
     },
     {
         arabicName: 'بيت األياود خاصة',
-        engName: 'Bait Al Ayawed Special',
+        engName: 'Krunchy Palace Special',
         price: '7.5',
         description:
             'A special mixed grill platter featuring a selection of our finest grilled meats.',
@@ -1262,7 +1262,7 @@ export const menuItems = [
     },
     {
         arabicName: 'بيت األياود خاصة',
-        engName: 'Bait Al Ayawed Special',
+        engName: 'Krunchy Palace Special',
         price: 1.5,
         description:
             'A special dessert unique to the restaurant, featuring a mix of traditional ingredients.',
