@@ -74,6 +74,7 @@ function decodePreview(hash: string) {
 
 type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
     offlinePhoto?: boolean;
+    noReveal?: boolean;
     thumbhash?: string | null;
     asset?: keyof typeof assets;
 };
@@ -91,6 +92,7 @@ export default function PreviewImage({
     thumbhash,
     alt,
     offlinePhoto,
+    noReveal = false,
     ...props
 }: Props) {
     const [failed, setFailed] = useState<ImageProps['src'] | null>(null);
@@ -117,7 +119,11 @@ export default function PreviewImage({
                 if (offlinePhoto && !missing && typeof src === 'string') {
                     void savePhoto(image, src).catch(() => {});
                 }
-                if (blurDataURL && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                if (
+                    !noReveal &&
+                    blurDataURL &&
+                    !matchMedia('(prefers-reduced-motion: reduce)').matches
+                ) {
                     reveal(image);
                 }
                 props.onLoad?.(event);

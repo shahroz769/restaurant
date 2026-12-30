@@ -7,6 +7,7 @@ import {
     useContext,
     useEffect,
     useLayoutEffect,
+    useMemo,
     useState,
     useRef,
     type ReactNode,
@@ -20,7 +21,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import { SheetHeader, SheetFooter } from '@/components/ui/sheet';
 import { Drawer } from '@base-ui/react/drawer';
-import OrderDrawer from '@/components/OrderDrawer';
+import OrderDrawer, { schedulePrepareSwipeStyles } from '@/components/OrderDrawer';
 import { leaveSheet } from '@/components/use-sheet-back';
 import Quantity from './quantity';
 import { money, merge, makeLine, type Item, type Line, type Store } from './options';
@@ -57,7 +58,7 @@ const CartContext = createContext<{
     manual: boolean;
     saving: boolean;
     ready: boolean;
-    add: (item: Item | Item[], quantity?: number) => void;
+    add: (item: Item | Item[], quantity?: number, deferOpen?: boolean) => void;
     change: (key: string, quantity: number) => void;
     clear: () => void;
     setOpen: (open: boolean) => void;
@@ -92,6 +93,21 @@ export function CartProvider({
     const previous = useRef(existing?.lines ?? []);
     const initialized = useRef(false);
     const skip = useRef(false);
+    const openTimer = useRef<number | null>(null);
+    useEffect(() => {
+        const cancelIdle = schedulePrepareSwipeStyles();
+        return () => {
+            cancelIdle?.();
+            if (openTimer.current !== null) clearTimeout(openTimer.current);
+        };
+    }, []);
+    const setCartOpen = useCallback((nextOpen: boolean) => {
+        if (openTimer.current !== null) {
+            clearTimeout(openTimer.current);
+            openTimer.current = null;
+        }
+        setOpen(nextOpen);
+    }, []);
     useEffect(() => {
         if (initialized.current) return;
         initialized.current = true;
@@ -140,16 +156,27 @@ export function CartProvider({
             /* Keep in memory. */
         }
     }, [lines, ready, uid, manual]);
-    function add(item: Item | Item[], quantity = 1) {
-        const next = Array.isArray(item)
-            ? item.map((i) => makeLine(i))
-            : [makeLine(item, quantity)];
-        setLines((prev) => merge(prev, next));
-        if (!manual) {
-            setOpen(true);
-            navigator.vibrate?.(12);
-        }
-    }
+    const add = useCallback(
+        (item: Item | Item[], quantity = 1, deferOpen = false) => {
+            const next = Array.isArray(item)
+                ? item.map((i) => makeLine(i))
+                : [makeLine(item, quantity)];
+            setLines((prev) => merge(prev, next));
+            if (!manual) {
+                navigator.vibrate?.(12);
+                if (openTimer.current !== null) clearTimeout(openTimer.current);
+                if (deferOpen) {
+                    openTimer.current = window.setTimeout(() => {
+                        openTimer.current = null;
+                        setOpen(true);
+                    }, 180);
+                } else {
+                    setOpen(true);
+                }
+            }
+        },
+        [manual],
+    );
     const change = useCallback((key: string, quantity: number) => {
         setLines((prev) =>
             prev
@@ -157,25 +184,28 @@ export function CartProvider({
                 .filter((row) => row.quantity > 0),
         );
     }, []);
+    const clear = useCallback(() => {
+        skip.current = true;
+        setLines([]);
+    }, []);
+    const contextValue = useMemo(
+        () => ({
+            lines,
+            ready,
+            add,
+            change,
+            clear,
+            setOpen: setCartOpen,
+            store,
+            manual,
+            saving: saving || !!error,
+        }),
+        [lines, ready, add, change, clear, setCartOpen, store, manual, saving, error],
+    );
     return (
         <StoreContext.Provider value={store}>
             <CartOpen.Provider value={open}>
-                <CartContext.Provider
-                    value={{
-                        lines,
-                        ready,
-                        add,
-                        change,
-                        clear: () => {
-                            skip.current = true;
-                            setLines([]);
-                        },
-                        setOpen,
-                        store,
-                        manual,
-                        saving: saving || !!error,
-                    }}
-                >
+                <CartContext.Provider value={contextValue}>
                     {error && (
                         <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
                             {error}
@@ -260,6 +290,7 @@ const CartRow = memo(function CartRow({
                 <PreviewImage
                     src={dish?.image ?? ''}
                     thumbhash={dish?.thumbhash}
+                    noReveal
                     alt=""
                     width={64}
                     height={64}
@@ -340,9 +371,10 @@ export function Total() {
 export function CartSheet() {
     const { lines, setOpen } = useCart();
     const open = useCartOpen();
+    const close = useCallback(() => setOpen(false), [setOpen]);
     const count = lines.reduce((sum, row) => sum + row.quantity, 0);
     return (
-        <Drawer.Root open={open} onOpenChange={setOpen}>
+        <Drawer.Root modal="trap-focus" open={open} onOpenChange={setOpen}>
             <NavHint label="Cart">
                 <Drawer.Trigger
                     aria-label={`Cart, ${count} items`}
@@ -362,14 +394,17 @@ export function CartSheet() {
                     )}
                 </Drawer.Trigger>
             </NavHint>
-            <OrderDrawer cart close={() => setOpen(false)}>
+            <OrderDrawer cart close={close}>
                 <SheetHeader className="pt-1 pr-14">
                     <Drawer.Title className="font-semibold">Your cart ({count})</Drawer.Title>
                     <Drawer.Description className="text-sm text-muted-foreground">
                         Cash on delivery
                     </Drawer.Description>
                 </SheetHeader>
-                <div className="flex-1 overflow-y-auto overscroll-contain px-5 [&_button]:size-11">
+                <div
+                    data-drawer-scroll=""
+                    className="flex-1 overflow-y-auto overscroll-contain px-5 [&_button]:size-11"
+                >
                     <CartLines />
                 </div>
                 <SheetFooter className="gap-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

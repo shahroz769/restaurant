@@ -4,13 +4,14 @@ import {
     createContext,
     useCallback,
     useContext,
+    useEffect,
     useId,
     useRef,
     useState,
     type ReactNode,
 } from 'react';
 import { Drawer } from '@base-ui/react/drawer';
-import OrderDrawer from '@/components/OrderDrawer';
+import OrderDrawer, { schedulePrepareSwipeStyles } from '@/components/OrderDrawer';
 import Quantity from './quantity';
 import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import Image from '@/components/PreviewImage';
@@ -95,10 +96,11 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const remaining = 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
     return (
         <>
-            <div className="relative h-[min(28dvh,17rem)] shrink-0 cursor-grab touch-pinch-zoom bg-muted select-none active:cursor-grabbing lg:h-[min(32dvh,22rem)]">
+            <div className="relative h-[min(28svh,17rem)] shrink-0 cursor-grab touch-pinch-zoom bg-muted select-none active:cursor-grabbing lg:h-[min(32svh,22rem)]">
                 <Image
                     src={dish.image}
                     draggable={false}
+                    noReveal
                     thumbhash={dish.thumbhash}
                     alt=""
                     fill
@@ -108,7 +110,10 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     className="object-cover"
                 />
             </div>
-            <div className="min-h-0 overflow-y-auto overscroll-contain bg-popover">
+            <div
+                data-drawer-scroll=""
+                className="min-h-0 overflow-y-auto overscroll-contain bg-popover"
+            >
                 <SheetHeader className="gap-2 p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <Drawer.Title className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere">
@@ -215,7 +220,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                         onClick={() => {
                             if (price === null) return;
                             close();
-                            add(item, quantity);
+                            add(item, quantity, true);
                         }}
                     >
                         <span>Add to cart</span>
@@ -234,6 +239,9 @@ const ShowDish = createContext<((dish: Dish, trigger: HTMLElement) => void) | nu
 export function DishProvider({ children }: { children: ReactNode }) {
     const [handle] = useState(() => Drawer.createHandle<Dish>());
     const trigger = useRef<HTMLElement>(null);
+    const [open, setOpen] = useState(false);
+    const close = useCallback(() => setOpen(false), []);
+    useEffect(() => schedulePrepareSwipeStyles(), []);
     const show = useCallback(
         (dish: Dish, button: HTMLElement) => {
             trigger.current = button;
@@ -241,18 +249,17 @@ export function DishProvider({ children }: { children: ReactNode }) {
         },
         [handle],
     );
-    const [open, setOpen] = useState(false);
     return (
         <ShowDish.Provider value={show}>
             {children}
-            <Drawer.Root handle={handle} open={open} onOpenChange={setOpen}>
+            <Drawer.Root handle={handle} modal="trap-focus" open={open} onOpenChange={setOpen}>
                 {({ payload }) =>
                     payload && (
-                        <OrderDrawer finalFocus={trigger} close={() => setOpen(false)}>
+                        <OrderDrawer finalFocus={trigger} close={close}>
                             <DishOptions
                                 key={payload.productId}
                                 dish={payload}
-                                close={() => setOpen(false)}
+                                close={close}
                             />
                         </OrderDrawer>
                     )

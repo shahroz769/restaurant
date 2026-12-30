@@ -2,22 +2,62 @@
 
 import { Drawer } from '@base-ui/react/drawer';
 import { X } from 'lucide-react';
-import { useEffect, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { useSheetBack } from './use-sheet-back';
 
-// The portal stays mounted through the exit. Release its history entry only
-// after the drawer has finished moving, including on swipe dismissal.
-function DrawerHistory({ close }: { close: () => void }) {
+// The portal stays mounted through the exit. Release its history entry,
+// body marker, and scroll guards only after the drawer has finished moving,
+// including on swipe dismissal.
+let openDrawerCount = 0;
+function DrawerPortalEffects({
+    close,
+    viewportRef,
+}: {
+    close: () => void;
+    viewportRef: RefObject<HTMLDivElement | null>;
+}) {
     useSheetBack(true, close);
+    useEffect(() => {
+        openDrawerCount += 1;
+        document.body.setAttribute('data-drawer-open', '');
+        const viewport = viewportRef.current;
+        const stopWheel = (event: WheelEvent) => {
+            const target = event.target instanceof Element ? event.target : null;
+            const scroller = target?.closest<HTMLElement>('[data-drawer-scroll]');
+            if (!scroller) {
+                event.preventDefault();
+                return;
+            }
+            const atTop = scroller.scrollTop <= 0 && event.deltaY < 0;
+            const atBottom =
+                scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1 &&
+                event.deltaY > 0;
+            if (atTop || atBottom || scroller.scrollHeight <= scroller.clientHeight) {
+                event.preventDefault();
+            }
+        };
+        const stopBackdropTouch = (event: TouchEvent) => {
+            if (event.target === viewport) event.preventDefault();
+        };
+        viewport?.addEventListener('wheel', stopWheel, { passive: false });
+        viewport?.addEventListener('touchmove', stopBackdropTouch, { passive: false });
+        return () => {
+            viewport?.removeEventListener('wheel', stopWheel);
+            viewport?.removeEventListener('touchmove', stopBackdropTouch);
+            openDrawerCount -= 1;
+            if (openDrawerCount === 0) document.body.removeAttribute('data-drawer-open');
+        };
+    }, [viewportRef]);
     return null;
 }
 
 // Base UI registers these non-inheriting properties on the first popup layout.
-// Register them while idle so the document-wide style pass doesn't block a tap.
+// Schedule registration from long-lived providers while idle so the
+// document-wide style invalidation doesn't block the first drawer open tap.
 let registered = false;
 function prepareSwipeStyles() {
-    if (registered || !CSS.registerProperty) return;
+    if (registered || typeof CSS === 'undefined' || !CSS.registerProperty) return;
     registered = true;
     for (const suffix of [
         'swipe-movement-x',
@@ -42,6 +82,12 @@ function prepareSwipeStyles() {
     }
 }
 
+export function schedulePrepareSwipeStyles() {
+    if (registered || typeof window === 'undefined' || !window.requestIdleCallback) return;
+    const idle = requestIdleCallback(prepareSwipeStyles);
+    return () => cancelIdleCallback(idle);
+}
+
 export default function OrderDrawer({
     children,
     cart = false,
@@ -53,19 +99,18 @@ export default function OrderDrawer({
     finalFocus?: RefObject<HTMLElement | null>;
     close: () => void;
 }) {
-    useEffect(() => {
-        if (registered || !window.requestIdleCallback) return;
-        const idle = requestIdleCallback(prepareSwipeStyles);
-        return () => cancelIdleCallback(idle);
-    }, []);
+    const viewportRef = useRef<HTMLDivElement>(null);
     return (
         <Drawer.Portal>
-            <DrawerHistory close={close} />
-            <Drawer.Backdrop className="order-backdrop fixed inset-0 z-50 bg-black/45" />
-            <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
+            <DrawerPortalEffects close={close} viewportRef={viewportRef} />
+            <Drawer.Backdrop className="order-backdrop fixed inset-0 z-50 touch-none bg-black/45" />
+            <Drawer.Viewport
+                ref={viewportRef}
+                className="fixed inset-0 z-50 flex touch-manipulation items-end justify-center"
+            >
                 <Drawer.Popup
                     finalFocus={finalFocus}
-                    className={`order-drawer relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-popover text-popover-foreground shadow-xl outline-none ${cart ? 'h-[85dvh] max-w-md' : 'max-w-lg lg:max-w-2xl'}`}
+                    className={`order-drawer relative flex w-full flex-col overflow-hidden rounded-t-3xl bg-popover text-popover-foreground ring-1 ring-foreground/10 shadow-sm outline-none ${cart ? 'h-[85svh] max-h-[85svh] max-w-md' : 'max-h-[92dvh] max-w-lg lg:max-w-2xl'}`}
                 >
                     {cart && (
                         <div
@@ -82,7 +127,7 @@ export default function OrderDrawer({
                         render={
                             <Button
                                 size="icon"
-                                className="absolute top-3 right-3 size-11 rounded-full border-0 shadow-md outline-0! hover:bg-palace-red hover:text-white focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-0"
+                                className="absolute top-3 right-3 size-11 rounded-full border-0 shadow-sm outline-0! hover:bg-palace-red hover:text-white focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-0"
                             />
                         }
                     >
