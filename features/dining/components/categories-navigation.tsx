@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 
 export default function CategoriesNavigation({ categories }: { categories: readonly string[] }) {
     const stripRef = useRef<HTMLDivElement>(null);
+    const [activeCategory, setActiveCategory] = useState(0);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -21,27 +22,20 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         const menu = document.getElementById('menu');
         if (!bar || !strip || !menu) return;
         const headings = categories.map((name) => document.getElementById(categoryId(name)));
-        const links = Array.from(bar.querySelectorAll('a'));
+        const links = bar.querySelectorAll('a');
         const marker = bar.querySelector<HTMLElement>('.category-marker');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        let barWidth = 0;
-        let positions: { left: number; width: number }[] = [];
-        let selected = bar.querySelector('a[aria-current]');
         const highlight = (index: number, animate: boolean) => {
             const link = links[index];
-            if (!marker || !link || !positions[index]) return;
-            const { left, width } = positions[index];
+            if (!marker || !link) return;
+            const left = link.offsetLeft;
+            const width = link.offsetWidth;
             const previous = animate ? marker.getBoundingClientRect() : null;
             const x = previous ? previous.left - link.getBoundingClientRect().left : 0;
-            if (selected !== link) {
-                selected?.removeAttribute('aria-current');
-                link.setAttribute('aria-current', 'location');
-                selected = link;
-            }
             marker.getAnimations().forEach((animation) => animation.cancel());
             marker.style.width = `${width}px`;
             marker.style.transform = `translateX(${left}px)`;
-            if (previous?.width && width && Math.abs(x) < barWidth) {
+            if (previous?.width && width && Math.abs(x) < bar.clientWidth) {
                 marker.animate(
                     [
                         {
@@ -53,21 +47,10 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 );
             }
         };
-        // Avoid flushing pending menu styles to read scrollLeft on every frame.
-        const edges = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    if (entry.target === links[0]) setCanScrollLeft(entry.intersectionRatio < 0.99);
-                    if (entry.target === links.at(-1))
-                        setCanScrollRight(entry.intersectionRatio < 0.99);
-                }
-            },
-            { root: bar, threshold: 0.99 },
-        );
-        if (links.length) {
-            edges.observe(links[0]);
-            edges.observe(links[links.length - 1]);
-        }
+        const updateButtons = () => {
+            setCanScrollLeft(bar.scrollLeft > 1);
+            setCanScrollRight(bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 1);
+        };
         let current = -1;
         let previousY = window.scrollY;
         let start = 0;
@@ -89,16 +72,17 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 offsets.findLastIndex((top) => top <= y + threshold),
             );
             if (active === current) return;
-            const position = positions[active];
-            if (position) {
+            const link = links[active];
+            if (link instanceof HTMLElement) {
                 const smooth = current !== -1 && !fastScroll && !reduced.matches;
                 highlight(active, smooth);
                 bar.scrollTo({
-                    left: position.left + (position.width - barWidth) / 2,
+                    left: link.offsetLeft + (link.offsetWidth - bar.clientWidth) / 2,
                     behavior: smooth ? 'smooth' : 'instant',
                 });
             }
             current = active;
+            setActiveCategory(active);
         };
         const measure = () => {
             const y = window.scrollY;
@@ -108,8 +92,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
             offsets = headings.map((heading) =>
                 heading ? heading.getBoundingClientRect().top + y : Infinity,
             );
-            barWidth = bar.clientWidth;
-            positions = links.map((link) => ({ left: link.offsetLeft, width: link.offsetWidth }));
+            updateButtons();
             if (current >= 0) highlight(current, false);
             updateCategory();
         };
@@ -120,12 +103,13 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         links.forEach((link) => observer.observe(link));
         const hero = document.getElementById('home');
         if (hero) observer.observe(hero);
+        bar.addEventListener('scroll', updateButtons, { passive: true });
         window.addEventListener('scroll', updateCategory, { passive: true });
         window.addEventListener('resize', measure);
         measure();
         return () => {
             observer.disconnect();
-            edges.disconnect();
+            bar.removeEventListener('scroll', updateButtons);
             window.removeEventListener('scroll', updateCategory);
             window.removeEventListener('resize', measure);
         };
@@ -180,7 +164,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                                 <SectionLink
                                     key={category}
                                     href={'#' + encodeURIComponent(categoryId(category))}
-                                    aria-current={index === 0 ? 'location' : undefined}
+                                    aria-current={index === activeCategory ? 'location' : undefined}
                                     className={cn(
                                         buttonVariants({
                                             variant: 'ghost',

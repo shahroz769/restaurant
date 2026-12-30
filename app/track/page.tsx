@@ -7,8 +7,6 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Refresh } from '@/components/Refresh';
-import { pushConfig } from '@/lib/order-push';
-import OrderAlerts from './OrderAlerts';
 
 export default async function Track({
     searchParams,
@@ -25,8 +23,6 @@ export default async function Track({
                   .from(orders)
                   .where(eq(orders.number, number))
             : [];
-    const publicKey = pushConfig()?.publicKey;
-    const active = order && order.status !== 'Delivered' && order.status !== 'Cancelled';
     return (
         <section className="mx-auto max-w-lg px-5 py-16">
             <Card>
@@ -53,13 +49,10 @@ export default async function Track({
                     {order ? (
                         <div aria-live="polite">
                             Current status: <Badge>{order.status}</Badge>
-                            {active && <Refresh />}
+                            <Refresh />
                         </div>
                     ) : (
                         number && <p>Order not found. Check the number and try again.</p>
-                    )}
-                    {active && publicKey && (
-                        <OrderAlerts key={number} number={number} publicKey={publicKey} />
                     )}
                 </CardContent>
             </Card>

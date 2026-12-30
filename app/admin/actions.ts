@@ -3,8 +3,6 @@
 import { and, eq, ne, inArray, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { after } from 'next/server';
-import { notifyOrder } from '@/lib/order-push';
 import { z } from 'zod';
 import { v2 as cloudinary } from 'cloudinary';
 import { generateThumbHash } from '@/lib/generate-thumbhash';
@@ -247,6 +245,5 @@ export async function updateStatus(form: FormData) {
         .where(and(eq(orders.number, number), eq(orders.status, before)))
         .returning({ number: orders.number });
     if (!changed) fail('orders', 'Order already updated. Refresh and try again.');
-    after(() => notifyOrder(number, status));
     revalidatePath('/admin');
 }

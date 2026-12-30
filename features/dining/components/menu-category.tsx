@@ -34,7 +34,6 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
             <div className="relative my-2.5 ml-2.5 h-[calc(100%-20px)] aspect-square shrink-0 overflow-hidden rounded-xl">
                 <Image
                     src={menuItem.image}
-                    offlinePhoto
                     thumbhash={menuItem.thumbhash}
                     loading="lazy"
                     alt={menuItem.engName}
@@ -68,10 +67,6 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
     );
 }
 
-// Bound the work for content-visibility when a long category enters view.
-// An even group size preserves both the one- and two-column layouts.
-const groupSize = 4;
-
 export default function MenuCategory({
     category,
     items,
@@ -85,30 +80,23 @@ export default function MenuCategory({
         <section className="w-full px-4 md:px-6 lg:px-8 my-6 md:my-8 lg:my-12">
             <div className="max-w-7xl mx-auto flex flex-col gap-6 md:gap-8">
                 <MenuCategoryTitle categoryTitle={category} />
-                {Array.from({ length: Math.ceil(items.length / groupSize) }, (_, index) => {
-                    const start = index * groupSize;
-                    const group = items.slice(start, start + groupSize);
-                    return (
-                        <div
-                            key={group[0].productId}
-                            className="menu-grid grid grid-cols-1 lg:grid-cols-2"
-                            style={
-                                {
-                                    '--items': group.length,
-                                    '--pairs': Math.ceil(group.length / 2),
-                                } as React.CSSProperties
-                            }
-                        >
-                            {group.map((menuItem) => (
-                                <MenuItem
-                                    key={menuItem.productId}
-                                    menuItem={menuItem}
-                                    currency={currency}
-                                />
-                            ))}
-                        </div>
-                    );
-                })}
+                <div
+                    className="menu-grid grid grid-cols-1 lg:grid-cols-2"
+                    style={
+                        {
+                            '--items': items.length,
+                            '--pairs': Math.ceil(items.length / 2),
+                        } as React.CSSProperties
+                    }
+                >
+                    {items.map((menuItem) => (
+                        <MenuItem
+                            key={menuItem.productId}
+                            menuItem={menuItem}
+                            currency={currency}
+                        />
+                    ))}
+                </div>
             </div>
         </section>
     );

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { House, Menu, UserRound, ShoppingBag, Truck, Utensils } from 'lucide-react';
+import { House, Menu, UserRound, Search, ShoppingBag, Truck, Utensils } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NavHint from '@/components/NavHint';
 import SectionLink from '@/components/SectionLink';
@@ -11,6 +11,7 @@ import { CartSheet, useCart, useCartOpen, useStore } from '@/features/order/cart
 import { leaveSheet, useSheetBack } from '@/components/use-sheet-back';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
 import { Button, buttonVariants } from '@/components/ui/button';
 
 const links = [
@@ -23,26 +24,11 @@ const links = [
 const rowStyle =
     'flex items-center gap-4 rounded-xl px-3 py-3.5 text-base font-medium hover:bg-muted focus-visible:bg-muted';
 
-function NavigationCart({ close }: { close: () => void }) {
-    const { lines, setOpen } = useCart();
-    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
-    return (
-        <button
-            className={`${rowStyle} max-md:hidden`}
-            onClick={() => {
-                close();
-                setOpen(true);
-            }}
-        >
-            <ShoppingBag className="size-5 text-primary" /> Cart ({count})
-        </button>
-    );
-}
-
-function NavigationMenu() {
+function NavigationMenu({ onSearch }: { onSearch: () => void }) {
     const [open, setOpen] = useState(false);
     useSheetBack(open, () => setOpen(false));
-    const store = useStore();
+    const { store, lines, setOpen: setCartOpen } = useCart();
+    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
     return (
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -73,11 +59,86 @@ function NavigationMenu() {
                             </Item>
                         );
                     })}
-                    <NavigationCart close={() => setOpen(false)} />
+                    <button
+                        className={`${rowStyle} max-md:hidden`}
+                        onClick={() => {
+                            setOpen(false);
+                            onSearch();
+                        }}
+                    >
+                        <Search className="size-5 text-primary" /> Search menu
+                    </button>
+                    <button
+                        className={`${rowStyle} max-md:hidden`}
+                        onClick={() => {
+                            setOpen(false);
+                            setCartOpen(true);
+                        }}
+                    >
+                        <ShoppingBag className="size-5 text-primary" /> Cart ({count})
+                    </button>
                     <ThemeToggle />
                 </nav>
             </SheetContent>
         </Sheet>
+    );
+}
+
+function SearchMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
+    useSheetBack(open, () => setOpen(false));
+    return (
+        <Sheet open={open} onOpenChange={setOpen}>
+            <NavHint label="Search menu">
+                <SheetTrigger
+                    aria-label="Search menu"
+                    render={<Button size="icon" variant="ghost" className="size-12 rounded-full" />}
+                >
+                    <Search className="size-6" />
+                </SheetTrigger>
+            </NavHint>
+            <SheetContent className="data-[side=right]:w-full">
+                <SearchResults close={() => setOpen(false)} />
+            </SheetContent>
+        </Sheet>
+    );
+}
+
+function SearchResults({ close }: { close: () => void }) {
+    const [query, setQuery] = useState('');
+    const store = useStore();
+    const results = store.items.filter((item) =>
+        `${item.engName} ${store.categories.find((c) => c.id === item.category)?.name} ${item.description}`
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+    );
+    return (
+        <>
+            <SheetHeader>
+                <SheetTitle>Search menu</SheetTitle>
+                <Input
+                    aria-label="Search dishes"
+                    type="search"
+                    placeholder="Dish or ingredient"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                />
+            </SheetHeader>
+            <ul className="overflow-y-auto overscroll-contain px-4 pb-6">
+                {!results.length && <li>No matching dishes. Try another name.</li>}
+                {results.map((item) => (
+                    <li key={item.productId}>
+                        <SectionLink
+                            className="block rounded-lg p-3 hover:bg-muted"
+                            href={`/#dish-${item.productId}`}
+                            replace
+                            onClick={close}
+                        >
+                            {item.engName}
+                        </SectionLink>
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
 
@@ -92,13 +153,14 @@ const navPositions: Record<string, number> = {
     '/#menu': 1,
     '/track': 2,
     '/checkout': 3,
-    '/account': 4,
+    '/account': 5,
 };
 
 export default function Navbar() {
     const path = usePathname();
     const store = useStore();
     const cartOpen = useCartOpen();
+    const [searchOpen, setSearchOpen] = useState(false);
     const [inMenu, setInMenu] = useState(false);
     const [destination, setDestination] = useState<string | null>(null);
     const previousPath = useRef(path);
@@ -124,7 +186,7 @@ export default function Navbar() {
         return () => observer.disconnect();
     }, [path]);
     const current = path === '/' ? (destination ?? (inMenu ? '/#menu' : '/#home')) : path;
-    const active = cartOpen ? 3 : (navPositions[current] ?? 0);
+    const active = searchOpen ? 4 : cartOpen ? 3 : (navPositions[current] ?? 0);
     useEffect(() => {
         const enteredHome = previousPath.current !== '/' && path === '/';
         previousPath.current = path;
@@ -233,7 +295,7 @@ export default function Navbar() {
                         : 'text-foreground'
                 }`}
             >
-                <NavigationMenu />
+                <NavigationMenu onSearch={() => setSearchOpen(true)} />
                 {path !== '/' && (
                     <Link href="/" className="hidden font-semibold md:block">
                         {store.config.brand}
@@ -262,6 +324,7 @@ export default function Navbar() {
                             );
                         })}
                         <CartSheet />
+                        <SearchMenu open={searchOpen} setOpen={setSearchOpen} />
                         <NavHint label="Account and orders">
                             <Link
                                 href="/account"
@@ -276,7 +339,7 @@ export default function Navbar() {
                 </div>
             </nav>
             {path !== '/' && (
-                <div className="absolute top-[calc(.75rem+env(safe-area-inset-top))] right-[calc(1rem+env(safe-area-inset-right))] z-10 md:hidden">
+                <div className="absolute top-3 right-4 z-10 md:hidden">
                     <ThemeToggle standalone />
                 </div>
             )}
