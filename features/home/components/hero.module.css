@@ -3,8 +3,7 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    flex-grow: 1;
-    min-height: 33rem;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     background: #790509;
@@ -154,7 +153,6 @@
         --dock: 0px;
         flex-direction: column;
         justify-content: end;
-        min-height: 42rem;
     }
     .photo {
         inset: 8% 0 auto;
@@ -183,7 +181,6 @@
 @media (width < 48rem) {
     .hero {
         --dock: calc(5rem + env(safe-area-inset-bottom));
-        min-height: 100dvh;
     }
     .controls { bottom: calc(.75rem + var(--dock)); }
     .marker { width: 1.35rem; }
