@@ -11,7 +11,7 @@ export default function DeliverySection() {
             id="contact-section"
             className="relative isolate flex min-h-[600px] items-center justify-center px-4 py-12"
         >
-            <Image src="/images/bg.avif" alt="" fill sizes="100vw" className="-z-20 object-cover" />
+            <Image src="/images/krunchy/hero-family-wide.webp" alt="" fill sizes="100vw" className="-z-20 object-cover" />
             <div className="absolute inset-0 -z-10 bg-black/50" />
             <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-black/40 shadow-2xl backdrop-blur-lg md:grid-cols-2">
                 <div className="self-center p-8 text-white">
