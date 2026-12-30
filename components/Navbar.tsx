@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { House, Menu, UserRound, Search, ShoppingBag, Truck, Utensils } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
+import NavHint from '@/components/NavHint';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { CartSheet, useCart } from '@/features/order/cart';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -84,12 +86,14 @@ function SearchMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean)
     );
     return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger
-                aria-label="Search menu"
-                render={<Button size="icon" variant="ghost" className="size-12 rounded-full" />}
-            >
-                <Search className="size-6" />
-            </SheetTrigger>
+            <NavHint label="Search menu">
+                <SheetTrigger
+                    aria-label="Search menu"
+                    render={<Button size="icon" variant="ghost" className="size-12 rounded-full" />}
+                >
+                    <Search className="size-6" />
+                </SheetTrigger>
+            </NavHint>
             <SheetContent className="data-[side=right]:w-full">
                 <SheetHeader>
                     <SheetTitle>Search menu</SheetTitle>
@@ -130,6 +134,18 @@ export default function Navbar() {
     const path = usePathname();
     const { store } = useCart();
     const [searchOpen, setSearchOpen] = useState(false);
+    const [inMenu, setInMenu] = useState(false);
+    useEffect(() => {
+        if (path !== '/') return;
+        const menu = document.getElementById('menu');
+        if (!menu) return;
+        const observer = new IntersectionObserver(([entry]) => setInMenu(entry.isIntersecting), {
+            rootMargin: '0px 0px -40% 0px',
+        });
+        observer.observe(menu);
+        return () => observer.disconnect();
+    }, [path]);
+    const current = path === '/' ? (inMenu ? '/#menu' : '/#home') : path;
     useEffect(() => {
         if (path.startsWith('/admin') || path === '/verify') return;
         const mobile = matchMedia('(width < 48rem)');
@@ -186,27 +202,32 @@ export default function Navbar() {
                     </Link>
                 )}
                 <div className="contents md:hidden">
-                    {links.slice(0, 3).map(({ href, label, icon: Icon }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            aria-label={label}
-                            title={label}
-                            className={mobileLink}
-                        >
-                            <Icon className="size-6" />
-                        </Link>
-                    ))}
-                    <CartSheet />
-                    <SearchMenu open={searchOpen} setOpen={setSearchOpen} />
-                    <Link
-                        href="/account"
-                        className={mobileLink}
-                        aria-label="Account and orders"
-                        title="Account and orders"
-                    >
-                        <UserRound className="size-6" />
-                    </Link>
+                    <TooltipProvider delay={250}>
+                        {links.slice(0, 3).map(({ href, label, icon: Icon }) => (
+                            <NavHint key={href} label={label}>
+                                <Link
+                                    href={href}
+                                    aria-label={label}
+                                    aria-current={current === href ? 'location' : undefined}
+                                    className={mobileLink}
+                                >
+                                    <Icon className="size-6" />
+                                </Link>
+                            </NavHint>
+                        ))}
+                        <CartSheet />
+                        <SearchMenu open={searchOpen} setOpen={setSearchOpen} />
+                        <NavHint label="Account and orders">
+                            <Link
+                                href="/account"
+                                className={mobileLink}
+                                aria-label="Account and orders"
+                                aria-current={path === '/account' ? 'page' : undefined}
+                            >
+                                <UserRound className="size-6" />
+                            </Link>
+                        </NavHint>
+                    </TooltipProvider>
                 </div>
             </nav>
             {path !== '/' && (

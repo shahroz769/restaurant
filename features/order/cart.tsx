@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import NavHint from '@/components/NavHint';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import {
@@ -249,19 +250,25 @@ export function CartSheet() {
     const count = lines.reduce((sum, row) => sum + row.quantity, 0);
     return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger
-                aria-label={`Cart, ${count} items`}
-                render={
-                    <Button size="icon" variant="ghost" className="relative size-12 rounded-full" />
-                }
-            >
-                <ShoppingBag className="size-6" />
-                {count > 0 && (
-                    <span className="absolute bottom-0 right-0 min-w-5 rounded-full bg-primary px-1 text-xs leading-5 text-primary-foreground">
-                        {count}
-                    </span>
-                )}
-            </SheetTrigger>
+            <NavHint label="Cart">
+                <SheetTrigger
+                    aria-label={`Cart, ${count} items`}
+                    render={
+                        <Button
+                            size="icon"
+                            variant="ghost"
+                            className="relative size-12 rounded-full"
+                        />
+                    }
+                >
+                    <ShoppingBag className="size-6" />
+                    {count > 0 && (
+                        <span className="absolute bottom-0 right-0 min-w-5 rounded-full bg-palace-red px-1 text-xs font-bold leading-5 text-white ring-1 ring-palace-yellow">
+                            {count}
+                        </span>
+                    )}
+                </SheetTrigger>
+            </NavHint>
             <SheetContent className="data-[side=right]:w-full data-[side=right]:sm:max-w-md">
                 <SheetHeader>
                     <SheetTitle>Your cart ({count})</SheetTitle>

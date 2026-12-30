@@ -103,10 +103,18 @@ body:has(.store-nav)::after {
     .store-nav :is(a, button) {
         min-width: 0;
         flex-shrink: 1;
+        border-radius: 999px;
+        width: min(3rem, calc(100% / 6));
+        height: auto;
+        aspect-ratio: 1;
     }
-    .store-nav :is(a, button):hover {
-        background-color: #393d45;
+    .store-nav :is(a, button):is(:hover, :focus-visible, [aria-expanded='true']) {
+        background-color: var(--color-palace-red);
         color: white;
+    }
+    .store-nav a[aria-current] {
+        background-color: var(--color-palace-yellow);
+        color: #230101;
     }
     .navigation-panel[data-side='left'] {
         inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
@@ -184,6 +192,8 @@ body:has(.store-nav)::after {
 }
 
 @theme static {
+    --color-palace-yellow: #fed301;
+    --color-palace-red: #ab0101;
     --color-card: white;
     --color-card-foreground: #251e19;
     --color-primary: #b72424;

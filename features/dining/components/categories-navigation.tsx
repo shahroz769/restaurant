@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { categoryId } from '../categories';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import NavHint from '@/components/NavHint';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 
 function scrollToCategory(event: MouseEvent<HTMLAnchorElement>) {
@@ -109,59 +111,62 @@ export default function CategoriesNavigation({ categories }: { categories: reado
     }
 
     return (
-        <div
-            ref={stripRef}
-            className="category-anchor sticky top-0 z-20 pointer-events-none"
-        >
-            <nav
-                aria-label="Menu categories"
-                className="category-strip floating-nav relative mx-auto p-1.5 pointer-events-auto"
-            >
-                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
-                    <Button
-                        size="icon"
-                        disabled={!canScrollLeft}
-                        className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
-                        onClick={() => step(-1)}
-                        aria-label="Scroll left"
-                    >
-                        <ChevronLeft className="size-5" />
-                    </Button>
-                    <div
-                        className="category-pills flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
-                        data-left={canScrollLeft}
-                        data-right={canScrollRight}
-                        ref={scrollContainerRef}
-                    >
-                        {categories.map((category, index) => (
-                            <a
-                                key={category}
-                                href={'#' + encodeURIComponent(categoryId(category))}
-                                onClick={scrollToCategory}
-                                aria-current={index === activeCategory ? 'location' : undefined}
-                                className={cn(
-                                    buttonVariants({
-                                        variant: index === activeCategory ? 'default' : 'ghost',
-                                        className:
-                                            'snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm bg-transparent text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10 aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground aria-[current=location]:shadow-sm',
-                                    }),
-                                )}
+        <div ref={stripRef} className="category-anchor sticky top-0 z-20 pointer-events-none">
+            <TooltipProvider delay={250}>
+                <nav
+                    aria-label="Menu categories"
+                    className="category-strip floating-nav relative mx-auto p-1.5 pointer-events-auto"
+                >
+                    <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
+                        <NavHint side="bottom" label="Scroll left">
+                            <Button
+                                size="icon"
+                                disabled={!canScrollLeft}
+                                className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
+                                onClick={() => step(-1)}
+                                aria-label="Scroll left"
                             >
-                                {category}
-                            </a>
-                        ))}
+                                <ChevronLeft className="size-5" />
+                            </Button>
+                        </NavHint>
+                        <div
+                            className="category-pills flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
+                            data-left={canScrollLeft}
+                            data-right={canScrollRight}
+                            ref={scrollContainerRef}
+                        >
+                            {categories.map((category, index) => (
+                                <a
+                                    key={category}
+                                    href={'#' + encodeURIComponent(categoryId(category))}
+                                    onClick={scrollToCategory}
+                                    aria-current={index === activeCategory ? 'location' : undefined}
+                                    className={cn(
+                                        buttonVariants({
+                                            variant: index === activeCategory ? 'default' : 'ghost',
+                                            className:
+                                                'snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm bg-transparent text-white hover:bg-palace-red hover:text-white dark:hover:bg-palace-red aria-[current=location]:bg-palace-yellow aria-[current=location]:text-[#230101] aria-[current=location]:font-bold aria-[current=location]:shadow-sm',
+                                        }),
+                                    )}
+                                >
+                                    {category}
+                                </a>
+                            ))}
+                        </div>
+                        <NavHint side="bottom" label="Scroll right">
+                            <Button
+                                size="icon"
+                                disabled={!canScrollRight}
+                                className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
+                                onClick={() => step(1)}
+                                aria-label="Scroll right"
+                            >
+                                <ChevronRight className="size-5" />
+                            </Button>
+                        </NavHint>
                     </div>
-                    <Button
-                        size="icon"
-                        disabled={!canScrollRight}
-                        className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-white hover:bg-white/20 disabled:opacity-30"
-                        onClick={() => step(1)}
-                        aria-label="Scroll right"
-                    >
-                        <ChevronRight className="size-5" />
-                    </Button>
-                </div>
-            </nav>
+                </nav>
+            </TooltipProvider>
         </div>
     );
 }
