@@ -114,7 +114,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                         <Drawer.Title className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere">
                             {name}
                         </Drawer.Title>
-                        <span className="text-lg font-bold text-primary">
+                        <span className="text-lg font-bold text-primary dark:text-price">
                             {money(price, config.currency)}
                         </span>
                     </div>

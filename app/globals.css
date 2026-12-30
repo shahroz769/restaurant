@@ -19,6 +19,12 @@
     box-shadow:
         0 4px 20px #301d1229,
         0 1px 3px #301d1214;
+    @variant dark {
+        background-color: #100f0e;
+        box-shadow:
+            inset 0 0 0 1px rgb(255 239 218 / 19%),
+            0 5px 20px rgb(0 0 0 / 40%);
+    }
 }
 .category-anchor {
     --strip-height: calc(5.5rem + env(safe-area-inset-top));
@@ -351,10 +357,13 @@ body:has(.order-drawer) .nav-options > :is(a, button) > svg {
 @theme static {
     --color-palace-yellow: #fed301;
     --color-palace-red: #ab0101;
+    --color-price: #ffcb76;
     --color-card: white;
     --color-card-foreground: #251e19;
     --color-primary: #b72424;
     --color-primary-foreground: white;
+    --color-action: var(--color-primary);
+    --color-action-foreground: var(--color-primary-foreground);
     --color-secondary: #f4efe3;
     --color-secondary-foreground: #33251b;
     --color-muted: #f6f3ed;
@@ -397,24 +406,26 @@ body:has(.order-drawer) .nav-options > :is(a, button) > svg {
         color-scheme: light;
         @variant dark {
             color-scheme: dark;
-            --background: #191b20;
+            --background: #1b1918;
             --foreground: #faf6ef;
-            --color-card: #24272d;
+            --color-card: #262321;
             --color-card-foreground: var(--foreground);
-            --color-primary: #ff8980;
+            --color-primary: #ff9286;
             --color-primary-foreground: #310e0b;
-            --color-secondary: #14161a;
+            --color-action: #d03430;
+            --color-action-foreground: white;
+            --color-secondary: #141312;
             --color-secondary-foreground: var(--foreground);
-            --color-muted: #30333a;
-            --color-muted-foreground: #c6c5c3;
+            --color-muted: #35302d;
+            --color-muted-foreground: #ccc3bb;
             --color-accent: #492928;
             --color-accent-foreground: #ffbfb7;
             --color-destructive: #ff8980;
-            --color-popover: #202329;
+            --color-popover: #231f1d;
             --color-popover-foreground: var(--foreground);
-            --color-input: #696c74;
-            --color-border: #41444c;
-            --color-ring: #ff8980;
+            --color-input: #948a83;
+            --color-border: #4a433e;
+            --color-ring: #ffad8d;
         }
     }
 }

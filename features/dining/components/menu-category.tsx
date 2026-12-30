@@ -57,7 +57,7 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
                     <DishDescription text={menuItem.description} />
                 </CardHeader>
                 <CardContent className="flex items-center justify-between gap-1 px-0">
-                    <p className="text-sm md:text-base font-bold text-gray-800 dark:text-card-foreground">
+                    <p className="text-sm md:text-base font-bold text-gray-800 dark:text-price">
                         {money(menuItem.price, currency)}
                     </p>
                     {menuItem.price !== null && <AddDish dish={menuItem} />}
