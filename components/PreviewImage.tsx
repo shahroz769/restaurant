@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { createPngDataUri } from 'unlazy/thumbhash';
 import fallback from '@/assets/images/dummy.png';
 import assets from '@/lib/asset-previews.json';
+import { savePhoto } from '@/lib/offline-photos';
 
 const previews = new Map<string, string>();
 const pending = new WeakMap<Element, () => void>();
@@ -35,7 +36,7 @@ function reveal(image: HTMLImageElement) {
 
 // Keep the full catalog's decoded PNGs out of the initial HTML. The browser
 // still owns lazy image fetching, including when JavaScript is unavailable.
-function watchPreview(image: HTMLImageElement, show: () => void) {
+function watchPreview(image: HTMLImageElement, hash: string) {
     if (image.complete) return;
     observer ??= new IntersectionObserver(
         (entries) => {
@@ -49,12 +50,15 @@ function watchPreview(image: HTMLImageElement, show: () => void) {
         { rootMargin: '1200px' },
     );
     pending.set(image, () => {
-        if (!image.complete) show();
+        if (image.complete) return;
+        const uri = decodePreview(hash);
+        if (uri) image.style.setProperty('--image-preview', `url("${uri}")`);
     });
     observer.observe(image);
     return () => {
         observer?.unobserve(image);
         pending.delete(image);
+        image.style.removeProperty('--image-preview');
     };
 }
 
@@ -72,6 +76,7 @@ function decodePreview(hash: string) {
 }
 
 type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
+    offlinePhoto?: boolean;
     thumbhash?: string | null;
     asset?: keyof typeof assets;
 };
@@ -83,29 +88,49 @@ export function ThumbHashImage({ hash }: { hash: string }) {
     ) : null;
 }
 
-export default function PreviewImage({ src, asset, thumbhash, alt, ...props }: Props) {
+export default function PreviewImage({
+    src,
+    asset,
+    thumbhash,
+    alt,
+    offlinePhoto,
+    ...props
+}: Props) {
     const [failed, setFailed] = useState<ImageProps['src'] | null>(null);
-    const [nearby, setNearby] = useState(false);
-    const observe = useCallback((image: HTMLImageElement | null) => {
-        if (image) return watchPreview(image, () => setNearby(true));
-    }, []);
     const missing = !src || src === failed;
     const source = missing ? fallback : src;
     const hash = missing ? assets['dummy.png'] : asset ? assets[asset] : thumbhash;
-    const deferred = props.loading === 'lazy' && !nearby;
-    const blurDataURL = hash && !deferred ? decodePreview(hash) : undefined;
+    const deferred = props.loading === 'lazy';
+    // Lazy cards need no React update to show or clear a temporary background.
+    const observe = useCallback(
+        (image: HTMLImageElement | null) => {
+            if (image && hash) return watchPreview(image, hash);
+        },
+        [hash],
+    );
+    // ThumbHash already produces a soft image. Next's "blur" mode would wrap
+    // each preview in another SVG filter as it scrolls into the viewport.
+    const preview = hash && !deferred ? decodePreview(hash) : undefined;
     return (
         <Image
             {...props}
             ref={deferred ? observe : undefined}
+            data-lazy-preview={deferred ? '' : undefined}
             key={missing ? 'fallback' : typeof source === 'string' ? source : hash}
             src={source}
             alt={alt}
-            placeholder={blurDataURL ? 'blur' : 'empty'}
-            blurDataURL={blurDataURL}
+            placeholder={
+                preview?.startsWith('data:image/') ? (preview as `data:image/${string}`) : 'empty'
+            }
             onLoad={(event) => {
                 const image = event.currentTarget;
-                if (blurDataURL && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                if (offlinePhoto && !missing && typeof src === 'string') {
+                    void savePhoto(image, src).catch(() => {});
+                }
+                // Scrolling can finish a whole grid of downloads at once.
+                // Swap lazy previews directly instead of filtering every bitmap.
+                if (deferred) image.style.removeProperty('--image-preview');
+                else if (preview && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
                     reveal(image);
                 }
                 props.onLoad?.(event);

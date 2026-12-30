@@ -7,6 +7,7 @@ import {
     useContext,
     useEffect,
     useLayoutEffect,
+    useMemo,
     useState,
     useRef,
     type ReactNode,
@@ -140,16 +141,19 @@ export function CartProvider({
             /* Keep in memory. */
         }
     }, [lines, ready, uid, manual]);
-    function add(item: Item | Item[], quantity = 1) {
-        const next = Array.isArray(item)
-            ? item.map((i) => makeLine(i))
-            : [makeLine(item, quantity)];
-        setLines((prev) => merge(prev, next));
-        if (!manual) {
-            setOpen(true);
-            navigator.vibrate?.(12);
-        }
-    }
+    const add = useCallback(
+        (item: Item | Item[], quantity = 1) => {
+            const next = Array.isArray(item)
+                ? item.map((i) => makeLine(i))
+                : [makeLine(item, quantity)];
+            setLines((prev) => merge(prev, next));
+            if (!manual) {
+                setOpen(true);
+                navigator.vibrate?.(12);
+            }
+        },
+        [manual],
+    );
     const change = useCallback((key: string, quantity: number) => {
         setLines((prev) =>
             prev
@@ -157,25 +161,30 @@ export function CartProvider({
                 .filter((row) => row.quantity > 0),
         );
     }, []);
+    const clear = useCallback(() => {
+        skip.current = true;
+        setLines([]);
+    }, []);
+    // Opening a drawer does not change the cart. Keep consumers such as deal
+    // buttons out of that update unless lines, readiness or saving change.
+    const value = useMemo(
+        () => ({
+            lines,
+            ready,
+            add,
+            change,
+            clear,
+            setOpen,
+            store,
+            manual,
+            saving: saving || !!error,
+        }),
+        [lines, ready, add, change, clear, store, manual, saving, error],
+    );
     return (
         <StoreContext.Provider value={store}>
             <CartOpen.Provider value={open}>
-                <CartContext.Provider
-                    value={{
-                        lines,
-                        ready,
-                        add,
-                        change,
-                        clear: () => {
-                            skip.current = true;
-                            setLines([]);
-                        },
-                        setOpen,
-                        store,
-                        manual,
-                        saving: saving || !!error,
-                    }}
-                >
+                <CartContext.Provider value={value}>
                     {error && (
                         <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
                             {error}
@@ -281,7 +290,7 @@ const CartRow = memo(function CartRow({
                 </div>
             </div>
             {row.notes && <p className="wrap-anywhere">Note: {row.notes}</p>}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3" data-base-ui-swipe-ignore="">
                 <Button
                     variant="outline"
                     size="icon"

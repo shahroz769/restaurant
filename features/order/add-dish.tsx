@@ -12,61 +12,21 @@ import {
 import { Drawer } from '@base-ui/react/drawer';
 import OrderDrawer from '@/components/OrderDrawer';
 import Quantity from './quantity';
-import { Minus, Plus, ShoppingCart } from 'lucide-react';
+import { ChevronDown, Minus, Plus, ShoppingCart } from 'lucide-react';
 import Image from '@/components/PreviewImage';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { SheetHeader } from '@/components/ui/sheet';
-import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-} from '@/components/ui/select';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { makeLine, money, optionsFor, quote, type Dish } from './options';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCart } from './cart';
 
-function Choice({
-    label,
-    choices,
-    value,
-    select,
-}: {
-    label: string;
-    choices: string[];
-    value: string;
-    select: (v: string) => void;
-}) {
-    const id = useId();
-    return (
-        <Field>
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <Select
-                value={value}
-                onValueChange={(v) => {
-                    if (v) select(v);
-                }}
-            >
-                <SelectTrigger id={id} className="h-11 w-full">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectGroup>
-                        {choices.map((choice) => (
-                            <SelectItem key={choice} value={choice}>
-                                {choice}
-                            </SelectItem>
-                        ))}
-                    </SelectGroup>
-                </SelectContent>
-            </Select>
-        </Field>
-    );
-}
+const sizeButton = buttonVariants({
+    variant: 'outline',
+    className:
+        'h-auto flex-col gap-0.5 rounded-xl px-1 py-2 whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary',
+});
 
 function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const {
@@ -79,7 +39,11 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const [size, setSize] = useState('Regular');
     const [cheese, setCheese] = useState(false);
     const [flavor, setFlavor] = useState(flavors[0]);
-    const [notes, setNotes] = useState('');
+    const flavorId = useId();
+    const notes = useRef<HTMLTextAreaElement>(null);
+    // Keep notes that could match any option for this dish. The line key below
+    // checks the exact selection again whenever size, spice or cheese changes.
+    const [matchingNotes, setMatchingNotes] = useState<string | null>('');
     const notesId = useId();
     const price = quote(dish, size, cheese);
     const [quantity, setQuantity] = useState(1);
@@ -89,10 +53,13 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
         size,
         preference: flavor,
         cheese,
-        notes: notes.trim(),
+        notes: matchingNotes ?? '',
         price: price ?? 0,
     });
-    const remaining = 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
+    const remaining =
+        matchingNotes === null
+            ? 99
+            : 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
     return (
         <>
             <div className="relative h-[min(28dvh,17rem)] shrink-0 cursor-grab touch-pinch-zoom bg-muted select-none active:cursor-grabbing lg:h-[min(32dvh,22rem)]">
@@ -128,29 +95,45 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             <legend className="mb-2 font-semibold">Size</legend>
                             <div className="grid grid-cols-3 gap-2">
                                 {sizes.map((option) => (
-                                    <Button
+                                    <button
                                         key={option}
-                                        variant="outline"
+                                        type="button"
+                                        data-slot="button"
                                         aria-pressed={size === option}
                                         onClick={() => setSize(option)}
-                                        className="h-auto flex-col gap-0.5 rounded-xl px-1 py-2 whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+                                        className={sizeButton}
                                     >
                                         {option}
                                         <span className="text-xs tabular-nums">
                                             {money(quote(dish, option, false), config.currency)}
                                         </span>
-                                    </Button>
+                                    </button>
                                 ))}
                             </div>
                         </fieldset>
                     )}
                     {flavors.length > 1 && (
-                        <Choice
-                            label="Spice level"
-                            choices={flavors}
-                            value={flavor}
-                            select={setFlavor}
-                        />
+                        <Field>
+                            <FieldLabel htmlFor={flavorId}>Spice level</FieldLabel>
+                            <div className="relative">
+                                <select
+                                    id={flavorId}
+                                    value={flavor}
+                                    onChange={(event) => setFlavor(event.currentTarget.value)}
+                                    className="h-11 w-full appearance-none rounded-lg border border-input bg-transparent pl-2.5 pr-9 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/10 dark:scheme-dark"
+                                >
+                                    {flavors.map((option) => (
+                                        <option key={option} value={option}>
+                                            {option}
+                                        </option>
+                                    ))}
+                                </select>
+                                <ChevronDown
+                                    aria-hidden
+                                    className="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground"
+                                />
+                            </div>
+                        </Field>
                     )}
                     {dish.cheese !== null && (
                         <Field>
@@ -170,8 +153,17 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             id={notesId}
                             maxLength={300}
                             placeholder="Any special requests?"
-                            value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
+                            ref={notes}
+                            onChange={(e) => {
+                                const value = e.currentTarget.value.trim();
+                                const matches = lines.some(
+                                    (line) =>
+                                        !line.dealIds &&
+                                        line.productId === productId &&
+                                        line.notes === value,
+                                );
+                                setMatchingNotes(matches ? value : null);
+                            }}
                         />
                     </Field>
                 </FieldGroup>
@@ -183,7 +175,10 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     </p>
                 )}
                 <div className="flex items-center gap-3">
-                    <div className="flex items-center rounded-full border">
+                    <div
+                        className="flex items-center rounded-full border"
+                        data-base-ui-swipe-ignore=""
+                    >
                         <Button
                             variant="ghost"
                             size="icon"
@@ -210,12 +205,13 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     </div>
                     <Button
                         size="lg"
+                        data-base-ui-swipe-ignore=""
                         disabled={quantity > remaining || price === null}
                         className="min-h-12 h-auto flex-1 flex-wrap justify-evenly gap-x-2 gap-y-0 rounded-full py-1 font-semibold"
                         onClick={() => {
                             if (price === null) return;
                             close();
-                            add(item, quantity);
+                            add({ ...item, notes: notes.current?.value.trim() ?? '' }, quantity);
                         }}
                     >
                         <span>Add to cart</span>
@@ -246,17 +242,17 @@ export function DishProvider({ children }: { children: ReactNode }) {
         <ShowDish.Provider value={show}>
             {children}
             <Drawer.Root handle={handle} open={open} onOpenChange={setOpen}>
-                {({ payload }) =>
-                    payload && (
-                        <OrderDrawer finalFocus={trigger} close={() => setOpen(false)}>
+                {({ payload }) => (
+                    <OrderDrawer finalFocus={trigger} close={() => setOpen(false)}>
+                        {payload && (
                             <DishOptions
                                 key={payload.productId}
                                 dish={payload}
                                 close={() => setOpen(false)}
                             />
-                        </OrderDrawer>
-                    )
-                }
+                        )}
+                    </OrderDrawer>
+                )}
             </Drawer.Root>
         </ShowDish.Provider>
     );

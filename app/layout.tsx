@@ -9,6 +9,8 @@ import { carts } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import type { Metadata, Viewport } from 'next';
 import { CartProvider } from '@/features/order/cart';
+import { launchScreens } from '@/lib/launch-screens';
+import { AppStatus } from '@/components/AppStatus';
 
 const inter = Inter({
     subsets: ['latin'],
@@ -16,10 +18,35 @@ const inter = Inter({
 });
 
 export const dynamic = 'force-dynamic';
-export const viewport: Viewport = { themeColor: '#ab0101' };
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateViewport(): Promise<Viewport> {
+    const theme = (await cookies()).get('theme')?.value;
     return {
-        title: (await storefront()).config.brand,
+        width: 'device-width',
+        initialScale: 1,
+        viewportFit: 'cover',
+        interactiveWidget: 'resizes-content',
+        themeColor:
+            theme === 'dark'
+                ? '#141312'
+                : theme === 'light'
+                  ? '#f4efe3'
+                  : [
+                        { media: '(prefers-color-scheme: dark)', color: '#141312' },
+                        { media: '(prefers-color-scheme: light)', color: '#f4efe3' },
+                    ],
+    };
+}
+export async function generateMetadata(): Promise<Metadata> {
+    const { config } = await storefront();
+    return {
+        title: config.brand,
+        applicationName: config.brand,
+        appleWebApp: {
+            capable: true,
+            title: config.brand,
+            statusBarStyle: 'default',
+            startupImage: launchScreens.map(({ url, media }) => ({ url, media })),
+        },
         description: 'Order online for home delivery. Pay cash at your door.',
         referrer: 'same-origin',
     };
@@ -39,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     uid={actor?.id}
                     existing={existing}
                 >
+                    <AppStatus />
                     <Navbar />
                     <main>{children}</main>
                 </CartProvider>

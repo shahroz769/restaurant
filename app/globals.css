@@ -26,6 +26,28 @@
             0 5px 20px rgb(0 0 0 / 40%);
     }
 }
+@media (display-mode: standalone) {
+    html {
+        overscroll-behavior-y: none;
+    }
+}
+@media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio']),
+    textarea,
+    select {
+        font-size: max(1rem, 16px);
+    }
+    :is(.order-drawer, .nav-options, .category-strip) :is(button, a) {
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+    }
+}
+body {
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+body:not(:has(#home)) {
+    padding-top: env(safe-area-inset-top);
+}
 .category-anchor {
     --strip-height: calc(5.5rem + env(safe-area-inset-top));
     height: var(--strip-height);
@@ -109,7 +131,7 @@ body:has(.store-nav)::after {
         inset-inline: 0;
         bottom: calc(1rem + env(safe-area-inset-bottom));
         z-index: 40;
-        width: min(28rem, 100% - 2rem);
+        width: min(28rem, 100% - 2rem - env(safe-area-inset-left) - env(safe-area-inset-right));
         margin-inline: auto;
         border: 0;
         padding: 7px 9px;
@@ -119,7 +141,7 @@ body:has(.store-nav)::after {
         position: relative;
         isolation: isolate;
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         justify-items: center;
         width: 100%;
     }
@@ -127,7 +149,7 @@ body:has(.store-nav)::after {
         position: absolute;
         inset: 0 auto 0 0;
         z-index: -1;
-        width: calc(100% / 6);
+        width: 20%;
         pointer-events: none;
     }
     .nav-selection::before {
@@ -154,8 +176,7 @@ body:has(.store-nav)::after {
     .nav-options[data-active='1'] > :nth-child(3),
     .nav-options[data-active='2'] > :nth-child(4),
     .nav-options[data-active='3'] > :nth-child(5),
-    .nav-options[data-active='4'] > :nth-child(6),
-    .nav-options[data-active='5'] > :nth-child(7) {
+    .nav-options[data-active='4'] > :nth-child(6) {
         color: #230101;
         --icon-scale: 1.08;
     }
@@ -246,6 +267,9 @@ body:has(.store-nav)::after {
     }
 }
 
+img[data-lazy-preview] {
+    background: var(--image-preview, none) center / cover no-repeat;
+}
 .menu-grid {
     --card-height: 9rem;
     --grid-gap: 1.5rem;
@@ -282,8 +306,8 @@ body:has(.store-nav)::after {
 }
 /* The drawer covers the dock. Keep its sliding marker, but avoid repainting
    the obscured icons on every frame of the drawer transition. */
-body:has(.order-drawer) .nav-options > :is(a, button),
-body:has(.order-drawer) .nav-options > :is(a, button) > svg {
+body:has(.order-drawer:not([hidden])) .nav-options > :is(a, button),
+body:has(.order-drawer:not([hidden])) .nav-options > :is(a, button) > svg {
     transition: none;
 }
 .order-drawer:is([data-starting-style], [data-ending-style]) {

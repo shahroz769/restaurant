@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import SectionLink from '@/components/SectionLink';
+import { InstallApp } from '@/components/AppStatus';
 
 export default function Footer({ brand }: { brand: string }) {
     return (
@@ -9,6 +10,7 @@ export default function Footer({ brand }: { brand: string }) {
                     <div className="space-y-4">
                         <h2 className="text-xl font-semibold">{brand}</h2>
                         <p className="text-sm">Home delivery · Cash on delivery</p>
+                        <InstallApp />
                     </div>
                     <div>
                         <h3 className="mb-4 font-semibold">Contact</h3>

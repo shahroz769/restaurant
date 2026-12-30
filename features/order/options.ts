@@ -27,10 +27,11 @@ export type Item = {
     price: number;
 };
 export type Line = Item & { key: string; quantity: number };
+const priceFormat = new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 });
 export function money(amount: number | null, currency: string) {
     return amount === null
         ? 'Unavailable'
-        : `${currency === 'PKR' ? 'Rs.' : currency} ${(amount / 100).toLocaleString('en-PK', { maximumFractionDigits: 2 })}`;
+        : `${currency === 'PKR' ? 'Rs.' : currency} ${priceFormat.format(amount / 100)}`;
 }
 export function optionsFor(dish: Dish) {
     const sizes = dish.sizes ? ['Small', 'Regular', 'Large'] : ['Regular'];

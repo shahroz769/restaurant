@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#f4efe3" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+    <title>Offline menu</title>
+    <style>
+        :root { color-scheme: light dark; font: 1rem/1.5 system-ui, sans-serif; background: #f4efe3; color: #251e19 }
+        body { max-width: 38rem; margin: auto; padding: calc(2rem + env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left)) }
+        header { display: flex; gap: 1rem; align-items: center; font-weight: 700 }
+        h1 { font-size: 1.6rem; margin-bottom: 0 }
+        button { background: #b72424; color: white; border: 0; border-radius: 2rem; font: inherit; padding: .75rem 1.5rem; cursor: pointer }
+        details { border-bottom: 1px solid #99887766 }
+        summary { font-weight: 700; padding: 1rem 0; cursor: pointer }
+        details p { display: flex; align-items: center; gap: .75rem; overflow-wrap: anywhere }
+        details img { border-radius: .75rem; background: #99887722; flex: none }
+        strong { margin-left: auto; flex-shrink: 0; font-variant-numeric: tabular-nums }
+        @media (prefers-color-scheme: dark) { :root { background: #141312; color: #faf6ef } strong { color: #ffcb76 } }
+    </style>
+</head>
+<body>
+    <header><img src="/icons/palace-192.png" width="64" height="64" alt=""><span id="brand"></span></header>
+    <h1>Can’t connect right now</h1>
+    <p>Reconnect to place an order, check its status or access your account.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+    <main hidden>
+        <h2>Saved menu</h2>
+        <p id="saved"></p>
+    </main>
+    <script>
+        async function showMenu() {
+            const response = await caches.match('/offline-menu.json', { cacheName: 'palace-menu-v1' });
+            if (!response) return;
+            const { brand, saved, menu } = await response.json();
+            document.getElementById('brand').textContent = brand;
+            document.getElementById('saved').textContent = `Saved ${new Date(saved).toLocaleString()}. Prices and availability may have changed.`;
+            const main = document.querySelector('main');
+            const photos = await caches.open('palace-photos-v1');
+            for (const category of menu) {
+                const section = document.createElement('details');
+                const title = document.createElement('summary');
+                title.textContent = category.name;
+                section.append(title);
+                section.addEventListener('toggle', () => {
+                    if (!section.open) return;
+                    for (const img of section.querySelectorAll('img[data-photo]')) {
+                        photos.match(img.dataset.photo).then(async response => {
+                            if (!response) return img.remove();
+                            const url = URL.createObjectURL(await response.blob());
+                            img.onload = img.onerror = () => URL.revokeObjectURL(url);
+                            img.src = url;
+                        }).catch(() => img.remove());
+                        delete img.dataset.photo;
+                    }
+                });
+                for (const dish of category.dishes) {
+                    const row = document.createElement('p');
+                    if (dish.photo) {
+                        const img = new Image(56, 56);
+                        img.alt = '';
+                        img.dataset.photo = dish.photo;
+                        row.append(img);
+                    }
+                    const price = document.createElement('strong');
+                    price.textContent = dish.price;
+                    row.append(dish.name, price);
+                    section.append(row);
+                }
+                main.append(section);
+            }
+            main.hidden = false;
+        }
+        showMenu().catch(() => {});
+    </script>
+</body>
+</html>

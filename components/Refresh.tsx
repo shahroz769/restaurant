@@ -5,7 +5,7 @@ export function Refresh() {
     const router = useRouter();
     useEffect(() => {
         const timer = setInterval(() => {
-            if (!document.hidden) router.refresh();
+            if (!document.hidden && navigator.onLine) router.refresh();
         }, 20000);
         return () => clearInterval(timer);
     }, [router]);

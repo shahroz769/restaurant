@@ -17,6 +17,11 @@ export default function ThemeToggle({ standalone = false }: { standalone?: boole
                 const theme = getComputedStyle(root).colorScheme === 'dark' ? 'light' : 'dark';
                 root.classList.remove('light', 'dark');
                 root.classList.add(theme);
+                document
+                    .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+                    .forEach((tag) => {
+                        tag.content = theme === 'dark' ? '#141312' : '#f4efe3';
+                    });
                 document.cookie = `theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
             }}
         >

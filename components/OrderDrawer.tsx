@@ -2,44 +2,15 @@
 
 import { Drawer } from '@base-ui/react/drawer';
 import { X } from 'lucide-react';
-import { useEffect, type ReactNode, type RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import { useSheetBack } from './use-sheet-back';
 
-// The portal stays mounted through the exit. Release its history entry only
-// after the drawer has finished moving, including on swipe dismissal.
-function DrawerHistory({ close }: { close: () => void }) {
+// Keep the viewport mounted for Base UI's measurements. The form and history
+// entry live through the exit animation, then reset when Base UI hides the popup.
+function DrawerContents({ close, children }: { close: () => void; children: ReactNode }) {
     useSheetBack(true, close);
-    return null;
-}
-
-// Base UI registers these non-inheriting properties on the first popup layout.
-// Register them while idle so the document-wide style pass doesn't block a tap.
-let registered = false;
-function prepareSwipeStyles() {
-    if (registered || !CSS.registerProperty) return;
-    registered = true;
-    for (const suffix of [
-        'swipe-movement-x',
-        'swipe-movement-y',
-        'snap-point-offset',
-        'swipe-progress',
-        'swipe-strength',
-    ]) {
-        const length = suffix !== 'swipe-progress' && suffix !== 'swipe-strength';
-        try {
-            CSS.registerProperty({
-                name: `--drawer-${suffix}`,
-                inherits: false,
-                syntax: length ? '<length>' : '<number>',
-                initialValue: length ? '0px' : suffix === 'swipe-strength' ? '1' : '0',
-            });
-        } catch (error) {
-            // A drawer may have opened before this idle callback.
-            if (!(error instanceof DOMException && error.name === 'InvalidModificationError'))
-                throw error;
-        }
-    }
+    return children;
 }
 
 export default function OrderDrawer({
@@ -53,17 +24,18 @@ export default function OrderDrawer({
     finalFocus?: RefObject<HTMLElement | null>;
     close: () => void;
 }) {
-    useEffect(() => {
-        if (registered || !window.requestIdleCallback) return;
-        const idle = requestIdleCallback(prepareSwipeStyles);
-        return () => cancelIdleCallback(idle);
-    }, []);
     return (
-        <Drawer.Portal>
-            <DrawerHistory close={close} />
+        <Drawer.Portal keepMounted>
             <Drawer.Backdrop className="order-backdrop fixed inset-0 z-50 bg-black/45" />
             <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
                 <Drawer.Popup
+                    render={({ children, ...props }) => (
+                        <div {...props}>
+                            {!props.hidden && (
+                                <DrawerContents close={close}>{children}</DrawerContents>
+                            )}
+                        </div>
+                    )}
                     finalFocus={finalFocus}
                     className={`order-drawer relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-popover text-popover-foreground shadow-xl outline-none ${cart ? 'h-[85dvh] max-w-md' : 'max-w-lg lg:max-w-2xl'}`}
                 >
@@ -82,7 +54,7 @@ export default function OrderDrawer({
                         render={
                             <Button
                                 size="icon"
-                                className="absolute top-3 right-3 size-11 rounded-full shadow-md ring-1 ring-white/25 hover:bg-palace-red hover:text-white"
+                                className="absolute top-3 right-3 size-11 rounded-full border-0 shadow-md hover:bg-palace-red hover:text-white focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-0"
                             />
                         }
                     >
