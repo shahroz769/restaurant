@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SectionLink from '@/components/SectionLink';
 
 export default function Footer({ brand }: { brand: string }) {
     return (
@@ -20,9 +21,9 @@ export default function Footer({ brand }: { brand: string }) {
                     </div>
                     <nav aria-label="Footer" className="flex flex-col items-start gap-2">
                         <h3 className="mb-2 font-semibold">Orders</h3>
-                        <a href="#menu" className="hover:underline">
+                        <SectionLink href="#menu" className="hover:underline">
                             Menu
-                        </a>
+                        </SectionLink>
                         <Link href="/track" className="hover:underline">
                             Track order
                         </Link>

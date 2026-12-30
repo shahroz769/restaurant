@@ -1,4 +1,5 @@
 import Image from '@/components/PreviewImage';
+import SectionLink from '@/components/SectionLink';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
 import { Button } from '@/components/ui/button';
@@ -29,9 +30,12 @@ export default function DeliverySection() {
                         Choose your dishes and enter your delivery address at checkout. Pay in cash
                         when your order arrives.
                     </p>
-                    <a href="#menu" className="font-semibold underline underline-offset-4">
+                    <SectionLink
+                        href="#menu"
+                        className="font-semibold underline underline-offset-4"
+                    >
                         Browse the menu
-                    </a>
+                    </SectionLink>
                 </div>
                 <form
                     action="/track"

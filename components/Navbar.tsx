@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { House, Menu, UserRound, Search, ShoppingBag, Truck, Utensils } from 'lucide-react';
 import ThemeToggle from '@/components/ThemeToggle';
 import NavHint from '@/components/NavHint';
+import SectionLink from '@/components/SectionLink';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CartSheet, useCart } from '@/features/order/cart';
 import { usePathname } from 'next/navigation';
@@ -40,17 +41,20 @@ function NavigationMenu({ onSearch }: { onSearch: () => void }) {
                     <SheetTitle className="text-lg font-semibold">{store.config.brand}</SheetTitle>
                 </SheetHeader>
                 <nav aria-label="Site links" className="grid gap-1 px-3 pb-3">
-                    {links.map(({ href, label, icon: Icon }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            onClick={() => setOpen(false)}
-                            className={rowStyle}
-                        >
-                            <Icon className="size-5 text-primary" />
-                            {label}
-                        </Link>
-                    ))}
+                    {links.map(({ href, label, icon: Icon }) => {
+                        const Item = href.startsWith('/#') ? SectionLink : Link;
+                        return (
+                            <Item
+                                key={href}
+                                href={href}
+                                onClick={() => setOpen(false)}
+                                className={rowStyle}
+                            >
+                                <Icon className="size-5 text-primary" />
+                                {label}
+                            </Item>
+                        );
+                    })}
                     <button
                         className={`${rowStyle} max-md:hidden`}
                         onClick={() => {
@@ -109,13 +113,13 @@ function SearchMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean)
                     {!results.length && <li>No matching dishes. Try another name.</li>}
                     {results.map((item) => (
                         <li key={item.productId}>
-                            <Link
+                            <SectionLink
                                 className="block rounded-lg p-3 hover:bg-muted"
                                 href={`/#dish-${item.productId}`}
                                 onClick={() => setOpen(false)}
                             >
                                 {item.engName}
-                            </Link>
+                            </SectionLink>
                         </li>
                     ))}
                 </ul>
@@ -130,35 +134,93 @@ const mobileLink = buttonVariants({
     className: 'size-12 rounded-full',
 });
 
+const navPositions: Record<string, number> = {
+    '/#home': 0,
+    '/#menu': 1,
+    '/track': 2,
+    '/checkout': 3,
+    '/account': 5,
+};
+
 export default function Navbar() {
     const path = usePathname();
-    const { store } = useCart();
+    const { store, open: cartOpen } = useCart();
     const [searchOpen, setSearchOpen] = useState(false);
     const [inMenu, setInMenu] = useState(false);
+    const [destination, setDestination] = useState<string | null>(null);
+    const previousPath = useRef(path);
     useEffect(() => {
         if (path !== '/') return;
-        const menu = document.getElementById('menu');
-        if (!menu) return;
-        const observer = new IntersectionObserver(([entry]) => setInMenu(entry.isIntersecting), {
-            rootMargin: '0px 0px -40% 0px',
-        });
-        observer.observe(menu);
+        const hero = document.getElementById('home');
+        if (!hero) return;
+        const observer = new IntersectionObserver(
+            ([entry]) => setInMenu(entry.intersectionRatio < 0.5),
+            {
+                threshold: 0.5,
+            },
+        );
+        observer.observe(hero);
         return () => observer.disconnect();
     }, [path]);
-    const current = path === '/' ? (inMenu ? '/#menu' : '/#home') : path;
+    const current = path === '/' ? (destination ?? (inMenu ? '/#menu' : '/#home')) : path;
+    const active = searchOpen ? 4 : cartOpen ? 3 : (navPositions[current] ?? 0);
     useEffect(() => {
+        const enteredHome = previousPath.current !== '/' && path === '/';
+        previousPath.current = path;
         if (path.startsWith('/admin') || path === '/verify') return;
         const mobile = matchMedia('(width < 48rem)');
         let anchor = window.scrollY;
         let hidden = false;
+        let navigating = false;
+        let frame = 0;
+        let timer = 0;
         function reset() {
             anchor = window.scrollY;
             hidden = false;
             document.body.removeAttribute('data-nav-hidden');
         }
+        function finish() {
+            if (!navigating) return;
+            cancelAnimationFrame(frame);
+            clearTimeout(timer);
+            navigating = false;
+            setDestination(null);
+            reset();
+        }
+        function navigate() {
+            let id: string;
+            try {
+                id = decodeURIComponent(location.hash.slice(1));
+            } catch {
+                return;
+            }
+            const target = document.getElementById(id);
+            if (!target) return;
+            finish();
+            navigating = true;
+            reset();
+            setDestination(target.id === 'home' ? '/#home' : '/#menu');
+            frame = requestAnimationFrame(() => {
+                target.scrollIntoView({
+                    block: 'start',
+                    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+                        ? 'instant'
+                        : 'smooth',
+                });
+                // Keep the dock visible through long scrolls, even if a frame stalls.
+                timer = window.setTimeout(finish, 3000);
+            });
+        }
         function onScroll() {
+            if (navigating) return;
             if (!mobile.matches) return;
-            const y = Math.max(0, window.scrollY);
+            const y = Math.max(
+                0,
+                Math.min(
+                    window.scrollY,
+                    document.documentElement.scrollHeight - window.innerHeight,
+                ),
+            );
             anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
             if (y < 32 || (hidden && anchor - y >= 8)) {
                 if (hidden) reset();
@@ -169,10 +231,20 @@ export default function Navbar() {
                 document.body.setAttribute('data-nav-hidden', '');
             }
         }
+        if (enteredHome && location.hash) navigate();
+        window.addEventListener('store:section', navigate);
+        document.addEventListener('scrollend', finish);
+        window.addEventListener('pointerdown', finish, { passive: true });
+        window.addEventListener('wheel', finish, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('hashchange', reset);
         mobile.addEventListener('change', reset);
         return () => {
+            finish();
+            window.removeEventListener('store:section', navigate);
+            document.removeEventListener('scrollend', finish);
+            window.removeEventListener('pointerdown', finish);
+            window.removeEventListener('wheel', finish);
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('hashchange', reset);
             mobile.removeEventListener('change', reset);
@@ -201,20 +273,28 @@ export default function Navbar() {
                         {store.config.brand}
                     </Link>
                 )}
-                <div className="contents md:hidden">
+                <div className="nav-options md:hidden" data-active={active}>
+                    <span
+                        aria-hidden="true"
+                        className="nav-selection"
+                        style={{ transform: `translateX(${active * 100}%)` }}
+                    />
                     <TooltipProvider delay={250}>
-                        {links.slice(0, 3).map(({ href, label, icon: Icon }) => (
-                            <NavHint key={href} label={label}>
-                                <Link
-                                    href={href}
-                                    aria-label={label}
-                                    aria-current={current === href ? 'location' : undefined}
-                                    className={mobileLink}
-                                >
-                                    <Icon className="size-6" />
-                                </Link>
-                            </NavHint>
-                        ))}
+                        {links.slice(0, 3).map(({ href, label, icon: Icon }) => {
+                            const Item = href.startsWith('/#') ? SectionLink : Link;
+                            return (
+                                <NavHint key={href} label={label}>
+                                    <Item
+                                        href={href}
+                                        aria-label={label}
+                                        aria-current={current === href ? 'location' : undefined}
+                                        className={mobileLink}
+                                    >
+                                        <Icon className="size-6" />
+                                    </Item>
+                                </NavHint>
+                            );
+                        })}
                         <CartSheet />
                         <SearchMenu open={searchOpen} setOpen={setSearchOpen} />
                         <NavHint label="Account and orders">

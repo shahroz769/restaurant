@@ -1,6 +1,15 @@
 @import 'tailwindcss';
 @plugin "tailwindcss-animate";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+    &:where(.dark, .dark *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(:root:not(.light), :root:not(.light) *) {
+            @slot;
+        }
+    }
+}
 
 @utility floating-nav {
     border: 1px solid rgb(255 255 255 / 14%);
@@ -100,21 +109,56 @@ body:has(.store-nav)::after {
         padding: 7px 9px;
         justify-content: space-around;
     }
-    .store-nav :is(a, button) {
+    .nav-options {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        justify-items: center;
+        width: 100%;
+    }
+    .nav-selection {
+        position: absolute;
+        inset: 0 auto 0 0;
+        z-index: -1;
+        width: calc(100% / 6);
+        pointer-events: none;
+    }
+    .nav-selection::before {
+        content: '';
+        display: block;
+        margin-inline: auto;
+        width: min(100%, 3rem);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--color-palace-yellow);
+    }
+    .nav-options > :is(a, button) {
         min-width: 0;
-        flex-shrink: 1;
         border-radius: 999px;
-        width: min(3rem, calc(100% / 6));
+        width: min(3rem, 100%);
         height: auto;
         aspect-ratio: 1;
-    }
-    .store-nav :is(a, button):is(:hover, :focus-visible, [aria-expanded='true']) {
-        background-color: var(--color-palace-red);
+        background: transparent;
         color: white;
+        transition: none;
+        -webkit-tap-highlight-color: transparent;
     }
-    .store-nav a[aria-current] {
-        background-color: var(--color-palace-yellow);
+    .nav-options[data-active='0'] > :nth-child(2),
+    .nav-options[data-active='1'] > :nth-child(3),
+    .nav-options[data-active='2'] > :nth-child(4),
+    .nav-options[data-active='3'] > :nth-child(5),
+    .nav-options[data-active='4'] > :nth-child(6),
+    .nav-options[data-active='5'] > :nth-child(7) {
         color: #230101;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .nav-selection {
+            transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nav-options > :is(a, button) {
+            transition: color 160ms ease;
+        }
     }
     .navigation-panel[data-side='left'] {
         inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
@@ -146,7 +190,9 @@ body:has(.store-nav)::after {
 @media (prefers-reduced-motion: no-preference) {
     .category-strip {
         will-change: transform, opacity;
-        transition: transform 300ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease-out;
+        transition:
+            transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 200ms ease-out;
     }
     .category-anchor:not([data-in-menu]) .category-strip {
         transform: translateY(-1rem);
@@ -156,10 +202,14 @@ body:has(.store-nav)::after {
     @media (width < 48rem) {
         .store-nav {
             will-change: transform, opacity;
-            transition: transform 300ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease-out;
+            transition:
+                transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 200ms ease-out;
         }
         body[data-nav-hidden] :is(.store-nav, .category-strip):not(:has(:focus-visible)) {
-            transition: transform 220ms cubic-bezier(.4, 0, .6, 1), opacity 180ms ease-in;
+            transition:
+                transform 220ms cubic-bezier(0.4, 0, 0.6, 1),
+                opacity 180ms ease-in;
         }
     }
 }
@@ -236,26 +286,29 @@ body:has(.store-nav)::after {
         --foreground: #251e19;
         --radius: 0.5rem;
     }
-    :root.dark {
-        color-scheme: dark;
-        --background: #191b20;
-        --foreground: #faf6ef;
-        --color-card: #24272d;
-        --color-card-foreground: var(--foreground);
-        --color-primary: #ff8980;
-        --color-primary-foreground: #310e0b;
-        --color-secondary: #14161a;
-        --color-secondary-foreground: var(--foreground);
-        --color-muted: #30333a;
-        --color-muted-foreground: #c6c5c3;
-        --color-accent: #492928;
-        --color-accent-foreground: #ffbfb7;
-        --color-destructive: #ff8980;
-        --color-popover: #202329;
-        --color-popover-foreground: var(--foreground);
-        --color-input: #696c74;
-        --color-border: #41444c;
-        --color-ring: #ff8980;
+    :root {
+        color-scheme: light;
+        @variant dark {
+            color-scheme: dark;
+            --background: #191b20;
+            --foreground: #faf6ef;
+            --color-card: #24272d;
+            --color-card-foreground: var(--foreground);
+            --color-primary: #ff8980;
+            --color-primary-foreground: #310e0b;
+            --color-secondary: #14161a;
+            --color-secondary-foreground: var(--foreground);
+            --color-muted: #30333a;
+            --color-muted-foreground: #c6c5c3;
+            --color-accent: #492928;
+            --color-accent-foreground: #ffbfb7;
+            --color-destructive: #ff8980;
+            --color-popover: #202329;
+            --color-popover-foreground: var(--foreground);
+            --color-input: #696c74;
+            --color-border: #41444c;
+            --color-ring: #ff8980;
+        }
     }
 }
 

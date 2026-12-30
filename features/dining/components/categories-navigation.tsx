@@ -1,24 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import SectionLink from '@/components/SectionLink';
 import { categoryId } from '../categories';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import NavHint from '@/components/NavHint';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-
-function scrollToCategory(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-        return;
-    const { hash } = event.currentTarget;
-    const heading = document.getElementById(decodeURIComponent(hash.slice(1)));
-    if (!heading || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    event.preventDefault();
-    if (location.hash !== hash) history.pushState(null, '', hash);
-    heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
 
 export default function CategoriesNavigation({ categories }: { categories: readonly string[] }) {
     const stripRef = useRef<HTMLDivElement>(null);
@@ -136,10 +125,9 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                             ref={scrollContainerRef}
                         >
                             {categories.map((category, index) => (
-                                <a
+                                <SectionLink
                                     key={category}
                                     href={'#' + encodeURIComponent(categoryId(category))}
-                                    onClick={scrollToCategory}
                                     aria-current={index === activeCategory ? 'location' : undefined}
                                     className={cn(
                                         buttonVariants({
@@ -150,7 +138,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                                     )}
                                 >
                                     {category}
-                                </a>
+                                </SectionLink>
                             ))}
                         </div>
                         <NavHint side="bottom" label="Scroll right">

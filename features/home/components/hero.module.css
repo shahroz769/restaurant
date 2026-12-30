@@ -3,7 +3,8 @@
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    min-height: 100dvh;
+    /* Keep the menu anchored while mobile browser controls expand and collapse. */
+    min-height: 100svh;
     display: flex;
     align-items: center;
     background: #790509;
@@ -74,12 +75,12 @@
     background: #ffd05a;
 }
 .copy h1 {
-    font-size: min(10.6vw, 18dvh, 12.5rem);
+    font-size: min(10.6vw, 18svh, 12.5rem);
     letter-spacing: -.035em;
     text-transform: uppercase;
     line-height: .86;
 }
-.title, .accent {
+.headline, .title, .accent {
     display: block;
 }
 .title[data-long='true'] {
@@ -140,7 +141,7 @@
     .frame[data-active='true'] { transition: opacity .7s ease; }
     .photo { transform: scale(1.045); transition: transform 0s .75s; }
     .frame[data-active='true'] .photo { transform: scale(1); transition: transform 1.15s cubic-bezier(.2,.7,.2,1); }
-    .title { animation: enter .54s cubic-bezier(.2,.7,.2,1); }
+    .headline { animation: enter .54s cubic-bezier(.2,.7,.2,1); }
     .cta, .arrow, .marker::before { transition: background-color .2s, color .2s; }
 }
 @keyframes enter {
@@ -169,11 +170,12 @@
     .logo { top: 1rem; --logo-width: 9rem; }
     .copy {
         margin: 0;
+        width: 100%;
         text-align: center;
         padding: 0 0 calc(6.5rem + var(--dock));
     }
-    .copy h1 { font-size: min(12vw, 9dvh); }
-    .title, .accent { display: inline-block; }
+    .copy h1 { font-size: min(12vw, 9svh); }
+    .title, .accent { display: inline-block; vertical-align: middle; }
     .kicker { justify-content: center; margin-bottom: .65rem; }
     .cta { margin-top: 1.3rem; padding: .8rem 1.4rem; font-size: .875rem; }
     .controls { bottom: calc(1.5rem + var(--dock)); }
@@ -197,7 +199,10 @@
     }
     .kicker { font-size: .6rem; }
 }
-@media (width < 48rem) and (height < 44rem) {
+@media (width < 48rem) and (max-aspect-ratio: 6/5) {
+    .hero { container-type: size; container-name: cover; }
+}
+@container cover (height < 44rem) {
     .logo { top: .625rem; --logo-width: 7rem; }
     .kicker { display: none; }
     .photo { inset-block: 3.25rem 15.25rem; }
@@ -205,11 +210,11 @@
     .marker { width: 1rem; }
 }
 @media (min-aspect-ratio: 6/5) and (width < 48rem) {
-    .hero { min-height: max(100dvh, 26rem); }
+    .hero { min-height: max(100svh, 26rem); }
     .photo { inset: 0 0 5rem; height: auto; justify-content: end; }
     .photo img { width: min(100%, 177.68cqh); height: auto; mask-image: linear-gradient(to right, transparent, black 34%); }
     .copy { padding-top: 3rem; padding-bottom: 7rem; }
-    .copy h1 { font-size: min(9vw, 14dvh); }
+    .copy h1 { font-size: min(9vw, 14svh); }
     .logo { --logo-width: 7rem; top: .75rem; }
     .controls { bottom: 5rem; }
 }

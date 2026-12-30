@@ -7,7 +7,7 @@ import { identity } from '@/lib/auth';
 import { db } from '@/db';
 import { carts } from '@/db/schema';
 import { eq } from 'drizzle-orm';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { CartProvider } from '@/features/order/cart';
 
 const inter = Inter({
@@ -16,6 +16,7 @@ const inter = Inter({
 });
 
 export const dynamic = 'force-dynamic';
+export const viewport: Viewport = { themeColor: '#ab0101' };
 export async function generateMetadata(): Promise<Metadata> {
     return {
         title: (await storefront()).config.brand,
@@ -26,10 +27,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
     const [store, actor, preferences] = await Promise.all([storefront(), identity(), cookies()]);
-    const dark = preferences.get('theme')?.value === 'dark';
+    const saved = preferences.get('theme')?.value;
+    const theme = saved === 'dark' || saved === 'light' ? saved : '';
     const [existing] = actor ? await db.select().from(carts).where(eq(carts.userId, actor.id)) : [];
     return (
-        <html lang="en" className={`${inter.className}${dark ? ' dark' : ''}`}>
+        <html lang="en" className={`${inter.className} ${theme}`}>
             <body className="antialiased bg-secondary text-foreground">
                 <CartProvider
                     key={actor?.id ?? 'guest'}

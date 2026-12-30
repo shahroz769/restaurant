@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useRef, type ReactNode } from 'react';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import SectionLink from '@/components/SectionLink';
 import NavHint from '@/components/NavHint';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
@@ -290,13 +291,13 @@ export function CartSheet() {
                             </Link>
                         </>
                     )}
-                    <Link
+                    <SectionLink
                         className={buttonVariants({ variant: 'outline' })}
                         href="/#menu"
                         onClick={() => setOpen(false)}
                     >
                         Back to menu
-                    </Link>
+                    </SectionLink>
                 </SheetFooter>
             </SheetContent>
         </Sheet>

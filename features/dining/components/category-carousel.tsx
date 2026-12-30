@@ -1,7 +1,7 @@
 import type { StaticImageData } from 'next/image';
 import Image from '@/components/PreviewImage';
 import assets from '@/lib/asset-previews.json';
-import Link from 'next/link';
+import Link from '@/components/SectionLink';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import type { Store } from '@/features/order/options';
 import { categoryId } from '../categories';

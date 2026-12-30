@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import logo from '@/assets/images/krunchy-palace-logo.png';
 import ThemeToggle from '@/components/ThemeToggle';
+import SectionLink from '@/components/SectionLink';
 import barlow from '@/app/fonts/barlowCondensedBold';
 import styles from './hero.module.css';
 
@@ -130,34 +131,16 @@ export default function Hero({ brand }: { brand: string }) {
                     Home delivery <span /> Cash on delivery
                 </p>
                 <h1 className={barlow.className} aria-live={paused || reduced ? 'polite' : 'off'}>
-                    <span
-                        key={slide.image}
-                        className={styles.title}
-                        data-long={slide.title.length > 7}
-                    >
-                        {slide.title}
-                    </span>{' '}
-                    <span className={styles.accent}>Combo</span>
+                    <span key={slide.image} className={styles.headline}>
+                        <span className={styles.title} data-long={slide.title.length > 7}>
+                            {slide.title}
+                        </span>{' '}
+                        <span className={styles.accent}>Combo</span>
+                    </span>
                 </h1>
-                <a
-                    href="#menu"
-                    className={styles.cta}
-                    onClick={(event) => {
-                        if (
-                            reduced ||
-                            event.ctrlKey ||
-                            event.metaKey ||
-                            event.shiftKey ||
-                            event.altKey
-                        )
-                            return;
-                        event.preventDefault();
-                        if (location.hash !== '#menu') history.pushState(null, '', '#menu');
-                        document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                >
+                <SectionLink href="#menu" className={styles.cta}>
                     View menu <ArrowRight size={20} />
-                </a>
+                </SectionLink>
             </div>
             <div className={styles.controls}>
                 <div className="flex items-center gap-1">
