@@ -70,6 +70,11 @@ export default async function Account({
                                 {o.lines.map((line) => (
                                     <p key={line.key}>
                                         {line.quantity} × {line.name} · {line.size}
+                                        {line.contents && (
+                                            <span className="block text-muted-foreground">
+                                                {line.contents}
+                                            </span>
+                                        )}
                                     </p>
                                 ))}
                                 <Link

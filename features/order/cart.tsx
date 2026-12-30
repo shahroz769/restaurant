@@ -23,6 +23,7 @@ function isLine(value: unknown): value is Line {
         typeof row.quantity === 'number' &&
         Number.isInteger(row.quantity) &&
         row.quantity > 0 &&
+        (row.contents === undefined || typeof row.contents === 'string') &&
         ['productId', 'name', 'key', 'size', 'notes', 'preference'].every(
             (k) => typeof row[k] === 'string',
         ) &&
@@ -182,7 +183,7 @@ export function CartLines() {
                         </span>
                     </div>
                     <p className="text-muted-foreground">
-                        {[row.size, row.preference, row.cheese ? 'Extra cheese' : '']
+                        {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
                             .filter(Boolean)
                             .join(' · ')}
                     </p>

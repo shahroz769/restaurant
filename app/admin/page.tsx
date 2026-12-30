@@ -5,6 +5,7 @@ import {
     PlusCircle,
     Utensils,
     Shapes,
+    Tags,
     Users,
     Settings,
     Store as Shop,
@@ -30,6 +31,8 @@ import {
 import { Refresh } from '@/components/Refresh';
 import { Check, Pick, Entry, Save } from './controls';
 import { saveDish, saveGroup, assign, createRole, saveSettings, updateStatus } from './actions';
+import { badgeColors, dishBadges } from '@/features/dining/badges';
+import { DealManager } from './deals';
 import { CreateOrder } from './create';
 import { Login } from '../account/login';
 
@@ -38,6 +41,7 @@ const navigation = [
     ['create', 'Add order', 'create', PlusCircle],
     ['categories', 'Categories', 'menu', Shapes],
     ['menu', 'Menu items', 'menu', Utensils],
+    ['deals', 'Deals', 'menu', Tags],
     ['staff', 'Users & roles', 'staff', Users],
     ['settings', 'Settings', 'settings', Settings],
 ] as const;
@@ -104,6 +108,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 {tab === 'orders' && <OrderList params={params} />}
                 {tab === 'create' && <CreateOrder store={await storefront()} />}
                 {tab === 'menu' && <Menu store={store} edit={params.edit} />}
+                {tab === 'deals' && <DealManager store={store} edit={params.edit} />}
                 {tab === 'categories' && <Categories store={store} edit={params.edit} />}
                 {tab === 'settings' && <SettingsForm store={store} />}
                 {tab === 'staff' && <Access />}
@@ -178,6 +183,7 @@ async function OrderList({ params }: { params: Params }) {
                                         </strong>{' '}
                                         ·{' '}
                                         {[
+                                            l.contents,
                                             l.size,
                                             l.preference,
                                             l.cheese ? 'Extra cheese' : '',
@@ -319,6 +325,15 @@ function Menu({ store, edit }: { store: Store; edit?: string }) {
                                     label: c.name,
                                 }))}
                             />
+                            <Pick
+                                label="Dish badge"
+                                name="badge"
+                                initial={item?.badge ?? 'None'}
+                                options={['None', ...dishBadges].map((value) => ({
+                                    value,
+                                    label: value,
+                                }))}
+                            />
                             <Field>
                                 <FieldLabel htmlFor="description">Description</FieldLabel>
                                 <Textarea
@@ -393,7 +408,14 @@ function Menu({ store, edit }: { store: Store; edit?: string }) {
                     <TableBody>
                         {store.items.map((i) => (
                             <TableRow key={i.productId}>
-                                <TableCell>{i.engName}</TableCell>
+                                <TableCell>
+                                    {i.engName}
+                                    {i.badge && (
+                                        <Badge className={`ml-2 ${badgeColors[i.badge]}`}>
+                                            {i.badge}
+                                        </Badge>
+                                    )}
+                                </TableCell>
                                 <TableCell>
                                     {store.categories.find((c) => c.id === i.category)?.name}
                                 </TableCell>

@@ -2,8 +2,26 @@
 @plugin "tailwindcss-animate";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@utility floating-nav {
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 999px;
+    background-color: #202329;
+    color: #fafafa;
+    box-shadow:
+        0 4px 20px #301d1229,
+        0 1px 3px #301d1214;
+}
+.category-anchor {
+    --strip-height: calc(5.5rem + env(safe-area-inset-top));
+    height: var(--strip-height);
+    margin-bottom: calc(-1 * var(--strip-height));
+    padding-top: calc(1rem + env(safe-area-inset-top));
+}
+.category-anchor:not([data-in-menu]) {
+    visibility: hidden;
+}
 .category-strip {
-    background-color: var(--color-secondary);
+    width: min(80rem, 100% - 2rem);
 }
 .category-pills {
     --fade: min(10%, 2.5rem);
@@ -25,6 +43,10 @@
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
 @media (width >= 48rem) {
+    .cover-nav > :is(a, button):is(:hover, [aria-expanded='true']) {
+        background-color: rgb(255 255 255 / 15%);
+        color: white;
+    }
     .category-pictures {
         mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
     }
@@ -35,20 +57,37 @@
     }
 }
 
+.category-anchor::before,
+body:has(.store-nav)::after {
+    position: fixed;
+    inset-inline: 0;
+    background: linear-gradient(
+        var(--fade-direction),
+        transparent,
+        color-mix(in srgb, var(--color-secondary) 10%, transparent) 55%,
+        color-mix(in srgb, var(--color-secondary) 40%, transparent)
+    );
+    pointer-events: none;
+}
+.category-anchor::before {
+    content: '';
+    --fade-direction: to top;
+    position: absolute;
+    inset-block: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .category-anchor::before,
+    body:has(.store-nav)::after {
+        transition: opacity 180ms ease-out;
+    }
+}
 @media (width < 48rem) {
     body:has(.store-nav)::after {
         content: '';
-        position: fixed;
-        inset: auto 0 0;
+        --fade-direction: to bottom;
+        bottom: 0;
         z-index: 39;
         height: calc(5.5rem + env(safe-area-inset-bottom));
-        background: linear-gradient(
-            to bottom,
-            transparent,
-            color-mix(in srgb, var(--color-secondary) 10%, transparent) 55%,
-            color-mix(in srgb, var(--color-secondary) 40%, transparent)
-        );
-        pointer-events: none;
     }
     .store-nav {
         position: fixed;
@@ -57,36 +96,71 @@
         z-index: 40;
         width: min(28rem, 100% - 2rem);
         margin-inline: auto;
-        padding: 6px 8px;
+        border: 0;
+        padding: 7px 9px;
         justify-content: space-around;
-        border: 1px solid rgb(255 255 255 / 14%);
-        border-radius: 999px;
-        background-color: #202329;
-        color: #fafafa;
-        box-shadow:
-            0 4px 20px #301d1229,
-            0 1px 3px #301d1214;
     }
-    .store-nav > :is(a, button):hover {
+    .store-nav :is(a, button) {
+        min-width: 0;
+        flex-shrink: 1;
+    }
+    .store-nav :is(a, button):hover {
         background-color: #393d45;
         color: white;
     }
+    @media (height < 32rem) {
+        #home {
+            padding-bottom: 5rem;
+        }
+        #home h1 {
+            font-size: 2.5rem;
+            margin-top: 0.5rem;
+        }
+    }
+    .navigation-panel[data-side='left'] {
+        inset: auto 1rem calc(1rem + env(safe-area-inset-bottom));
+        margin-inline: auto;
+        width: min(22rem, 100% - 2rem);
+        height: auto;
+        max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+        border: 1px solid var(--color-border);
+        border-radius: 1.5rem;
+    }
+    .navigation-panel:is([data-starting-style], [data-ending-style]) {
+        translate: 0 1rem;
+    }
     body[data-nav-hidden] .category-strip:not(:has(:focus-visible)) {
-        translate: 0 calc(-100% - 6px);
+        transform: translateY(calc(-100% - 1rem - env(safe-area-inset-top)));
     }
     body[data-nav-hidden] .store-nav:not(:has(:focus-visible)) {
-        translate: 0 calc(100% + 3rem + env(safe-area-inset-bottom));
+        transform: translateY(calc(100% + 1rem + env(safe-area-inset-bottom)));
     }
+    body[data-nav-hidden] :is(.store-nav, .category-strip):not(:has(:focus-visible)) {
+        opacity: 0;
+        pointer-events: none;
+    }
+    body[data-nav-hidden] .category-anchor::before,
     body[data-nav-hidden]::after {
         opacity: 0;
     }
-    @media (prefers-reduced-motion: no-preference) {
-        .store-nav,
-        .category-strip {
-            transition: translate 180ms ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .category-strip {
+        will-change: transform, opacity;
+        transition: transform 300ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease-out;
+    }
+    .category-anchor:not([data-in-menu]) .category-strip {
+        transform: translateY(-1rem);
+        opacity: 0;
+        transition: none;
+    }
+    @media (width < 48rem) {
+        .store-nav {
+            will-change: transform, opacity;
+            transition: transform 300ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease-out;
         }
-        body:has(.store-nav)::after {
-            transition: opacity 180ms ease-out;
+        body[data-nav-hidden] :is(.store-nav, .category-strip):not(:has(:focus-visible)) {
+            transition: transform 220ms cubic-bezier(.4, 0, .6, 1), opacity 180ms ease-in;
         }
     }
 }

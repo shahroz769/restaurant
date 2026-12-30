@@ -15,9 +15,11 @@ export default async function Home() {
     const { config, categories, items } = await storefront();
     return (
         <>
-            <Hero brand={config.brand} />
-            <Marquee />
-            <section id="menu" className="pb-10 pt-12">
+            <div className="flex min-h-dvh flex-col">
+                <Hero brand={config.brand} />
+                <Marquee />
+            </div>
+            <section id="menu" className="pb-10 pt-4 md:pt-8">
                 <SectionHeader sub="BROWSE BY CATEGORY">Menu</SectionHeader>
                 {categories.length > 0 && (
                     <>

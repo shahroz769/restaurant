@@ -7,11 +7,11 @@ const words = ['Experience', 'Delicious', 'Arabic', 'Cuisine'];
 
 export default function Marquee() {
     return (
-        <div className="overflow-hidden py-2">
+        <div className="shrink-0 overflow-hidden py-2">
             <p className="sr-only">{words.join(' ')}</p>
             <div
                 aria-hidden="true"
-                className={`food-marquee flex w-max text-[100px] leading-none uppercase ${barlow.className}`}
+                className={`food-marquee flex w-max text-6xl leading-none uppercase md:text-[100px] ${barlow.className}`}
             >
                 {Array.from({ length: 4 }, (_, copy) => (
                     <div key={copy} className="flex items-center pr-32">
@@ -31,7 +31,7 @@ export default function Marquee() {
                                         alt=""
                                         width={60}
                                         height={70}
-                                        className="mx-4"
+                                        className="mx-2 w-9 md:mx-4 md:w-[60px]"
                                     />
                                 )}
                             </div>

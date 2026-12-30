@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4c882375-a5f5-4807-81fb-d5277ac88012",
+  "prevIds": [
+    "67cc9972-3554-4a48-9375-0adfb4533f43"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "deals",
+        "price"
+      ],
+      "writes": [
+        "s|col|public.deals.price",
+        "n|col|public.deals.price",
+        "e|col|public.deals.price"
+      ],
+      "reads": [
+        "n|tbl|public.deals",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "deals",
+        "name": "price",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -80,7 +80,8 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const notesId = useId();
     const price = quote(dish, size, cheese);
     const [quantity, setQuantity] = useState(1);
-    const [failed, setFailed] = useState(false);
+    const [loaded, setLoaded] = useState(false);
+    const [previewFailed, setPreviewFailed] = useState(false);
     const item = makeLine({
         productId,
         name,
@@ -93,15 +94,28 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const remaining = 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
     return (
         <>
-            <div className="relative h-[min(28dvh,17rem)] shrink-0">
+            <div className="relative h-[min(28dvh,17rem)] shrink-0 bg-muted lg:h-[min(32dvh,22rem)]">
                 <Image
-                    src={failed || !dish.image ? placeholder : dish.image}
-                    onError={() => setFailed(true)}
+                    src={previewFailed || !dish.image ? placeholder : dish.image}
+                    onError={() => setPreviewFailed(true)}
                     alt=""
                     fill
-                    sizes="(max-width: 512px) 100vw, 512px"
+                    loading="eager"
+                    sizes="(max-width: 639px) 124px, 140px"
                     className="object-cover"
                 />
+                {dish.image && (
+                    <Image
+                        src={dish.image}
+                        alt=""
+                        fill
+                        loading="eager"
+                        fetchPriority="high"
+                        sizes="(min-width: 1024px) 672px, (max-width: 512px) 100vw, 512px"
+                        onLoad={() => setLoaded(true)}
+                        className={`object-cover motion-safe:transition-opacity motion-safe:duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+                    />
+                )}
             </div>
             <div className="min-h-0 overflow-y-auto overscroll-contain bg-popover">
                 <SheetHeader className="gap-2 p-5">
@@ -236,7 +250,7 @@ export default function AddDish({ dish }: { dish: Dish }) {
             </SheetTrigger>
             <SheetContent
                 side="bottom"
-                className="dish-drawer mx-auto max-h-[92dvh] max-w-lg gap-0 overflow-hidden rounded-t-3xl bg-transparent data-[side=bottom]:border-t-0 [&_[data-slot=sheet-close]]:size-10 [&_[data-slot=sheet-close]]:rounded-full [&_[data-slot=sheet-close]]:bg-popover [&_[data-slot=sheet-close]]:shadow-sm"
+                className="dish-drawer mx-auto max-h-[92dvh] max-w-lg lg:max-w-2xl gap-0 overflow-hidden rounded-t-3xl bg-transparent data-[side=bottom]:border-t-0 [&_[data-slot=sheet-close]]:size-10 [&_[data-slot=sheet-close]]:rounded-full [&_[data-slot=sheet-close]]:bg-popover [&_[data-slot=sheet-close]]:shadow-sm"
             >
                 <DishOptions dish={dish} close={() => setOpen(false)} />
             </SheetContent>

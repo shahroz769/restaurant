@@ -1,4 +1,4 @@
-import type { dishes, groups, settings } from '@/db/schema';
+import type { deals, dishes, groups, settings } from '@/db/schema';
 export const permissions = ['orders', 'create', 'menu', 'settings', 'staff'] as const;
 export type Permission = (typeof permissions)[number];
 export const statuses = [
@@ -10,11 +10,14 @@ export const statuses = [
 ] as const;
 export type Dish = Omit<typeof dishes.$inferSelect, 'createdAt'>;
 export type Store = {
+    deals: (typeof deals.$inferSelect)[];
     config: typeof settings.$inferSelect;
     categories: (typeof groups.$inferSelect)[];
     items: Dish[];
 };
 export type Item = {
+    dealIds?: string[];
+    contents?: string;
     productId: string;
     name: string;
     size: string;
@@ -60,5 +63,31 @@ export function merge(lines: Line[], incoming: Line[]) {
 }
 export function makeLine(item: Item, quantity = 1): Line {
     const { productId, size, preference, cheese, notes } = item;
+    if (item.dealIds)
+        return {
+            ...item,
+            key: JSON.stringify(['deal', productId, item.dealIds, item.price]),
+            quantity,
+        };
     return { ...item, key: JSON.stringify([productId, size, preference, cheese, notes]), quantity };
+}
+
+export function fixedDealLine(deal: Store['deals'][number], dishes: Dish[], quantity = 1) {
+    if (!deal.active || deal.price === null) return null;
+    const items = deal.ids.map((id) => dishes.find((d) => d.productId === id));
+    if (items.some((d) => !d?.active || d.price === null)) return null;
+    return makeLine(
+        {
+            productId: deal.id,
+            dealIds: deal.ids,
+            name: deal.title,
+            contents: items.map((d) => d?.engName).join(' + '),
+            size: 'Regular',
+            preference: items.some((d) => d?.spicy) ? 'Medium' : '',
+            cheese: false,
+            notes: '',
+            price: deal.price,
+        },
+        quantity,
+    );
 }

@@ -1,0 +1,78 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0df586b1-0a88-46a7-b7eb-abf818793ea3",
+  "prevIds": [
+    "8cb2c140-9171-4a12-b3b3-f446a8621396"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "dish_badge"
+      ],
+      "writes": [
+        "s|enum|public.dish_badge",
+        "n|enum|public.dish_badge",
+        "e|enum|public.dish_badge",
+        "n|type|public.dish_badge"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "dishes",
+        "badge"
+      ],
+      "writes": [
+        "s|col|public.dishes.badge",
+        "n|col|public.dishes.badge",
+        "e|col|public.dishes.badge"
+      ],
+      "reads": [
+        "n|tbl|public.dishes",
+        "n|sch|public",
+        "n|enum|public.dish_badge"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "dish_badge",
+        "values": [
+          "Popular",
+          "New",
+          "Offer"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "dishes",
+        "name": "badge",
+        "type": "dish_badge",
+        "typeSchema": "public",
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

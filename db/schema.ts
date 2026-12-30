@@ -1,5 +1,6 @@
 import {
     pgTable,
+    pgEnum,
     text,
     timestamp,
     boolean,
@@ -9,6 +10,7 @@ import {
     index,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
+import { dishBadges } from '../features/dining/badges';
 import type { Line, Permission } from '../features/order/options';
 
 const id = () => text().primaryKey();
@@ -109,8 +111,10 @@ export const groups = pgTable('categories', {
     active: boolean().default(true).notNull(),
     position: integer().notNull(),
 });
+export const dishBadge = pgEnum('dish_badge', dishBadges);
 export const dishes = pgTable('dishes', {
     productId: id(),
+    badge: dishBadge(),
     engName: text().notNull(),
     description: text().notNull(),
     image: text().notNull(),
@@ -123,6 +127,14 @@ export const dishes = pgTable('dishes', {
     cheese: integer(),
     active: boolean().notNull(),
     createdAt: createdAt(),
+});
+export const deals = pgTable('deals', {
+    id: id(),
+    title: text().notNull(),
+    ids: text().array().notNull(),
+    price: integer(),
+    active: boolean().notNull(),
+    position: integer().notNull(),
 });
 export const carts = pgTable('carts', {
     userId: userId().primaryKey(),

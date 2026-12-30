@@ -9,6 +9,7 @@ import { db } from '@/db';
 import {
     groups,
     dishes,
+    deals,
     members,
     roles,
     settings,
@@ -18,6 +19,8 @@ import {
     user,
 } from '@/db/schema';
 import { staff } from '@/lib/auth';
+import { catalog } from '@/db/store';
+import { dishBadges } from '@/features/dining/badges';
 import { permissions, statuses } from '@/features/order/options';
 
 function value(form: FormData, key: string) {
@@ -75,8 +78,59 @@ export async function saveGroup(form: FormData) {
     }
     done('categories');
 }
+export async function saveDeal(form: FormData) {
+    await staff('menu');
+    const id = value(form, 'id');
+    const title = value(form, 'title');
+    const rawPrice = value(form, 'price');
+    const price = rawPrice ? amount(rawPrice, 'deals') : null;
+    if (price === 0) fail('deals', 'Enter a positive deal price or leave it blank.');
+    const position = z.coerce.number().int().min(0).max(9999).safeParse(value(form, 'position'));
+    const selected = z.array(z.string().min(1)).min(2).max(150).safeParse(form.getAll('dish'));
+    if (!title || title.length > 100 || !position.success)
+        fail('deals', 'Check the deal name and display order.');
+    if (!selected.success || new Set(selected.data).size !== selected.data.length)
+        fail('deals', 'Choose at least two different dishes.');
+    const ids = selected.data;
+    const active = form.has('active');
+    const store = await catalog();
+    const items = ids.map((key) => store.items.find((d) => d.productId === key));
+    if (items.some((d) => !d)) fail('deals', 'A selected dish no longer exists.');
+    if (
+        active &&
+        (!items[0]?.image ||
+            items.some(
+                (d) =>
+                    !d?.active ||
+                    d.price === null ||
+                    !store.categories.some((c) => c.id === d.category && c.active),
+            ))
+    )
+        fail('deals', 'Choose available dishes and a cover photo before publishing.');
+    const data = { title, ids, price, active, position: position.data };
+    if (id) {
+        const [updated] = await db
+            .update(deals)
+            .set(data)
+            .where(eq(deals.id, id))
+            .returning({ id: deals.id });
+        if (!updated) fail('deals', 'Deal not found.');
+    } else {
+        await db.insert(deals).values({ ...data, id: crypto.randomUUID() });
+    }
+    done('deals');
+}
+
+export async function deleteDeal(form: FormData) {
+    await staff('menu');
+    await db.delete(deals).where(eq(deals.id, value(form, 'id')));
+    done('deals');
+}
+
 export async function saveDish(form: FormData) {
     await staff('menu');
+    const badge = z.enum(['None', ...dishBadges]).safeParse(value(form, 'badge'));
+    if (!badge.success) fail('menu', 'Choose a valid dish badge.');
     const id = value(form, 'id'),
         engName = value(form, 'name'),
         category = value(form, 'category'),
@@ -107,6 +161,7 @@ export async function saveDish(form: FormData) {
     }
     const data = {
         engName,
+        badge: badge.data === 'None' ? null : badge.data,
         category,
         description,
         price,

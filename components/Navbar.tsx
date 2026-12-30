@@ -2,15 +2,79 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { House, UserRound, Search, Truck, Utensils } from 'lucide-react';
+import { House, Menu, UserRound, Search, ShoppingBag, Truck, Utensils } from 'lucide-react';
+import ThemeToggle from '@/components/ThemeToggle';
 import { CartSheet, useCart } from '@/features/order/cart';
 import { usePathname } from 'next/navigation';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Button, buttonVariants } from '@/components/ui/button';
 
-function SearchMenu() {
+const links = [
+    { href: '/#home', label: 'Home', icon: House },
+    { href: '/#menu', label: 'Menu', icon: Utensils },
+    { href: '/track', label: 'Track order', icon: Truck },
+    { href: '/account', label: 'Account and orders', icon: UserRound },
+];
+
+const rowStyle =
+    'flex items-center gap-4 rounded-xl px-3 py-3.5 text-base font-medium hover:bg-muted focus-visible:bg-muted';
+
+function NavigationMenu({ onSearch }: { onSearch: () => void }) {
     const [open, setOpen] = useState(false);
+    const { store, lines, setOpen: setCartOpen } = useCart();
+    const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+    return (
+        <Sheet open={open} onOpenChange={setOpen}>
+            <SheetTrigger
+                aria-label="Open navigation"
+                className="max-md:hidden"
+                render={<Button size="icon" variant="ghost" className="size-12 rounded-full" />}
+            >
+                <Menu className="size-7" />
+            </SheetTrigger>
+            <SheetContent side="left" className="navigation-panel gap-2 overflow-y-auto">
+                <SheetHeader className="border-b px-6 pr-14">
+                    <SheetTitle className="text-lg font-semibold">{store.config.brand}</SheetTitle>
+                </SheetHeader>
+                <nav aria-label="Site links" className="grid gap-1 px-3 pb-3">
+                    {links.map(({ href, label, icon: Icon }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            onClick={() => setOpen(false)}
+                            className={rowStyle}
+                        >
+                            <Icon className="size-5 text-primary" />
+                            {label}
+                        </Link>
+                    ))}
+                    <button
+                        className={`${rowStyle} max-md:hidden`}
+                        onClick={() => {
+                            setOpen(false);
+                            onSearch();
+                        }}
+                    >
+                        <Search className="size-5 text-primary" /> Search menu
+                    </button>
+                    <button
+                        className={`${rowStyle} max-md:hidden`}
+                        onClick={() => {
+                            setOpen(false);
+                            setCartOpen(true);
+                        }}
+                    >
+                        <ShoppingBag className="size-5 text-primary" /> Cart ({count})
+                    </button>
+                    <ThemeToggle />
+                </nav>
+            </SheetContent>
+        </Sheet>
+    );
+}
+
+function SearchMenu({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
     const [query, setQuery] = useState('');
     const { store } = useCart();
     const results = store.items.filter((item) =>
@@ -56,9 +120,16 @@ function SearchMenu() {
     );
 }
 
+const mobileLink = buttonVariants({
+    variant: 'ghost',
+    size: 'icon',
+    className: 'size-12 rounded-full',
+});
+
 export default function Navbar() {
     const path = usePathname();
     const { store } = useCart();
+    const [searchOpen, setSearchOpen] = useState(false);
     useEffect(() => {
         if (path.startsWith('/admin') || path === '/verify') return;
         const mobile = matchMedia('(width < 48rem)');
@@ -92,42 +163,57 @@ export default function Navbar() {
             reset();
         };
     }, [path]);
-    if (path.startsWith('/admin') || path === '/verify') return null;
-    const style = buttonVariants({
-        variant: 'ghost',
-        size: 'icon',
-        className: 'size-12 rounded-full md:w-auto md:px-4',
-    });
+    if (path.startsWith('/admin') || path === '/verify')
+        return (
+            <div className="flex justify-end pt-3 pr-4">
+                <ThemeToggle standalone />
+            </div>
+        );
     return (
-        <nav
-            aria-label="Main"
-            className="store-nav flex items-center text-foreground md:justify-center md:gap-3 md:bg-background md:pl-6 md:pr-20 md:py-2"
-        >
-            <Link href="/" className="mr-auto hidden font-semibold md:block">
-                {store.config.brand}
-            </Link>
-            <Link href="/#home" className={style} aria-label="Home" title="Home">
-                <House className="size-6" />
-                <span className="hidden md:inline">Home</span>
-            </Link>
-            <Link href="/#menu" className={style} aria-label="Menu" title="Menu">
-                <Utensils className="size-6" />
-                <span className="hidden md:inline">Menu</span>
-            </Link>
-            <Link href="/track" className={style} aria-label="Track order" title="Track order">
-                <Truck className="size-6" />
-            </Link>
-            <CartSheet />
-            <SearchMenu />
-            <Link
-                href="/account"
-                className={style}
-                aria-label="Account and orders"
-                title="Account and orders"
+        <>
+            <nav
+                aria-label="Main"
+                className={`store-nav max-md:floating-nav flex items-center md:gap-1 md:py-5 md:px-6 ${
+                    path === '/'
+                        ? 'cover-nav text-white md:absolute md:inset-x-0 md:top-0 md:z-10'
+                        : 'text-foreground'
+                }`}
             >
-                <UserRound className="size-6" />
-                <span className="hidden md:inline">Account</span>
-            </Link>
-        </nav>
+                <NavigationMenu onSearch={() => setSearchOpen(true)} />
+                {path !== '/' && (
+                    <Link href="/" className="hidden font-semibold md:block">
+                        {store.config.brand}
+                    </Link>
+                )}
+                <div className="contents md:hidden">
+                    {links.slice(0, 3).map(({ href, label, icon: Icon }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-label={label}
+                            title={label}
+                            className={mobileLink}
+                        >
+                            <Icon className="size-6" />
+                        </Link>
+                    ))}
+                    <CartSheet />
+                    <SearchMenu open={searchOpen} setOpen={setSearchOpen} />
+                    <Link
+                        href="/account"
+                        className={mobileLink}
+                        aria-label="Account and orders"
+                        title="Account and orders"
+                    >
+                        <UserRound className="size-6" />
+                    </Link>
+                </div>
+            </nav>
+            <div
+                className={`absolute right-4 z-10 md:hidden ${path === '/' ? 'top-8 text-white' : 'top-3'}`}
+            >
+                <ThemeToggle standalone />
+            </div>
+        </>
     );
 }

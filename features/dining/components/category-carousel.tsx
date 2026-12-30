@@ -49,7 +49,7 @@ export default function CategoryCarousel({
         <nav
             id="category-pictures"
             aria-label="Browse by category"
-            className="category-pictures mt-8 flex w-full overflow-x-auto no-scrollbar px-4 sm:px-6 md:px-8 lg:px-12"
+            className="category-pictures mt-2 md:mt-5 flex w-full overflow-x-auto no-scrollbar px-4 sm:px-6 md:px-8 lg:px-12"
         >
             {categories.map(({ id, name }) => {
                 const dishes = items.filter((d) => d.category === id);

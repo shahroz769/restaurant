@@ -7,12 +7,13 @@ import { identity, staff } from '@/lib/auth';
 import { db } from '@/db';
 import { orders, carts } from '@/db/schema';
 import { storefront } from '@/db/store';
-import { makeLine, merge, optionsFor, quote, type Line } from './options';
+import { fixedDealLine, makeLine, merge, optionsFor, quote, type Line } from './options';
 
 const cartSchema = z
     .array(
         z.object({
             productId: z.string().max(80),
+            dealIds: z.array(z.string().max(80)).min(2).max(150).optional(),
             size: z.string().max(32),
             preference: z.string().max(32),
             cheese: z.boolean(),
@@ -37,9 +38,22 @@ const deliverySchema = z.object({
 async function validate(input: unknown) {
     const parsed = cartSchema.safeParse(input);
     if (!parsed.success) return null;
-    const { items } = await storefront();
+    const { items, deals } = await storefront();
     const lines: Line[] = [];
     for (const row of parsed.data) {
+        if (row.dealIds) {
+            const deal = deals.find((d) => d.id === row.productId);
+            if (
+                !deal ||
+                deal.ids.length !== row.dealIds.length ||
+                row.dealIds.some((id, i) => id !== deal.ids[i])
+            )
+                return null;
+            const line = fixedDealLine(deal, items, row.quantity);
+            if (!line || line.price !== row.price) return null;
+            lines.push(line);
+            continue;
+        }
         const dish = items.find((d) => d.productId === row.productId);
         if (!dish || !optionsFor(dish).flavors.includes(row.preference)) return null;
         const price = quote(dish, row.size, row.cheese);

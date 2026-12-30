@@ -1,7 +1,6 @@
 import { Inter } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/Navbar';
-import ThemeToggle from '@/components/ThemeToggle';
 import { cookies } from 'next/headers';
 import { storefront } from '@/db/store';
 import { identity } from '@/lib/auth';
@@ -39,7 +38,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     existing={existing}
                 >
                     <Navbar />
-                    <ThemeToggle />
                     <main>{children}</main>
                 </CartProvider>
             </body>

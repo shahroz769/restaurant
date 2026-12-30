@@ -7,6 +7,8 @@ import AddDish from '@/features/order/add-dish';
 import { money } from '@/features/order/options';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import DishDescription from './dish-description';
+import { Badge } from '@/components/ui/badge';
+import { badgeColors } from '../badges';
 
 function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
     const id = categoryId(categoryTitle);
@@ -24,6 +26,7 @@ function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
 }
 
 function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) {
+    const label = menuItem.badge;
     return (
         <Card
             id={`dish-${menuItem.productId}`}
@@ -37,6 +40,13 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
                     fill
                     sizes="(max-width: 639px) 124px, 140px"
                 />
+                {label && menuItem.price !== null && (
+                    <Badge
+                        className={`absolute top-2 left-2 rounded-md text-[11px] font-semibold shadow-sm ${badgeColors[label]}`}
+                    >
+                        {label}
+                    </Badge>
+                )}
             </div>
             <div className="flex flex-col justify-center gap-1 min-w-0 flex-1">
                 <CardHeader className="gap-1 px-0">
