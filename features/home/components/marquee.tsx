@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/PreviewImage';
 import burger from '@/assets/images/burger.png';
 import pizza from '@/assets/images/pizza.png';
 import barlow from '@/app/fonts/barlowCondensedBold';
@@ -27,6 +27,7 @@ export default function Marquee({ brand }: { brand: string }) {
 
                                 <Image
                                     src={index % 2 ? pizza : burger}
+                                    asset={index % 2 ? 'pizza.png' : 'burger.png'}
                                     alt=""
                                     width={60}
                                     height={70}

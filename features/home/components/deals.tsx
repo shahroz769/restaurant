@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/PreviewImage';
 import { ShoppingCart } from 'lucide-react';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
@@ -31,7 +31,8 @@ function useDeals() {
                 }),
             ];
         });
-        const image = store.items.find((item) => item.productId === ids[0])?.image;
+        const cover = store.items.find((item) => item.productId === ids[0]);
+        const image = cover?.image;
         if (!image || items.length !== ids.length) return [];
         const fixed = fixedDealLine(deal, store.items);
         const cartItems = fixed ? [fixed] : items;
@@ -46,6 +47,7 @@ function useDeals() {
                 items,
                 cartItems,
                 image,
+                thumbhash: cover.thumbhash,
                 price: money(total, store.config.currency),
                 atLimit,
             },
@@ -108,6 +110,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
                             <div className="relative mb-4 h-52 w-full overflow-hidden rounded-md sm:h-72">
                                 <Image
                                     src={deal.image}
+                                    thumbhash={deal.thumbhash}
                                     alt={deal.items[0].name}
                                     fill
                                     sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, (min-width:640px) 50vw, 100vw"

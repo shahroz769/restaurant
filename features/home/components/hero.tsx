@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import PreviewImage from '@/components/PreviewImage';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import logo from '@/assets/images/krunchy-palace-logo.png';
@@ -33,7 +34,7 @@ const slides = [
         color: '#975004',
         alt: 'Chicken tenders with fries, two dips and iced cola',
     },
-];
+] as const;
 
 export default function Hero({ brand }: { brand: string }) {
     const [index, setIndex] = useState(0);
@@ -103,8 +104,9 @@ export default function Hero({ brand }: { brand: string }) {
                     style={{ backgroundColor: s.color }}
                 >
                     <div className={styles.photo}>
-                        <Image
+                        <PreviewImage
                             src={'/images/cover-' + s.image + '.webp'}
+                            asset={`/images/cover-${s.image}.webp`}
                             alt={s.alt}
                             width={1672}
                             height={941}

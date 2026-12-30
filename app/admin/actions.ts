@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { v2 as cloudinary } from 'cloudinary';
+import { generateThumbHash } from '@/lib/generate-thumbhash';
 import { db } from '@/db';
 import {
     groups,
@@ -142,19 +143,23 @@ export async function saveDish(form: FormData) {
     const cheese = value(form, 'cheese') ? amount(value(form, 'cheese'), 'menu') : null;
     const [current] = id ? await db.select().from(dishes).where(eq(dishes.productId, id)) : [];
     if (id && !current) fail('menu', 'Item not found.');
-    let image = current?.image ?? '';
+    let photo: { image: string; thumbhash: string } | undefined;
     const file = form.get('image');
     if (file instanceof File && file.size) {
         if (file.size > 3000000 || !['image/jpeg', 'image/webp', 'image/png'].includes(file.type))
             fail('menu', 'Upload a JPG, PNG or WebP under 3 MB.');
         try {
-            const data = Buffer.from(await file.arrayBuffer()).toString('base64');
-            const result = await cloudinary.uploader.upload(`data:${file.type};base64,${data}`, {
-                folder: 'restaurant',
-                resource_type: 'image',
-                allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-            });
-            image = result.secure_url;
+            const data = Buffer.from(await file.arrayBuffer());
+            const thumbhash = await generateThumbHash(data);
+            const result = await cloudinary.uploader.upload(
+                `data:${file.type};base64,${data.toString('base64')}`,
+                {
+                    folder: 'restaurant',
+                    resource_type: 'image',
+                    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+                },
+            );
+            photo = { image: result.secure_url, thumbhash };
         } catch {
             fail('menu', 'Upload failed. Check Cloudinary configuration and file format.');
         }
@@ -166,13 +171,13 @@ export async function saveDish(form: FormData) {
         description,
         price,
         cheese,
-        image,
+        ...photo,
         spicy: form.has('spicy'),
         sizes: form.has('sizes'),
         active: form.has('active'),
     };
     if (id) await db.update(dishes).set(data).where(eq(dishes.productId, id));
-    else await db.insert(dishes).values({ ...data, productId: crypto.randomUUID() });
+    else await db.insert(dishes).values({ image: '', ...data, productId: crypto.randomUUID() });
     done('menu');
 }
 export async function assign(form: FormData) {

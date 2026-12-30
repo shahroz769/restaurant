@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/PreviewImage';
 import first from '@/assets/images/testimonials/testimonial1.jpg';
 import second from '@/assets/images/testimonials/testimonial2.jpg';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
@@ -52,6 +52,11 @@ export default function Testimonials() {
                                 <div className="flex items-center gap-4 border-t border-gray-200 dark:border-border pt-6 font-semibold text-gray-800 dark:text-foreground">
                                     <Image
                                         src={index % 2 ? second : first}
+                                        asset={
+                                            index % 2
+                                                ? 'testimonials/testimonial2.jpg'
+                                                : 'testimonials/testimonial1.jpg'
+                                        }
                                         alt=""
                                         width={64}
                                         height={64}

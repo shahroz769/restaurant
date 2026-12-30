@@ -1,8 +1,7 @@
-import Image from 'next/image';
+import Image from '@/components/PreviewImage';
 import zcoolBold from '@/app/fonts/zcoolBold';
 import type { Dish } from '@/features/order/options';
 import { categoryId } from '../categories';
-import DummyImage from '@/assets/images/dummy.png';
 import AddDish from '@/features/order/add-dish';
 import { money } from '@/features/order/options';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,7 +33,9 @@ function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) 
         >
             <div className="relative my-2.5 ml-2.5 h-[calc(100%-20px)] aspect-square shrink-0 overflow-hidden rounded-xl">
                 <Image
-                    src={menuItem.image || DummyImage}
+                    src={menuItem.image}
+                    thumbhash={menuItem.thumbhash}
+                    loading="lazy"
                     alt={menuItem.engName}
                     className="object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"
                     fill

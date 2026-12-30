@@ -1,4 +1,6 @@
-import Image, { type StaticImageData } from 'next/image';
+import type { StaticImageData } from 'next/image';
+import Image from '@/components/PreviewImage';
+import assets from '@/lib/asset-previews.json';
 import Link from 'next/link';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import type { Store } from '@/features/order/options';
@@ -16,7 +18,6 @@ import salads from '@/assets/images/category/SALADS.png';
 import soup from '@/assets/images/category/SOUP.png';
 import sweets from '@/assets/images/category/SWEETS.png';
 import refreshments from '@/assets/images/category/REFRESHMENTS.png';
-import placeholder from '@/assets/images/dummy.png';
 import zcoolBold from '@/app/fonts/zcoolBold';
 
 const shortNames = new Map([
@@ -53,7 +54,9 @@ export default function CategoryCarousel({
         >
             {categories.map(({ id, name }) => {
                 const dishes = items.filter((d) => d.category === id);
-                const image = photos.get(id) ?? dishes.find((d) => d.image)?.image ?? placeholder;
+                const photo = photos.get(id);
+                const cover = dishes.find((d) => d.image);
+                const key = `category/${shortNames.get(id) ?? id}.png` as keyof typeof assets;
                 const label = shortNames.get(name) ?? name;
                 return (
                     <Link
@@ -64,7 +67,8 @@ export default function CategoryCarousel({
                         <Card className="@container h-full items-center gap-1.5 rounded-3xl bg-linear-to-t from-card to-secondary px-2 py-4 text-center ring-0">
                             <div className="relative aspect-square w-full shrink-0">
                                 <Image
-                                    src={image}
+                                    src={photo ?? cover?.image ?? ''}
+                                    thumbhash={photo ? assets[key] : cover?.thumbhash}
                                     alt=""
                                     fill
                                     className="object-contain"

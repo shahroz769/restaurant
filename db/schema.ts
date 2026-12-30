@@ -118,6 +118,7 @@ export const dishes = pgTable('dishes', {
     engName: text().notNull(),
     description: text().notNull(),
     image: text().notNull(),
+    thumbhash: text(),
     category: text()
         .references(() => groups.id)
         .notNull(),

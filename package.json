@@ -9,6 +9,8 @@
         "db:generate": "drizzle-kit generate",
         "db:migrate": "drizzle-kit migrate",
         "db:seed": "bun db/seed.ts",
+        "images:generate": "bun scripts/image-previews.ts",
+        "images:backfill": "bun scripts/image-previews.ts --backfill",
         "dev": "bun --bun next dev",
         "build": "bun --bun next build",
         "start": "bun --bun next start",
@@ -36,6 +38,8 @@
         "sharp": "0.35.6",
         "tailwind-merge": "3.7.3",
         "tailwindcss-animate": "1.0.7",
+        "thumbhash": "^0.1.1",
+        "unlazy": "^3.1.0",
         "zod": "^4.6.7"
     },
     "devDependencies": {

@@ -27,6 +27,12 @@ The seed is repeatable. It preserves menu edits and store settings. To assign th
 
 Without `DATABASE_URL`, the app shows a read-only sample store. With a database, apply the migration and seed before visiting. Orders start closed. **Review all sample PKR prices** and delivery fees before enabling orders in Settings. Four market-price dishes require a fixed price to become orderable. Changing the currency label does not convert prices. The size options price small at 75% and large at 150% of regular. Cheese is an optional per-item surcharge.
 
+## Image previews
+
+Admin uploads store a Base64 ThumbHash alongside the Cloudinary URL in `dishes`. After `bun run db:migrate`, run `bun run images:backfill` once for an existing catalog. It skips populated hashes and empty images, reuses the bundled menu hashes, and fetches other photos from Cloudinary only when needed. New seeds include hashes.
+
+Run `bun run images:generate` when replacing bundled photos or updating the sample menu. Commit both `lib/*-previews.json` files. The logo and authentication QR code intentionally load without a preview.
+
 ## Sign-in and orders
 
 - Google sign-in is optional. Guest carts live in browser storage. Signing in merges them with the account cart in PostgreSQL. Only orders placed while signed in enter account history.

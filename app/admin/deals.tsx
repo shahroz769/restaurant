@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/PreviewImage';
 import Link from 'next/link';
 import { X, Plus } from 'lucide-react';
 import { money, type Store } from '@/features/order/options';
@@ -46,6 +46,8 @@ export function DealManager({ store, edit }: { store: Store; edit?: string }) {
                         {cover && (
                             <Image
                                 src={cover}
+                                thumbhash={dishes[0]?.thumbhash}
+                                loading="lazy"
                                 alt=""
                                 width={80}
                                 height={80}
@@ -175,6 +177,8 @@ function DealEditor({ store, deal }: { store: Store; deal?: Deal }) {
                                         {item?.image && (
                                             <Image
                                                 src={item.image}
+                                                thumbhash={item.thumbhash}
+                                                loading="lazy"
                                                 width={48}
                                                 height={48}
                                                 alt=""

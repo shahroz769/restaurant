@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { asc, eq } from 'drizzle-orm';
 import { db } from './index';
 import { settings, groups, dishes, deals } from './schema';
-import { defaults } from './defaults';
+import { defaults, menuPreviews } from './defaults';
 import type { Store } from '@/features/order/options';
 export const catalog = cache(async (): Promise<Store> => {
     if (!process.env.DATABASE_URL) return defaults;
@@ -13,6 +13,7 @@ export const catalog = cache(async (): Promise<Store> => {
         db.select().from(dishes).orderBy(asc(dishes.createdAt), asc(dishes.engName)),
     ]);
     if (!config) throw Error('Run db:seed before opening the store.');
+    for (const dish of items) dish.thumbhash ??= menuPreviews[dish.image] ?? null;
     return { config, categories, items, deals: combos };
 });
 export const storefront = cache(async () => {

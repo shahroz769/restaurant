@@ -1,7 +1,10 @@
 import { categories } from '../features/dining/categories';
 import { menuItems } from '../features/dining/menu';
+import previews from '../lib/menu-previews.json';
+
 import type { Store, Permission, Dish } from '../features/order/options';
 import { permissions } from '../features/order/options';
+export const menuPreviews: Readonly<Record<string, string | undefined>> = previews;
 export const defaultRoles: { id: string; name: string; permissions: Permission[] }[] = [
     { id: 'owner', name: 'Super admin', permissions: [...permissions] },
     { id: 'manager', name: 'Manager', permissions: ['orders', 'create', 'menu'] },
@@ -77,6 +80,7 @@ export const defaults: Store = {
         badge: sampleBadges[productId] ?? null,
         description,
         image,
+        thumbhash: menuPreviews[image] ?? null,
         category,
         engName,
         // Sample PKR prices only. The merchant must review and enable sales.
