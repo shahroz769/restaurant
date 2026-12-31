@@ -2,18 +2,28 @@
 
 import {
     useCallback,
+    useEffect,
     useId,
     useMemo,
     useRef,
     useState,
     type ReactNode,
 } from 'react';
-import OrderDrawer, { useDrawerClose } from '@/components/OrderDrawer';
+import { Drawer } from '@base-ui/react/drawer';
+import OrderDrawer, { schedulePrepareSwipeStyles } from '@/components/OrderDrawer';
 import Quantity from './quantity';
-import { ChevronDown, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import Image from '@/components/PreviewImage';
 import { Button } from '@/components/ui/button';
 import { SheetHeader } from '@/components/ui/sheet';
+import {
+    Select,
+    SelectTrigger,
+    SelectValue,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+} from '@/components/ui/select';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { makeLine, money, optionsFor, quote, type Dish } from './options';
@@ -35,38 +45,30 @@ function Choice({
     return (
         <Field>
             <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <div className="relative">
-                <select
-                    id={id}
-                    value={value}
-                    onChange={(e) => select(e.target.value)}
-                    className="h-11 w-full appearance-none rounded-lg border border-input bg-transparent px-3 pr-9 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
-                >
-                    {choices.map((choice) => (
-                        <option key={choice} value={choice} className="bg-popover text-popover-foreground">
-                            {choice}
-                        </option>
-                    ))}
-                </select>
-                <ChevronDown
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-            </div>
+            <Select
+                value={value}
+                onValueChange={(v) => {
+                    if (v) select(v);
+                }}
+            >
+                <SelectTrigger id={id} className="h-11 w-full">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectGroup>
+                        {choices.map((choice) => (
+                            <SelectItem key={choice} value={choice}>
+                                {choice}
+                            </SelectItem>
+                        ))}
+                    </SelectGroup>
+                </SelectContent>
+            </Select>
         </Field>
     );
 }
 
-function DishOptions({
-    dish,
-    titleId,
-    descriptionId,
-}: {
-    dish: Dish;
-    titleId: string;
-    descriptionId: string;
-}) {
-    const close = useDrawerClose();
+function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const {
         add,
         lines,
@@ -118,22 +120,16 @@ function DishOptions({
             >
                 <SheetHeader className="gap-2 p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                        <h1
-                            id={titleId}
-                            className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere"
-                        >
+                        <Drawer.Title className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere">
                             {name}
-                        </h1>
+                        </Drawer.Title>
                         <span className="text-lg font-bold text-primary dark:text-price">
                             {money(price, config.currency)}
                         </span>
                     </div>
-                    <p
-                        id={descriptionId}
-                        className="text-sm text-muted-foreground leading-relaxed wrap-anywhere"
-                    >
+                    <Drawer.Description className="text-sm text-muted-foreground leading-relaxed wrap-anywhere">
                         {dish.description}
-                    </p>
+                    </Drawer.Description>
                 </SheetHeader>
                 <FieldGroup className="gap-5 px-5 pb-5">
                     {sizes.length > 1 && (
@@ -248,11 +244,11 @@ export function DishProvider({ children }: { children: ReactNode }) {
         () => new Map(store.items.map((item) => [item.productId, item])),
         [store.items],
     );
+    const [handle] = useState(() => Drawer.createHandle<Dish>());
     const trigger = useRef<HTMLElement>(null);
-    const [activeDish, setActiveDish] = useState<Dish | null>(null);
-    const titleId = useId();
-    const descriptionId = useId();
-    const close = useCallback(() => setActiveDish(null), []);
+    const [open, setOpen] = useState(false);
+    const close = useCallback(() => setOpen(false), []);
+    useEffect(() => schedulePrepareSwipeStyles(), []);
     const onClick = useCallback(
         (event: React.MouseEvent<HTMLDivElement>) => {
             const button =
@@ -265,29 +261,26 @@ export function DishProvider({ children }: { children: ReactNode }) {
             const dish = dishById.get(id);
             if (!dish) return;
             trigger.current = button;
-            setActiveDish(dish);
+            handle.openWithPayload(dish);
         },
-        [dishById],
+        [dishById, handle],
     );
     return (
         <div onClick={onClick}>
             {children}
-            <OrderDrawer
-                open={activeDish !== null}
-                titleId={titleId}
-                descriptionId={descriptionId}
-                finalFocus={trigger}
-                close={close}
-            >
-                {activeDish && (
-                    <DishOptions
-                        key={activeDish.productId}
-                        dish={activeDish}
-                        titleId={titleId}
-                        descriptionId={descriptionId}
-                    />
-                )}
-            </OrderDrawer>
+            <Drawer.Root handle={handle} modal="trap-focus" open={open} onOpenChange={setOpen}>
+                {({ payload }) =>
+                    payload && (
+                        <OrderDrawer finalFocus={trigger} close={close}>
+                            <DishOptions
+                                key={payload.productId}
+                                dish={payload}
+                                close={close}
+                            />
+                        </OrderDrawer>
+                    )
+                }
+            </Drawer.Root>
         </div>
     );
 }

@@ -36,7 +36,7 @@
         select {
             font-size: max(1rem, 16px);
         }
-        :is(.order-dialog, .nav-options, .category-strip) :is(button, a) {
+        :is(.order-drawer, .nav-options, .category-strip) :is(button, a) {
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
@@ -290,36 +290,29 @@
         contain: layout style paint;
     }
 }
-.order-dialog {
+.order-drawer {
     isolation: isolate;
-    transform: translate3d(0, 0, 0);
-    contain: layout style paint;
-    overscroll-behavior: contain;
     will-change: transform;
-    @starting-style {
-        transform: translate3d(0, 100%, 0);
-    }
-}
-.order-dialog[data-closing] {
-    transform: translate3d(0, 100%, 0);
+    transform: translate3d(0, var(--drawer-swipe-movement-y, 0px), 0) scale(1);
+    contain: layout paint;
+    overscroll-behavior: contain;
 }
 .order-backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-    opacity: 1;
     will-change: opacity;
-    @starting-style {
-        opacity: 0;
-    }
-}
-.order-backdrop[data-closing] {
-    opacity: 0;
+    touch-action: none;
+    opacity: calc(1 - var(--drawer-swipe-progress, 0));
 }
 /* The drawer covers the dock. Keep its sliding marker, but avoid repainting
    the obscured icons on every frame of the drawer transition. */
 .store-nav[data-drawer-open] .nav-options > :is(a, button),
 .store-nav[data-drawer-open] .nav-options > :is(a, button) > svg {
     transition: none;
+}
+.order-drawer:is([data-starting-style], [data-ending-style]) {
+    transform: translate3d(0, 100%, 0) scale(1);
+}
+.order-backdrop:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
 }
 :where(button, a[href]) {
     touch-action: manipulation;
@@ -347,29 +340,28 @@
     .category-pills a:active {
         scale: 0.96;
     }
-    .order-dialog:not([data-swiping]) {
-        transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+    .order-drawer:not([data-swiping]) {
+        transition: transform calc(300ms * var(--drawer-swipe-strength, 1))
+            cubic-bezier(0.32, 0.72, 0, 1);
     }
     .order-backdrop:not([data-swiping]) {
         transition: opacity 220ms ease-out;
     }
-    .order-dialog[data-closing] {
-        transition: transform 210ms cubic-bezier(0.32, 0, 0.67, 0.35);
-    }
-    .order-backdrop[data-closing] {
-        transition: opacity 180ms ease-in;
+    .order-drawer[data-ending-style]:not([data-swiping]) {
+        transition-duration: calc(230ms * var(--drawer-swipe-strength, 1));
+        transition-timing-function: cubic-bezier(0.32, 0, 0.67, 0.35);
     }
     @media (pointer: coarse) {
-        :is(.order-dialog, #menu, #deal-carousel) button[data-slot='button'],
-        .order-dialog a {
+        :is(.order-drawer, #menu, #deal-carousel) button[data-slot='button'],
+        .order-drawer a {
             transition:
                 scale 150ms ease-out,
                 background-color 150ms ease-out,
                 color 150ms ease-out,
                 border-color 150ms ease-out;
         }
-        :is(.order-dialog, #menu, #deal-carousel, .nav-options) button:enabled:active,
-        :is(.order-dialog, .nav-options) a:active {
+        :is(.order-drawer, #menu, #deal-carousel, .nav-options) button:enabled:active,
+        :is(.order-drawer, .nav-options) a:active {
             scale: 0.96;
             translate: none;
             transition-duration: 150ms;
