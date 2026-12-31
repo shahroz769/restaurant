@@ -40,7 +40,6 @@
         "tailwind-merge": "3.7.3",
         "tailwindcss-animate": "1.0.7",
         "thumbhash": "^0.1.1",
-        "unlazy": "^3.1.0",
         "web-push": "^4.0.0",
         "zod": "^4.6.7"
     },
