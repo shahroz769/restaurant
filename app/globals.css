@@ -490,3 +490,17 @@
         scrollbar-width: none; /* Firefox */
     }
 }
+
+.deal-track {
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+}
+.deal-track > * {
+    scroll-snap-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .deal-track {
+        scroll-behavior: smooth;
+    }
+}
