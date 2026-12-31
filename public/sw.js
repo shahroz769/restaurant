@@ -1,5 +1,5 @@
 // Change the cache version when the offline page or icon changes.
-const shell = 'palace-shell-v3';
+const shell = 'palace-shell-v4';
 const files = ['/offline.html', '/icons/palace-192.png'];
 
 async function syncBadge() {
@@ -46,7 +46,9 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(shell).then((cache) => cache.addAll(files)));
+    event.waitUntil(
+        caches.open(shell).then((cache) => cache.addAll(files.map((file) => new Request(file, { cache: 'reload' })))),
+    );
 });
 
 self.addEventListener('activate', (event) => {

@@ -24,10 +24,10 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
         theme_color: '#ab0101',
         background_color: '#f4efe3',
         icons: [
-            { src: '/icons/palace-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icons/palace-512.png', sizes: '512x512', type: 'image/png' },
+            { src: '/icons/palace-192.png?v=2', sizes: '192x192', type: 'image/png' },
+            { src: '/icons/palace-512.png?v=2', sizes: '512x512', type: 'image/png' },
             {
-                src: '/icons/palace-maskable.png',
+                src: '/icons/palace-maskable.png?v=2',
                 sizes: '512x512',
                 type: 'image/png',
                 purpose: 'maskable',
