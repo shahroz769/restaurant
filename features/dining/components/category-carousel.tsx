@@ -72,7 +72,7 @@ export default function CategoryCarousel({
                         className="group flex-[0_0_45%] sm:flex-[0_0_33.333%] md:flex-[0_0_25%] lg:flex-[0_0_20%] min-w-0 p-2 max-w-[200px]"
                     >
                         <div className="@container flex h-full flex-col items-center gap-1.5 rounded-3xl bg-linear-to-t from-card to-secondary px-2 py-4 text-center">
-                            <div className="relative aspect-square w-full shrink-0">
+                            <div className="relative aspect-square w-full shrink-0 overflow-hidden">
                                 <Image
                                     src={photo ?? cover?.image ?? ''}
                                     thumbhash={photo ? assets[key] : cover?.thumbhash}
@@ -83,7 +83,7 @@ export default function CategoryCarousel({
                                     loading={index < 4 ? 'eager' : 'lazy'}
                                     decoding="async"
                                     alt=""
-                                    className="size-full object-contain"
+                                    className="absolute inset-0 size-full object-contain"
                                     sizes="(min-width: 1024px) 184px, 33vw"
                                 />
                             </div>

@@ -47,7 +47,7 @@ function MenuItem({
                     loading={priority ? 'eager' : 'lazy'}
                     decoding="async"
                     alt={menuItem.engName}
-                    className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
+                    className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
                 />
                 {label && menuItem.price !== null && (
                     <span

@@ -142,7 +142,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
                                     decoding="async"
                                     alt={deal.items[0].name}
                                     sizes="(min-width:1024px) 25vw, (min-width:768px) 33vw, (min-width:640px) 50vw, 100vw"
-                                    className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                                    className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
                                 />
                             </div>
                             <h3 className="text-xl font-semibold">{deal.title}</h3>
