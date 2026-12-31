@@ -131,6 +131,21 @@ export function cloudinaryTransform(url: string, width: number, height?: number)
     return `${url.slice(0, idx + UPLOAD_SEGMENT.length)}${transform}/${after}`;
 }
 
+const cloudinaryLoaders = new Map<string, ImageProps['loader']>();
+
+function getCloudinaryLoader(aspectRatio?: number): NonNullable<ImageProps['loader']> {
+    const key = aspectRatio ? aspectRatio.toFixed(4) : 'limit';
+    let loader = cloudinaryLoaders.get(key);
+    if (!loader) {
+        loader = ({ src, width }) => {
+            const height = aspectRatio ? Math.round(width * aspectRatio) : undefined;
+            return cloudinaryTransform(src, width, height);
+        };
+        cloudinaryLoaders.set(key, loader);
+    }
+    return loader;
+}
+
 type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
     offlinePhoto?: boolean;
     noReveal?: boolean;
@@ -148,6 +163,8 @@ export function ThumbHashImage({ hash }: { hash: string }) {
             src={src}
             alt=""
             aria-hidden
+            width={32}
+            height={32}
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-30"
         />
@@ -171,11 +188,15 @@ export default function PreviewImage({
     const [failed, setFailed] = useState<ImageProps['src'] | null>(null);
     const missing = !src || src === failed;
     const isCloudinary = !missing && typeof src === 'string' && src.startsWith(CLOUDINARY_PREFIX);
-    const source = missing
-        ? fallback
-        : isCloudinary && cdnWidth
-          ? cloudinaryTransform(src, cdnWidth, cdnHeight)
-          : src;
+    const canUseCloudinaryLoader =
+        isCloudinary &&
+        typeof src === 'string' &&
+        src.includes(UPLOAD_SEGMENT) &&
+        !/^[a-z]_[^/]+/.test(src.slice(src.indexOf(UPLOAD_SEGMENT) + UPLOAD_SEGMENT.length)) &&
+        !props.loader;
+    const useLoader = canUseCloudinaryLoader && !!cdnWidth && !props.unoptimized;
+    const aspectRatio = cdnWidth && cdnHeight ? cdnHeight / cdnWidth : undefined;
+    const source = missing ? fallback : isCloudinary && cdnWidth && !useLoader ? cloudinaryTransform(src, cdnWidth, cdnHeight) : src;
     const hash = missing ? assets['dummy.png'] : asset ? assets[asset] : thumbhash;
     const isLazy = props.loading === 'lazy';
     const hashRef = useRef(hash);
@@ -193,10 +214,11 @@ export default function PreviewImage({
         <Image
             {...props}
             ref={hash ? ref : undefined}
+            loader={useLoader ? getCloudinaryLoader(aspectRatio) : props.loader}
             decoding={decoding}
             src={source}
             alt={alt}
-            unoptimized={props.unoptimized ?? (isCloudinary && !!cdnWidth)}
+            unoptimized={props.unoptimized ?? (isCloudinary && !!cdnWidth && !useLoader)}
             onLoad={(event) => {
                 const image = event.currentTarget;
                 clearThumbHash(image, !noReveal);

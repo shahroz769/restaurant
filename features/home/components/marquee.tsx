@@ -31,6 +31,7 @@ export default function Marquee({ brand }: { brand: string }) {
                                     alt=""
                                     width={60}
                                     height={70}
+                                    loading="lazy"
                                     decoding="async"
                                     className="mx-2 w-9 md:mx-4 md:w-[60px]"
                                 />

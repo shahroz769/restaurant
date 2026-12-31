@@ -245,7 +245,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
     .category-strip {
-        will-change: transform, opacity;
         transition:
             transform 320ms cubic-bezier(0.2, 0, 0, 1),
             opacity 240ms ease-out;
@@ -256,8 +255,11 @@
         transition: none;
     }
     @media (width < 48rem) {
+        .category-strip,
         .store-nav {
             will-change: transform, opacity;
+        }
+        .store-nav {
             transition:
                 transform 320ms cubic-bezier(0.2, 0, 0, 1),
                 opacity 240ms ease-out;
@@ -318,8 +320,20 @@
         --rows: var(--pairs);
     }
 }
+#testimonials,
+#contact-section {
+    content-visibility: auto;
+}
+#testimonials {
+    contain-intrinsic-block-size: auto 32rem;
+}
+#contact-section {
+    contain-intrinsic-block-size: auto 37.5rem;
+}
 @supports (not (content-visibility: auto)) or (-webkit-touch-callout: none) {
-    .menu-grid {
+    .menu-grid,
+    #testimonials,
+    #contact-section {
         content-visibility: visible;
         contain: layout style paint;
     }

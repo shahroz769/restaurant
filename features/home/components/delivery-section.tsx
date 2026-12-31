@@ -15,15 +15,39 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
             id="contact-section"
             className="relative isolate flex min-h-[600px] items-center justify-center px-4 py-12"
         >
-            <img
-                src={photo?.image ?? '/images/bg.avif'}
-                alt=""
-                width={1280}
-                height={720}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 -z-20 h-full w-full object-cover"
-            />
+            {photo?.image ? (
+                <img
+                    src={photo.image}
+                    alt=""
+                    width={1280}
+                    height={720}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 -z-20 h-full w-full object-cover"
+                />
+            ) : (
+                <picture className="contents">
+                    <source
+                        type="image/avif"
+                        srcSet="/images/bg-640.avif 640w, /images/bg-1280.avif 1280w, /images/bg.avif 1920w"
+                        sizes="100vw"
+                    />
+                    <source
+                        type="image/webp"
+                        srcSet="/images/bg-640.webp 640w, /images/bg-1280.webp 1280w"
+                        sizes="100vw"
+                    />
+                    <img
+                        src="/images/bg-1280.webp"
+                        alt=""
+                        width={1920}
+                        height={1200}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 -z-20 h-full w-full object-cover"
+                    />
+                </picture>
+            )}
             <div className="absolute inset-0 -z-10 bg-black/50" />
             <div className="relative isolate grid w-full max-w-4xl overflow-hidden rounded-3xl bg-black shadow-2xl md:grid-cols-2">
                 {/* Match the section's crop, including its py-12 padding, without a live filter. */}

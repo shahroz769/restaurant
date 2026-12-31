@@ -180,7 +180,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         bar.addEventListener('scroll', onBarScroll, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', scheduleMeasure, { passive: true });
-        runMeasure();
+        scheduleMeasure();
         void document.fonts?.ready.then(() => {
             if (active) scheduleMeasure();
         });

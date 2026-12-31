@@ -90,13 +90,26 @@ export default function Hero({ brand }: { brand: string }) {
         );
         if (hero.current) observer.observe(hero.current);
         document.querySelectorAll('[data-marquee]').forEach((node) => observer.observe(node));
-        // Defer loading non-active hero slides until idle so slide 0 gets 100% of initial bandwidth.
+        // Defer loading non-active hero slides until idle so slide 0 gets 100% of initial bandwidth,
+        // and skip eager background warming on Save-Data or slow cellular connections.
+        const conn = (
+            navigator as Navigator & {
+                connection?: { saveData?: boolean; effectiveType?: string };
+            }
+        ).connection;
+        const constrained =
+            conn?.saveData ||
+            conn?.effectiveType === 'slow-2g' ||
+            conn?.effectiveType === '2g' ||
+            conn?.effectiveType === '3g';
         let idleId = 0;
         let timerId: ReturnType<typeof setTimeout> | undefined;
-        if (typeof window.requestIdleCallback === 'function') {
-            idleId = window.requestIdleCallback(() => setWarmed(true), { timeout: 3500 });
-        } else {
-            timerId = globalThis.setTimeout(() => setWarmed(true), 2000);
+        if (!constrained) {
+            if (typeof window.requestIdleCallback === 'function') {
+                idleId = window.requestIdleCallback(() => setWarmed(true), { timeout: 3500 });
+            } else {
+                timerId = globalThis.setTimeout(() => setWarmed(true), 2000);
+            }
         }
         return () => {
             observer.disconnect();
@@ -116,12 +129,21 @@ export default function Hero({ brand }: { brand: string }) {
     }, [index, visible, paused, reduced]);
 
     return (
-        <section
-            id="home"
-            ref={hero}
-            className={styles.hero}
-            aria-label={brand}
-            aria-roledescription="carousel"
+        <>
+            <link
+                rel="preload"
+                as="image"
+                type="image/avif"
+                imageSrcSet="/images/cover-burger-640.avif 640w, /images/cover-burger-1024.avif 1024w, /images/cover-burger-1672.avif 1672w"
+                imageSizes="100vw"
+                fetchPriority="high"
+            />
+            <section
+                id="home"
+                ref={hero}
+                className={styles.hero}
+                aria-label={brand}
+                aria-roledescription="carousel"
             onKeyDown={(e) => {
                 if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
                     e.preventDefault();
@@ -158,16 +180,28 @@ export default function Hero({ brand }: { brand: string }) {
                     >
                         <div className={styles.photo}>
                             {shouldRenderImg && (
-                                <img
-                                    src={'/images/cover-' + s.image + '.webp'}
-                                    alt={s.alt}
-                                    width={1672}
-                                    height={941}
-                                    draggable={false}
-                                    loading="eager"
-                                    decoding={i === 0 ? 'sync' : 'async'}
-                                    fetchPriority={i === 0 ? 'high' : 'low'}
-                                />
+                                <picture className="contents">
+                                    <source
+                                        type="image/avif"
+                                        srcSet={`/images/cover-${s.image}-640.avif 640w, /images/cover-${s.image}-1024.avif 1024w, /images/cover-${s.image}-1672.avif 1672w`}
+                                        sizes="100vw"
+                                    />
+                                    <source
+                                        type="image/webp"
+                                        srcSet={`/images/cover-${s.image}-640.webp 640w, /images/cover-${s.image}-1024.webp 1024w, /images/cover-${s.image}.webp 1672w`}
+                                        sizes="100vw"
+                                    />
+                                    <img
+                                        src={`/images/cover-${s.image}.webp`}
+                                        alt={s.alt}
+                                        width={1672}
+                                        height={941}
+                                        draggable={false}
+                                        loading="eager"
+                                        decoding="async"
+                                        fetchPriority={i === 0 ? 'high' : 'low'}
+                                    />
+                                </picture>
                             )}
                         </div>
                     </div>
@@ -177,7 +211,7 @@ export default function Hero({ brand }: { brand: string }) {
                 <Image
                     src={logo}
                     alt={brand}
-                    priority
+                    loading="eager"
                     sizes="(max-width:767px) 160px, 210px"
                 />
                 <div className="absolute right-4 text-white md:hidden">
@@ -247,6 +281,7 @@ export default function Hero({ brand }: { brand: string }) {
                     </button>
                 </div>
             </div>
-        </section>
+            </section>
+        </>
     );
 }

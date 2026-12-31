@@ -45,7 +45,9 @@ function MenuItem({
                     width={140}
                     height={140}
                     loading={priority ? 'eager' : 'lazy'}
+                    fetchPriority={priority ? 'low' : undefined}
                     decoding="async"
+                    sizes="(min-width: 640px) 140px, 124px"
                     alt={menuItem.engName}
                     className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
                 />

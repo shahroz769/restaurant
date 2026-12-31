@@ -80,11 +80,12 @@ export default function CategoryCarousel({
                                     cdnHeight={photo ? undefined : 368}
                                     width={184}
                                     height={184}
-                                    loading={index < 4 ? 'eager' : 'lazy'}
+                                    loading={index < 2 ? 'eager' : 'lazy'}
+                                    fetchPriority={index < 2 ? 'low' : undefined}
                                     decoding="async"
                                     alt=""
                                     className="absolute inset-0 size-full object-contain"
-                                    sizes="(min-width: 1024px) 184px, 33vw"
+                                    sizes="(min-width: 1024px) 184px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 45vw"
                                 />
                             </div>
                             <span
