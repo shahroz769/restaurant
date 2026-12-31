@@ -22,6 +22,7 @@ import { Login } from './login';
 import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { money } from '@/features/order/options';
+import { cn } from '@/lib/utils';
 
 function statusBadgeClass(status: string) {
     if (status === 'Cancelled') return 'bg-destructive/15 text-destructive';
@@ -112,19 +113,20 @@ export default async function Account({
                         <div className="grid gap-2.5 sm:grid-cols-2">
                             <Link
                                 href="/track"
-                                className={buttonVariants({
-                                    variant: 'outline',
-                                    className: 'h-11 rounded-full border-input/70',
-                                })}
+                                className={cn(
+                                    buttonVariants({ variant: 'outline' }),
+                                    'h-11 rounded-full border-input/70',
+                                )}
                             >
                                 <PackageSearch className="size-4" />
                                 Track order
                             </Link>
                             <Link
                                 href="/#menu"
-                                className={buttonVariants({
-                                    className: 'h-11 rounded-full font-semibold',
-                                })}
+                                className={cn(
+                                    buttonVariants(),
+                                    'h-11 rounded-full font-semibold',
+                                )}
                             >
                                 <UtensilsCrossed className="size-4" />
                                 Browse menu
@@ -164,19 +166,17 @@ export default async function Account({
                 <div className="mt-6 flex flex-wrap gap-2.5 border-t pt-5">
                     <Link
                         href="/#menu"
-                        className={buttonVariants({
-                            className: 'h-11 rounded-full px-6 font-semibold',
-                        })}
+                        className={cn(buttonVariants(), 'h-11 rounded-full px-6 font-semibold')}
                     >
                         <UtensilsCrossed className="size-4" />
                         Browse menu
                     </Link>
                     <Link
                         href="/track"
-                        className={buttonVariants({
-                            variant: 'outline',
-                            className: 'h-11 rounded-full px-6',
-                        })}
+                        className={cn(
+                            buttonVariants({ variant: 'outline' }),
+                            'h-11 rounded-full border-input/70 px-6',
+                        )}
                     >
                         <PackageSearch className="size-4" />
                         Track order
@@ -184,10 +184,10 @@ export default async function Account({
                     {!!actor.permissions.length && (
                         <Link
                             href="/admin"
-                            className={buttonVariants({
-                                variant: 'secondary',
-                                className: 'h-11 rounded-full px-6',
-                            })}
+                            className={cn(
+                                buttonVariants({ variant: 'secondary' }),
+                                'h-11 rounded-full px-6',
+                            )}
                         >
                             <LayoutDashboard className="size-4" />
                             Dashboard
@@ -214,9 +214,10 @@ export default async function Account({
                     </p>
                     <Link
                         href="/#menu"
-                        className={buttonVariants({
-                            className: 'mt-6 h-11 rounded-full px-7 font-semibold',
-                        })}
+                        className={cn(
+                            buttonVariants(),
+                            'mt-6 h-11 rounded-full px-7 font-semibold',
+                        )}
                     >
                         Explore the menu
                     </Link>
@@ -243,11 +244,10 @@ export default async function Account({
                                     </p>
                                 </div>
                                 <Link
-                                    className={buttonVariants({
-                                        variant: 'outline',
-                                        size: 'sm',
-                                        className: 'h-10 rounded-full px-4',
-                                    })}
+                                    className={cn(
+                                        buttonVariants({ variant: 'outline', size: 'sm' }),
+                                        'h-10 rounded-full border-input/70 px-4',
+                                    )}
                                     href={`/track?number=${o.number}`}
                                 >
                                     Track

@@ -24,6 +24,7 @@ import { CartLines, Total, useCart } from '@/features/order/cart';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
 import { money } from './options';
+import { cn } from '@/lib/utils';
 
 export default function Checkout() {
     const online = useOnline();
@@ -131,20 +132,19 @@ export default function Checkout() {
                     </div>
                     <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
                         <Link
-                            className={buttonVariants({
-                                size: 'lg',
-                                className: 'h-12 rounded-full px-7 font-semibold',
-                            })}
+                            className={cn(
+                                buttonVariants({ size: 'lg' }),
+                                'h-12 rounded-full px-7 font-semibold',
+                            )}
                             href={`/track?number=${number}`}
                         >
                             Track order
                         </Link>
                         <Link
-                            className={buttonVariants({
-                                variant: 'outline',
-                                size: 'lg',
-                                className: 'h-12 rounded-full px-7',
-                            })}
+                            className={cn(
+                                buttonVariants({ variant: 'outline', size: 'lg' }),
+                                'h-12 rounded-full border-input/70 px-7',
+                            )}
                             href={backHref}
                         >
                             {backLabel}
@@ -163,10 +163,10 @@ export default function Checkout() {
                     </div>
                     <CartLines />
                     <Link
-                        className={buttonVariants({
-                            size: 'lg',
-                            className: 'mt-6 h-12 rounded-full px-8 font-semibold',
-                        })}
+                        className={cn(
+                            buttonVariants({ size: 'lg' }),
+                            'mt-6 h-12 rounded-full px-8 font-semibold',
+                        )}
                         href={backHref}
                     >
                         {backLabel}

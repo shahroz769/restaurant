@@ -23,6 +23,7 @@ import { pushConfig } from '@/lib/order-push';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
 import OrderAlerts from './OrderAlerts';
+import { cn } from '@/lib/utils';
 
 const steps = [
     { key: 'Received', label: 'Received', detail: 'Order confirmed', icon: ClipboardCheck },
@@ -208,19 +209,19 @@ export default async function Track({
                     <div className="mt-6 flex flex-wrap justify-center gap-3 border-t pt-5">
                         <Link
                             href="/#menu"
-                            className={buttonVariants({
-                                variant: 'outline',
-                                className: 'h-11 rounded-full px-6',
-                            })}
+                            className={cn(
+                                buttonVariants({ variant: 'outline' }),
+                                'h-11 rounded-full border-input/70 px-6',
+                            )}
                         >
                             Back to menu
                         </Link>
                         <Link
                             href="/account"
-                            className={buttonVariants({
-                                variant: 'ghost',
-                                className: 'h-11 rounded-full px-6',
-                            })}
+                            className={cn(
+                                buttonVariants({ variant: 'ghost' }),
+                                'h-11 rounded-full px-6',
+                            )}
                         >
                             My orders
                         </Link>
@@ -240,18 +241,19 @@ export default async function Track({
                     <div className="mt-6 flex flex-wrap justify-center gap-3">
                         <Link
                             href="/account"
-                            className={buttonVariants({
-                                variant: 'outline',
-                                className: 'h-11 rounded-full px-6',
-                            })}
+                            className={cn(
+                                buttonVariants({ variant: 'outline' }),
+                                'h-11 rounded-full border-input/70 px-6',
+                            )}
                         >
                             View order history
                         </Link>
                         <Link
                             href="/#menu"
-                            className={buttonVariants({
-                                className: 'h-11 rounded-full px-6 font-semibold',
-                            })}
+                            className={cn(
+                                buttonVariants(),
+                                'h-11 rounded-full px-6 font-semibold',
+                            )}
                         >
                             Browse menu
                         </Link>

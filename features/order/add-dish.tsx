@@ -29,6 +29,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { makeLine, money, optionsFor, quote, type Dish } from './options';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useCart, useStore } from './cart';
+import pangaiaBold from '@/app/fonts/pangaiaBold';
+import { badgeColors } from '@/features/dining/badges';
 
 function Choice({
     label,
@@ -51,7 +53,7 @@ function Choice({
                     if (v) select(v);
                 }}
             >
-                <SelectTrigger id={id} className="h-11 w-full">
+                <SelectTrigger id={id} className="h-12 w-full rounded-xl px-4">
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -75,7 +77,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
         store: { config },
     } = useCart();
     const { sizes, flavors } = useMemo(() => optionsFor(dish), [dish]);
-    const { productId, engName: name } = dish;
+    const { productId, engName: name, badge } = dish;
     const [size, setSize] = useState('Regular');
     const [cheese, setCheese] = useState(false);
     const [flavor, setFlavor] = useState(flavors[0]);
@@ -99,7 +101,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const remaining = 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
     return (
         <>
-            <div className="relative h-[min(28svh,17rem)] shrink-0 cursor-grab touch-pinch-zoom bg-muted select-none active:cursor-grabbing lg:h-[min(32svh,22rem)]">
+            <div className="relative h-[min(28svh,17rem)] shrink-0 cursor-grab touch-pinch-zoom overflow-hidden bg-muted select-none active:cursor-grabbing lg:h-[min(32svh,22rem)]">
                 <Image
                     src={dish.image}
                     thumbhash={dish.thumbhash}
@@ -114,39 +116,48 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     sizes="(min-width: 1024px) 672px, (max-width: 512px) 100vw, 512px"
                     className="object-cover"
                 />
+                {badge && dish.price !== null && (
+                    <span
+                        className={`absolute top-4 left-4 inline-flex h-6 items-center rounded-full px-3 text-xs font-semibold whitespace-nowrap shadow-sm ${badgeColors[badge]}`}
+                    >
+                        {badge}
+                    </span>
+                )}
             </div>
             <div
                 data-drawer-scroll=""
                 className="min-h-0 overflow-y-auto overscroll-contain bg-popover"
             >
-                <SheetHeader className="gap-2 p-5">
+                <SheetHeader className="gap-2 border-b p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                        <Drawer.Title className="min-w-0 text-2xl leading-tight font-bold wrap-anywhere">
+                        <Drawer.Title
+                            className={`min-w-0 text-2xl leading-tight font-bold wrap-anywhere sm:text-3xl ${pangaiaBold.className}`}
+                        >
                             {name}
                         </Drawer.Title>
-                        <span className="text-lg font-bold text-primary dark:text-price">
+                        <span className="shrink-0 text-lg font-bold text-primary tabular-nums dark:text-price">
                             {money(price, config.currency)}
                         </span>
                     </div>
-                    <Drawer.Description className="text-sm text-muted-foreground leading-relaxed wrap-anywhere">
+                    <Drawer.Description className="text-sm leading-relaxed text-muted-foreground wrap-anywhere">
                         {dish.description}
                     </Drawer.Description>
                 </SheetHeader>
-                <FieldGroup className="gap-5 px-5 pb-5">
+                <FieldGroup className="gap-5 p-5">
                     {sizes.length > 1 && (
                         <fieldset>
-                            <legend className="mb-2 font-semibold">Size</legend>
-                            <div className="grid grid-cols-3 gap-2">
+                            <legend className="mb-2.5 text-sm font-semibold">Size</legend>
+                            <div className="grid grid-cols-3 gap-2.5">
                                 {sizes.map((option) => (
                                     <Button
                                         key={option}
                                         variant="outline"
                                         aria-pressed={size === option}
                                         onClick={() => setSize(option)}
-                                        className="h-auto flex-col gap-0.5 rounded-xl px-1 py-2 whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+                                        className="h-auto flex-col gap-0.5 rounded-2xl px-2 py-2.5 font-semibold whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
                                     >
                                         {option}
-                                        <span className="text-xs tabular-nums">
+                                        <span className="text-xs font-normal opacity-80 tabular-nums">
                                             {money(quote(dish, option, false), config.currency)}
                                         </span>
                                     </Button>
@@ -164,36 +175,39 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     )}
                     {dish.cheese !== null && (
                         <Field>
-                            <span className="font-semibold">Add-ons</span>
-                            <FieldLabel className="w-full cursor-pointer rounded-xl border p-3 has-checked:border-primary has-checked:bg-primary/5">
+                            <span className="text-sm font-semibold">Add-ons</span>
+                            <FieldLabel className="w-full cursor-pointer rounded-2xl border p-3.5 transition-colors has-checked:border-primary has-checked:bg-primary/5">
                                 <Checkbox checked={cheese} onCheckedChange={setCheese} />
-                                Extra cheese{' '}
-                                <span className="ml-auto">
+                                <span className="font-medium">Extra cheese</span>
+                                <span className="ml-auto font-semibold text-primary tabular-nums dark:text-price">
                                     +{money(dish.cheese, config.currency)}
                                 </span>
                             </FieldLabel>
                         </Field>
                     )}
                     <Field>
-                        <FieldLabel htmlFor={notesId}>Notes (optional)</FieldLabel>
+                        <FieldLabel htmlFor={notesId} className="text-sm font-semibold">
+                            Notes (optional)
+                        </FieldLabel>
                         <Textarea
                             id={notesId}
                             maxLength={300}
                             placeholder="Any special requests?"
                             value={notes}
+                            className="rounded-xl px-4 py-3"
                             onChange={(e) => setNotes(e.target.value)}
                         />
                     </Field>
                 </FieldGroup>
             </div>
-            <div className="shrink-0 border-t bg-popover px-3 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] sm:px-5">
+            <div className="shrink-0 border-t bg-popover px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-5">
                 {quantity > remaining && (
-                    <p role="status" className="mb-2 text-sm text-primary">
+                    <p role="status" className="mb-2 text-center text-xs font-medium text-primary">
                         Limit of 99 per selection. You can add {remaining} more.
                     </p>
                 )}
                 <div className="flex items-center gap-3">
-                    <div className="flex items-center rounded-full border">
+                    <div className="flex h-12 items-center rounded-full border border-border/80 bg-background/60 dark:bg-muted/40">
                         <Button
                             variant="ghost"
                             size="icon"
@@ -204,7 +218,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                         >
                             <Minus />
                         </Button>
-                        <output className="min-w-5 text-center font-semibold tabular-nums">
+                        <output className="min-w-6 text-center font-semibold tabular-nums">
                             <Quantity value={quantity} />
                         </output>
                         <Button
@@ -221,7 +235,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     <Button
                         size="lg"
                         disabled={quantity > remaining || price === null}
-                        className="min-h-12 h-auto flex-1 flex-wrap justify-evenly gap-x-2 gap-y-0 rounded-full py-1 font-semibold"
+                        className="min-h-12 h-auto flex-1 flex-wrap justify-evenly gap-x-2 gap-y-0 rounded-full bg-action py-1 text-base font-semibold text-action-foreground hover:bg-action/90"
                         onClick={() => {
                             if (price === null) return;
                             close();
@@ -229,7 +243,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                         }}
                     >
                         <span>Add to cart</span>
-                        <span aria-live="polite">
+                        <span aria-live="polite" className="tabular-nums">
                             {money(price === null ? null : price * quantity, config.currency)}
                         </span>
                     </Button>

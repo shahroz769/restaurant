@@ -26,6 +26,8 @@ import { leaveSheet } from '@/components/use-sheet-back';
 import Quantity from './quantity';
 import { money, merge, makeLine, type Item, type Line, type Store } from './options';
 import { saveCart } from './actions';
+import pangaiaBold from '@/app/fonts/pangaiaBold';
+import { cn } from '@/lib/utils';
 function isLine(value: unknown): value is Line {
     if (!value || typeof value !== 'object') return false;
     const row = value as Record<string, unknown>;
@@ -313,44 +315,52 @@ const CartRow = memo(function CartRow({
                     />
                 </div>
                 <div className="min-w-0 flex-1 space-y-1 wrap-anywhere">
-                    <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
-                        <span>{row.name}</span>
-                        <span className="shrink-0">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                        <span className="font-semibold leading-snug">{row.name}</span>
+                        <span className="shrink-0 font-bold text-primary tabular-nums dark:text-price">
                             {money(row.price * row.quantity, currency)}
                         </span>
                     </div>
-                    <p className="text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                         {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
                             .filter(Boolean)
                             .join(' · ')}
                     </p>
                 </div>
             </div>
-            {row.notes && <p className="wrap-anywhere">Note: {row.notes}</p>}
-            <div className="flex items-center gap-3">
+            {row.notes && (
+                <p className="rounded-lg bg-secondary/75 px-2.5 py-1.5 text-xs text-muted-foreground wrap-anywhere dark:bg-muted/70">
+                    <span className="font-semibold text-foreground/80">Note:</span> {row.notes}
+                </p>
+            )}
+            <div className="flex items-center gap-3 pt-1">
+                <div className="flex items-center rounded-full border border-border/80 bg-background/60 dark:bg-muted/40">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-10 rounded-full"
+                        disabled={row.quantity === 1}
+                        aria-label={`Decrease ${row.name}`}
+                        onClick={() => change(row.key, row.quantity - 1)}
+                    >
+                        <Minus />
+                    </Button>
+                    <output className="min-w-6 text-center text-sm font-semibold tabular-nums">
+                        <Quantity value={row.quantity} />
+                    </output>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-10 rounded-full"
+                        aria-label={`Increase ${row.name}`}
+                        disabled={row.quantity >= 99}
+                        onClick={() => change(row.key, row.quantity + 1)}
+                    >
+                        <Plus />
+                    </Button>
+                </div>
                 <Button
-                    variant="outline"
-                    size="icon"
-                    disabled={row.quantity === 1}
-                    aria-label={`Decrease ${row.name}`}
-                    onClick={() => change(row.key, row.quantity - 1)}
-                >
-                    <Minus />
-                </Button>
-                <output className="min-w-5 text-center tabular-nums">
-                    <Quantity value={row.quantity} />
-                </output>
-                <Button
-                    variant="outline"
-                    size="icon"
-                    aria-label={`Increase ${row.name}`}
-                    disabled={row.quantity >= 99}
-                    onClick={() => change(row.key, row.quantity + 1)}
-                >
-                    <Plus />
-                </Button>
-                <Button
-                    className="ml-auto"
+                    className="ml-auto size-10 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     variant="ghost"
                     size="icon"
                     aria-label={`Remove ${row.name}`}
@@ -370,14 +380,16 @@ export function Total() {
     } = useCart();
     const total = lines.reduce((sum, row) => sum + row.price * row.quantity, config.delivery);
     return (
-        <div aria-live="polite">
-            <div className="mb-2 flex justify-between">
+        <div aria-live="polite" className="space-y-2">
+            <div className="flex justify-between text-sm text-muted-foreground">
                 <span>Home delivery</span>
-                {money(config.delivery, config.currency)}
+                <span className="tabular-nums">{money(config.delivery, config.currency)}</span>
             </div>
-            <div className="flex justify-between font-semibold">
+            <div className="flex items-baseline justify-between text-base font-bold">
                 <span>Total</span>
-                <Quantity value={money(total, config.currency)} />
+                <span className="text-lg text-primary tabular-nums dark:text-price">
+                    <Quantity value={money(total, config.currency)} />
+                </span>
             </div>
         </div>
     );
@@ -410,24 +422,34 @@ export function CartSheet() {
                 </Drawer.Trigger>
             </NavHint>
             <OrderDrawer cart close={close}>
-                <SheetHeader className="pt-1 pr-14">
-                    <Drawer.Title className="font-semibold">Your cart ({count})</Drawer.Title>
-                    <Drawer.Description className="text-sm text-muted-foreground">
+                <SheetHeader className="border-b pt-1 pr-14 pb-4">
+                    <div className="flex items-center gap-2.5">
+                        <Drawer.Title className={`text-2xl font-bold ${pangaiaBold.className}`}>
+                            Your cart
+                        </Drawer.Title>
+                        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-palace-yellow px-2 py-0.5 text-xs font-bold text-[#230101] tabular-nums">
+                            {count}
+                        </span>
+                    </div>
+                    <Drawer.Description className="text-xs font-medium text-muted-foreground">
                         Cash on delivery
                     </Drawer.Description>
                 </SheetHeader>
                 <div
                     data-drawer-scroll=""
-                    className="flex-1 overflow-y-auto overscroll-contain px-5 [&_button]:size-11"
+                    className="flex-1 overflow-y-auto overscroll-contain px-5"
                 >
                     <CartLines />
                 </div>
-                <SheetFooter className="gap-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+                <SheetFooter className="gap-3 border-t bg-popover pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                     {count > 0 && (
                         <>
                             <Total />
                             <Link
-                                className={buttonVariants({ size: 'lg' })}
+                                className={cn(
+                                    buttonVariants({ size: 'lg' }),
+                                    'h-12 w-full rounded-full bg-action text-base font-semibold text-action-foreground hover:bg-action/90',
+                                )}
                                 href="/checkout"
                                 prefetch={false}
                                 replace
@@ -439,7 +461,10 @@ export function CartSheet() {
                         </>
                     )}
                     <SectionLink
-                        className={buttonVariants({ variant: 'outline' })}
+                        className={cn(
+                            buttonVariants({ variant: 'outline' }),
+                            'h-11 w-full rounded-full border-input/70',
+                        )}
                         href="/#menu"
                         prefetch={false}
                         replace
