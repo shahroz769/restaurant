@@ -250,7 +250,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
     .food-marquee {
-        animation: marquee 100s linear infinite;
+        animation: marquee 24s linear infinite;
+    }
+    @media (width >= 48rem) {
+        .food-marquee {
+            animation-duration: 30s;
+        }
     }
     @media (hover: hover) and (pointer: fine) {
         .food-marquee:hover {
