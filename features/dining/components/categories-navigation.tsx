@@ -144,12 +144,17 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         const observer = new ResizeObserver(scheduleMeasure);
         observer.observe(bar);
         observer.observe(strip);
+        let active = true;
         const onBarScroll = () => updateButtons();
         bar.addEventListener('scroll', onBarScroll, { passive: true });
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', scheduleMeasure, { passive: true });
         runMeasure();
+        void document.fonts?.ready.then(() => {
+            if (active) scheduleMeasure();
+        });
         return () => {
+            active = false;
             observer.disconnect();
             cancelAnimationFrame(scrollRaf);
             cancelAnimationFrame(measureRaf);
@@ -192,7 +197,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                         <ChevronLeft className="size-5" />
                     </Button>
                     <div
-                        className="category-pills relative flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
+                        className="category-pills relative flex overflow-x-auto overscroll-x-contain py-1 gap-1 sm:gap-2 no-scrollbar"
                         data-left={canScrollLeft}
                         data-right={canScrollRight}
                         ref={scrollContainerRef}
@@ -210,7 +215,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                                     buttonVariants({
                                         variant: 'ghost',
                                         className:
-                                            'relative snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:text-[#230101] aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
+                                            'relative rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:text-[#230101] aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
                                     }),
                                 )}
                             >
