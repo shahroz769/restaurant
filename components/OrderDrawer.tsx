@@ -84,26 +84,32 @@ function prepareSwipeStyles() {
 }
 
 export function schedulePrepareSwipeStyles() {
-    if (registered || typeof window === 'undefined' || !window.requestIdleCallback) return;
-    const idle = requestIdleCallback(prepareSwipeStyles);
-    return () => cancelIdleCallback(idle);
+    if (registered || typeof window === 'undefined') return;
+    if (typeof window.requestIdleCallback === 'function') {
+        const idle = requestIdleCallback(prepareSwipeStyles);
+        return () => cancelIdleCallback(idle);
+    }
+    const timer = window.setTimeout(prepareSwipeStyles, 150);
+    return () => clearTimeout(timer);
 }
 
 export default function OrderDrawer({
     children,
     cart = false,
+    active = true,
     finalFocus,
     close,
 }: {
     children: ReactNode;
     cart?: boolean;
+    active?: boolean;
     finalFocus?: RefObject<HTMLElement | null>;
     close: () => void;
 }) {
     const viewportRef = useRef<HTMLDivElement>(null);
     return (
-        <Drawer.Portal>
-            <DrawerPortalEffects close={close} viewportRef={viewportRef} />
+        <Drawer.Portal keepMounted={cart}>
+            {active && <DrawerPortalEffects close={close} viewportRef={viewportRef} />}
             <Drawer.Backdrop className="order-backdrop fixed inset-0 z-50 touch-none bg-black/45" />
             <Drawer.Viewport
                 ref={viewportRef}

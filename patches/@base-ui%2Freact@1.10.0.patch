@@ -1,0 +1,116 @@
+diff --git a/drawer/popup/DrawerPopup.js b/drawer/popup/DrawerPopup.js
+index e48c77c09bd525614497da820399b85567f186ab..9d0ab3e39e6345571eb77563f1747c6d2a1147c3 100644
+--- a/drawer/popup/DrawerPopup.js
++++ b/drawer/popup/DrawerPopup.js
+@@ -193,6 +193,9 @@ const DrawerPopup = exports.DrawerPopup = /*#__PURE__*/React.forwardRef(function
+       return undefined;
+     }
+     removeCSSVariableInheritance();
++    if (!nested && !nestedDrawerOpen && !hasNestedDrawer && !(snapPoints && snapPoints.length > 0)) {
++      return undefined;
++    }
+     measureHeight();
+     if (typeof ResizeObserver !== 'function') {
+       return undefined;
+@@ -202,7 +205,7 @@ const DrawerPopup = exports.DrawerPopup = /*#__PURE__*/React.forwardRef(function
+     return () => {
+       resizeObserver.disconnect();
+     };
+-  }, [measureHeight, mounted, nestedDrawerOpen, onPopupHeightChange, popupRef]);
++  }, [hasNestedDrawer, measureHeight, mounted, nested, nestedDrawerOpen, onPopupHeightChange, popupRef, snapPoints]);
+   (0, _useIsoLayoutEffect.useIsoLayoutEffect)(() => {
+     const syncNestedSwipeProgress = () => {
+       const popupElement = popupRef.current;
+diff --git a/drawer/popup/DrawerPopup.mjs b/drawer/popup/DrawerPopup.mjs
+index 739292b335432c9359774ab5d3ec81f7ac4b3faa..b9689bf57afbd8aa5cfc1aa39b17fde111ff4913 100644
+--- a/drawer/popup/DrawerPopup.mjs
++++ b/drawer/popup/DrawerPopup.mjs
+@@ -188,6 +188,9 @@ export const DrawerPopup = /*#__PURE__*/React.forwardRef(function DrawerPopup(co
+       return undefined;
+     }
+     removeCSSVariableInheritance();
++    if (!nested && !nestedDrawerOpen && !hasNestedDrawer && !(snapPoints && snapPoints.length > 0)) {
++      return undefined;
++    }
+     measureHeight();
+     if (typeof ResizeObserver !== 'function') {
+       return undefined;
+@@ -197,7 +200,7 @@ export const DrawerPopup = /*#__PURE__*/React.forwardRef(function DrawerPopup(co
+     return () => {
+       resizeObserver.disconnect();
+     };
+-  }, [measureHeight, mounted, nestedDrawerOpen, onPopupHeightChange, popupRef]);
++  }, [hasNestedDrawer, measureHeight, mounted, nested, nestedDrawerOpen, onPopupHeightChange, popupRef, snapPoints]);
+   useIsoLayoutEffect(() => {
+     const syncNestedSwipeProgress = () => {
+       const popupElement = popupRef.current;
+diff --git a/drawer/root/useDrawerSnapPoints.js b/drawer/root/useDrawerSnapPoints.js
+index 7967dd619ad090a8cae43b30904abbef694d10b4..a86fcfdb64b7e825cfcf20b2363a86b31723dd0f 100644
+--- a/drawer/root/useDrawerSnapPoints.js
++++ b/drawer/root/useDrawerSnapPoints.js
+@@ -83,7 +83,11 @@ function useDrawerSnapPoints() {
+   const viewportElement = store.useState('viewportElement');
+   const [viewportHeight, setViewportHeight] = React.useState(0);
+   const [rootFontSize, setRootFontSize] = React.useState(16);
++  const hasSnapPoints = Boolean(snapPoints && snapPoints.length > 0);
+   const measureViewportHeight = (0, _useStableCallback.useStableCallback)(() => {
++    if (!hasSnapPoints) {
++      return;
++    }
+     const doc = (0, _owner.ownerDocument)(viewportElement);
+     const html = doc.documentElement;
+     setViewportHeight(viewportElement ? viewportElement.offsetHeight : html.clientHeight);
+@@ -93,6 +97,9 @@ function useDrawerSnapPoints() {
+     }
+   });
+   (0, _useIsoLayoutEffect.useIsoLayoutEffect)(() => {
++    if (!hasSnapPoints) {
++      return undefined;
++    }
+     measureViewportHeight();
+     if (!viewportElement || typeof ResizeObserver !== 'function') {
+       return undefined;
+@@ -102,7 +109,7 @@ function useDrawerSnapPoints() {
+     return () => {
+       resizeObserver.disconnect();
+     };
+-  }, [measureViewportHeight, viewportElement]);
++  }, [hasSnapPoints, measureViewportHeight, viewportElement]);
+   const resolvedSnapPoints = React.useMemo(() => {
+     if (!snapPoints || viewportHeight <= 0 || popupHeight <= 0) {
+       return [];
+diff --git a/drawer/root/useDrawerSnapPoints.mjs b/drawer/root/useDrawerSnapPoints.mjs
+index 39f16767b2810c750f08bba51ebf43aea09c7fba..6e39c5689c5be1ba60356d9274d28d1c9182d9b7 100644
+--- a/drawer/root/useDrawerSnapPoints.mjs
++++ b/drawer/root/useDrawerSnapPoints.mjs
+@@ -75,7 +75,11 @@ export function useDrawerSnapPoints() {
+   const viewportElement = store.useState('viewportElement');
+   const [viewportHeight, setViewportHeight] = React.useState(0);
+   const [rootFontSize, setRootFontSize] = React.useState(16);
++  const hasSnapPoints = Boolean(snapPoints && snapPoints.length > 0);
+   const measureViewportHeight = useStableCallback(() => {
++    if (!hasSnapPoints) {
++      return;
++    }
+     const doc = ownerDocument(viewportElement);
+     const html = doc.documentElement;
+     setViewportHeight(viewportElement ? viewportElement.offsetHeight : html.clientHeight);
+@@ -85,6 +89,9 @@ export function useDrawerSnapPoints() {
+     }
+   });
+   useIsoLayoutEffect(() => {
++    if (!hasSnapPoints) {
++      return undefined;
++    }
+     measureViewportHeight();
+     if (!viewportElement || typeof ResizeObserver !== 'function') {
+       return undefined;
+@@ -94,7 +101,7 @@ export function useDrawerSnapPoints() {
+     return () => {
+       resizeObserver.disconnect();
+     };
+-  }, [measureViewportHeight, viewportElement]);
++  }, [hasSnapPoints, measureViewportHeight, viewportElement]);
+   const resolvedSnapPoints = React.useMemo(() => {
+     if (!snapPoints || viewportHeight <= 0 || popupHeight <= 0) {
+       return [];

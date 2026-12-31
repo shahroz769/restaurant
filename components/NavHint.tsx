@@ -1,4 +1,6 @@
-import type { ReactElement } from 'react';
+'use client';
+
+import { useEffect, useState, type ReactElement } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function NavHint({
@@ -10,6 +12,15 @@ export default function NavHint({
     children: ReactElement;
     side?: 'top' | 'bottom';
 }) {
+    const [hoverable, setHoverable] = useState(false);
+    useEffect(() => {
+        const mq = matchMedia('(hover: hover) and (pointer: fine)');
+        setHoverable(mq.matches);
+        const onChange = (event: MediaQueryListEvent) => setHoverable(event.matches);
+        mq.addEventListener('change', onChange);
+        return () => mq.removeEventListener('change', onChange);
+    }, []);
+    if (!hoverable) return children;
     return (
         <Tooltip>
             <TooltipTrigger render={children} />

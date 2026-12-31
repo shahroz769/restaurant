@@ -16,14 +16,6 @@ import { Minus, Plus } from 'lucide-react';
 import Image from '@/components/PreviewImage';
 import { Button } from '@/components/ui/button';
 import { SheetHeader } from '@/components/ui/sheet';
-import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectGroup,
-    SelectItem,
-} from '@/components/ui/select';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { makeLine, money, optionsFor, quote, type Dish } from './options';
@@ -43,30 +35,23 @@ function Choice({
     value: string;
     select: (v: string) => void;
 }) {
-    const id = useId();
     return (
-        <Field>
-            <FieldLabel htmlFor={id}>{label}</FieldLabel>
-            <Select
-                value={value}
-                onValueChange={(v) => {
-                    if (v) select(v);
-                }}
-            >
-                <SelectTrigger id={id} className="h-12 w-full rounded-xl px-4">
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectGroup>
-                        {choices.map((choice) => (
-                            <SelectItem key={choice} value={choice}>
-                                {choice}
-                            </SelectItem>
-                        ))}
-                    </SelectGroup>
-                </SelectContent>
-            </Select>
-        </Field>
+        <fieldset>
+            <legend className="mb-2.5 text-sm font-semibold">{label}</legend>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {choices.map((choice) => (
+                    <Button
+                        key={choice}
+                        variant="outline"
+                        aria-pressed={value === choice}
+                        onClick={() => select(choice)}
+                        className="h-11 rounded-2xl px-2 font-semibold whitespace-nowrap aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+                    >
+                        {choice}
+                    </Button>
+                ))}
+            </div>
+        </fieldset>
     );
 }
 

@@ -62,5 +62,8 @@
         "firefox >= 111",
         "safari >= 16.4",
         "ios_saf >= 16.4"
-    ]
+    ],
+    "patchedDependencies": {
+        "@base-ui/react@1.10.0": "patches/@base-ui%2Freact@1.10.0.patch"
+    }
 }

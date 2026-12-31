@@ -422,10 +422,24 @@ export function Total() {
 export function CartSheet() {
     const { lines, setOpen } = useCart();
     const open = useCartOpen();
+    const [exiting, setExiting] = useState(false);
+    const [prevOpen, setPrevOpen] = useState(open);
+    if (prevOpen !== open) {
+        setPrevOpen(open);
+        setExiting(!open);
+    }
     const close = useCallback(() => setOpen(false), [setOpen]);
+    const handleOpenChangeComplete = useCallback((isOpen: boolean) => {
+        if (!isOpen) setExiting(false);
+    }, []);
     const count = lines.reduce((sum, row) => sum + row.quantity, 0);
     return (
-        <Drawer.Root modal="trap-focus" open={open} onOpenChange={setOpen}>
+        <Drawer.Root
+            modal="trap-focus"
+            open={open}
+            onOpenChange={setOpen}
+            onOpenChangeComplete={handleOpenChangeComplete}
+        >
             <NavHint label="Cart">
                 <Drawer.Trigger
                     aria-label={`Cart, ${count} items`}
@@ -445,7 +459,7 @@ export function CartSheet() {
                     )}
                 </Drawer.Trigger>
             </NavHint>
-            <OrderDrawer cart close={close}>
+            <OrderDrawer cart active={open || exiting} close={close}>
                 <SheetHeader className="border-b pt-1 pr-14 pb-4">
                     <div className="flex items-center gap-2.5">
                         <Drawer.Title className={`text-2xl font-bold ${pangaiaBold.className}`}>
