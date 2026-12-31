@@ -95,6 +95,27 @@
     }
 }
 
+.safari-status-bar {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 30;
+    height: env(safe-area-inset-top, 0px);
+    background-color: var(--color-palace-red);
+    pointer-events: none;
+}
+/* iOS 26+ Safari ignores theme-color and samples opaque full-width fixed bars >10px tall
+   touching the top edge. Offsetting by -11px leaves a subtle 5px red edge merging into the
+   red status bar on iOS WebKit while staying 0px on desktop and Android Chrome. */
+@supports (-webkit-touch-callout: none) {
+    @media not (display-mode: standalone) {
+        .safari-status-bar {
+            top: -11px;
+            height: calc(16px + env(safe-area-inset-top, 0px));
+        }
+    }
+}
+
 .category-anchor::before,
 .store-nav-fade {
     position: fixed;
@@ -455,6 +476,10 @@
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer;
+    }
+
+    body {
+        padding-top: env(safe-area-inset-top);
     }
 
     :root {

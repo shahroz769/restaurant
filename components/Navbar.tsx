@@ -290,7 +290,7 @@ export default function Navbar() {
                 </div>
             </nav>
             {path !== '/' && (
-                <div className="absolute top-3 right-4 z-10 md:hidden">
+                <div className="absolute top-[calc(0.75rem+env(safe-area-inset-top))] right-4 z-10 md:hidden">
                     <ThemeToggle standalone />
                 </div>
             )}

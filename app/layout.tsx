@@ -16,7 +16,7 @@ const inter = Inter({
 
 const themeScript = `try{var m=document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/);if(m)document.documentElement.classList.add(m[1])}catch{}`;
 
-export const viewport: Viewport = { themeColor: '#ab0101' };
+export const viewport: Viewport = { themeColor: '#ab0101', viewportFit: 'cover' };
 export async function generateMetadata(): Promise<Metadata> {
     const { config } = await storefront();
     return {
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
         appleWebApp: {
             capable: true,
             title: config.brand,
-            statusBarStyle: 'default',
+            statusBarStyle: 'black-translucent',
             startupImage: launchScreens.map(({ url, media }) => ({ url, media })),
         },
         description: 'Order online for home delivery. Pay cash at your door.',
@@ -43,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <link rel="dns-prefetch" href="https://res.cloudinary.com" />
             </head>
             <body className="antialiased bg-secondary text-foreground">
+                <div aria-hidden="true" className="safari-status-bar" />
                 <CartProvider store={store}>
                     <Suspense fallback={null}>
                         <AccountCartSync />
