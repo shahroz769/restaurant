@@ -26,15 +26,24 @@ export default function Marquee({ brand }: { brand: string }) {
                                     {word}
                                 </span>
 
-                                <Image
-                                    src={index % 2 ? pizza : burger}
-                                    alt=""
-                                    width={60}
-                                    height={70}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="mx-2 w-9 md:mx-4 md:w-[60px]"
-                                />
+                                {(() => {
+                                    const isPizza = index % 2 === 1;
+                                    return (
+                                        <Image
+                                            src={isPizza ? pizza : burger}
+                                            alt=""
+                                            width={isPizza ? 60 : 78}
+                                            height={isPizza ? 76 : 62}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className={
+                                                isPizza
+                                                    ? 'mx-2 h-[46px] w-9 md:mx-4 md:h-[76px] md:w-[60px]'
+                                                    : 'mx-2 h-[29px] w-9 md:mx-4 md:h-[48px] md:w-[60px]'
+                                            }
+                                        />
+                                    );
+                                })()}
                             </div>
                         ))}
                     </div>
