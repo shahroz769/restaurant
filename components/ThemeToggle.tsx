@@ -3,6 +3,25 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+let activeTransition = 0;
+
+function isDarkNow(root: HTMLElement) {
+    return (
+        root.classList.contains('dark') ||
+        (!root.classList.contains('light') && matchMedia('(prefers-color-scheme: dark)').matches)
+    );
+}
+
+function applyTheme(root: HTMLElement, next: 'light' | 'dark' | 'device') {
+    root.classList.remove('light', 'dark');
+    if (next === 'device') {
+        document.cookie = 'theme=; Path=/; Max-Age=0; SameSite=Lax';
+    } else {
+        root.classList.add(next);
+        document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    }
+}
+
 export default function ThemeToggle({ standalone = false }: { standalone?: boolean }) {
     return (
         <Button
@@ -19,13 +38,30 @@ export default function ThemeToggle({ standalone = false }: { standalone?: boole
                     : root.classList.contains('dark')
                       ? 'device'
                       : 'light';
-                root.classList.remove('light', 'dark');
-                if (next === 'device') {
-                    document.cookie = 'theme=; Path=/; Max-Age=0; SameSite=Lax';
-                } else {
-                    root.classList.add(next);
-                    document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+                const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+                const nextDark = next === 'dark' || (next === 'device' && systemDark);
+                const visualChange = nextDark !== isDarkNow(root);
+                const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+                if (
+                    !visualChange ||
+                    reduced ||
+                    typeof document.startViewTransition !== 'function'
+                ) {
+                    applyTheme(root, next);
+                    return;
                 }
+
+                const id = ++activeTransition;
+                root.setAttribute('data-theme-transition', '');
+                const transition = document.startViewTransition(() => {
+                    applyTheme(root, next);
+                });
+                void transition.finished
+                    .finally(() => {
+                        if (id === activeTransition) root.removeAttribute('data-theme-transition');
+                    })
+                    .catch(() => {});
             }}
         >
             <span aria-hidden className="theme-icons grid size-5">
