@@ -177,14 +177,14 @@ export default function Checkout() {
 
     return (
         <section className="mx-auto min-h-screen max-w-5xl px-4 pt-6 pb-32 md:pt-10">
+            <Link
+                href={backHref}
+                className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs ring-1 ring-border/60 transition-colors hover:text-foreground"
+            >
+                <ArrowLeft className="size-3.5" />
+                {backLabel}
+            </Link>
             <div className="mb-8 flex flex-col items-center text-center md:mb-10">
-                <Link
-                    href={backHref}
-                    className="mb-5 inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs ring-1 ring-border/60 transition-colors hover:text-foreground"
-                >
-                    <ArrowLeft className="size-3.5" />
-                    {backLabel}
-                </Link>
                 <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
                     - CASH ON DELIVERY -
                 </p>
