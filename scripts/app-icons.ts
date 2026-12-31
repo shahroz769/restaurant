@@ -6,18 +6,15 @@ import { launchScreens } from '../lib/launch-screens';
 const logo = sharp('assets/images/krunchy-palace-logo.png');
 const gold = '#fed301';
 const k = `<path fill="#ab0101" d="M8 34Q3 30 12 26L58 11Q69 8 66 18L53 59L105 7Q113 0 128 6Q137 10 129 19L83 66L116 107Q122 114 113 118L92 127Q85 130 81 124L54 88L44 117Q43 121 38 123L12 129Q2 131 5 121L22 46Q24 41 18 39Z"/>`;
-const hat = `<path fill="white" stroke="#260a09" stroke-width="10" d="M42 174L62 126C-13 133 -6 1 89 36C126 -21 204 4 219 49C297 46 304 161 219 155L214 194Q132 143 42 174Z"/>
-<path fill="#260a09" d="M83 36Q73 57 91 79Q86 58 95 34ZM212 46Q226 74 209 101Q239 80 224 47ZM67 78Q72 119 139 119Q201 160 235 99C204 135 140 128 128 78Q123 97 130 109Q82 112 67 78Z"/>`;
 
 async function icon(size: number, maskable = false, square = false) {
-    const small = size <= 32;
-    const width = small ? 392 : maskable ? 250 : 305;
-    const x = 256 - width * (small ? 0.5 : 0.56);
-    const y = small ? 66 : maskable ? 163 : 145;
+    const width = size <= 48 ? 392 : maskable ? 292 : 360;
+    const scale = width / 136;
+    const x = 256 - 68.5 * scale;
+    const y = 256 - 67 * scale;
     const svg = `<svg width="1024" height="1024" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
       <rect width="512" height="512" rx="${maskable || square ? 0 : 112}" fill="${gold}"/>
-      <g transform="translate(${x} ${y}) scale(${width / 136})">${k}</g>
-      ${small ? '' : `<g transform="translate(254 ${maskable ? 89 : 56}) scale(${maskable ? 0.54 : 0.68})">${hat}</g>`}
+      <g transform="translate(${x} ${y}) scale(${scale})">${k}</g>
     </svg>`;
     return sharp(Buffer.from(svg)).resize(size).png({ palette: true }).toBuffer();
 }
