@@ -8,7 +8,7 @@ import { fastThumbHashToDataUri } from '@/lib/fast-thumbhash';
 import { scheduleSavePhoto } from '@/lib/offline-photos';
 
 const previews = new Map<string, string>();
-const applied = new WeakSet<Element>();
+const hosts = new WeakMap<HTMLImageElement, HTMLElement>();
 const pending = new WeakMap<Element, { img: HTMLImageElement; run: () => boolean }>();
 let observer: IntersectionObserver | undefined;
 
@@ -29,13 +29,13 @@ function decodePreview(hash: string, maxSize = 12) {
     }
 }
 
-function applyThumbHash(image: HTMLImageElement, hash: string) {
-    if (image.complete || applied.has(image)) return false;
-    const host = image.parentElement;
+function applyThumbHash(image: HTMLImageElement, hash: string, onSelf: boolean) {
+    if (image.complete || hosts.has(image)) return false;
+    const host = onSelf ? image : image.parentElement;
     if (!host) return false;
     const uri = decodePreview(hash, 12);
     if (!uri) return false;
-    applied.add(image);
+    hosts.set(image, host);
     host.style.backgroundImage = `url("${uri}")`;
     host.style.backgroundSize = 'cover';
     host.style.backgroundPosition = 'center';
@@ -43,9 +43,9 @@ function applyThumbHash(image: HTMLImageElement, hash: string) {
 }
 
 function clearThumbHash(image: HTMLImageElement, animate: boolean) {
-    const host = image.parentElement;
-    if (!applied.has(image) || !host) return;
-    applied.delete(image);
+    const host = hosts.get(image);
+    if (!host) return;
+    hosts.delete(image);
     const cleanup = () => {
         host.style.backgroundImage = '';
         host.style.backgroundSize = '';
@@ -87,10 +87,15 @@ function enqueueThumbHash(img: HTMLImageElement, run: () => boolean) {
     if (!decodeRaf) decodeRaf = requestAnimationFrame(flushDecodeQueue);
 }
 
-function watchThumbHash(image: HTMLImageElement, hash: string, lazy: boolean) {
+function watchThumbHash(
+    image: HTMLImageElement,
+    hash: string,
+    lazy: boolean,
+    onSelf: boolean,
+) {
     if (image.complete) return;
     if (!lazy) {
-        applyThumbHash(image, hash);
+        applyThumbHash(image, hash, onSelf);
         return;
     }
     observer ??= new IntersectionObserver(
@@ -105,7 +110,7 @@ function watchThumbHash(image: HTMLImageElement, hash: string, lazy: boolean) {
         },
         { rootMargin: '400px' },
     );
-    pending.set(image, { img: image, run: () => applyThumbHash(image, hash) });
+    pending.set(image, { img: image, run: () => applyThumbHash(image, hash, onSelf) });
     observer.observe(image);
     return () => {
         observer?.unobserve(image);
@@ -176,9 +181,9 @@ export default function PreviewImage({
     const ref = useCallback(
         (image: HTMLImageElement | null) => {
             if (!image || !hashRef.current) return;
-            return watchThumbHash(image, hashRef.current, isLazy);
+            return watchThumbHash(image, hashRef.current, isLazy, noReveal);
         },
-        [isLazy],
+        [isLazy, noReveal],
     );
 
     return (

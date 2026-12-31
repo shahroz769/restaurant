@@ -297,19 +297,21 @@ const CartRow = memo(function CartRow({
     return (
         <li className="flex flex-col gap-2 py-4 text-sm">
             <div className="flex items-center gap-3">
-                <PreviewImage
-                    src={dish?.image ?? ''}
-                    thumbhash={dish?.thumbhash}
-                    cdnWidth={128}
-                    cdnHeight={128}
-                    noReveal
-                    alt=""
-                    width={64}
-                    height={64}
-                    decoding="async"
-                    draggable={false}
-                    className="size-16 shrink-0 rounded-xl bg-muted object-cover"
-                />
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+                    <PreviewImage
+                        src={dish?.image ?? ''}
+                        thumbhash={dish?.thumbhash}
+                        cdnWidth={128}
+                        cdnHeight={128}
+                        noReveal
+                        alt=""
+                        width={64}
+                        height={64}
+                        decoding="async"
+                        draggable={false}
+                        className="absolute inset-0 size-full object-cover"
+                    />
+                </div>
                 <div className="min-w-0 flex-1 space-y-1 wrap-anywhere">
                     <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
                         <span>{row.name}</span>

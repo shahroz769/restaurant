@@ -44,15 +44,17 @@ export function DealManager({ store, edit }: { store: Store; edit?: string }) {
                 return (
                     <Card key={d.id} className="flex-row flex-wrap items-center gap-4 p-4">
                         {cover && (
-                            <Image
-                                src={cover}
-                                thumbhash={dishes[0]?.thumbhash}
-                                loading="lazy"
-                                alt=""
-                                width={80}
-                                height={80}
-                                className="size-20 rounded-xl object-cover"
-                            />
+                            <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted">
+                                <Image
+                                    src={cover}
+                                    thumbhash={dishes[0]?.thumbhash}
+                                    loading="lazy"
+                                    alt=""
+                                    width={80}
+                                    height={80}
+                                    className="absolute inset-0 size-full object-cover"
+                                />
+                            </div>
                         )}
                         <div className="min-w-40 flex-1 space-y-1">
                             <CardTitle className="wrap-anywhere">{d.title}</CardTitle>
@@ -175,15 +177,17 @@ function DealEditor({ store, deal }: { store: Store; deal?: Deal }) {
                                     >
                                         <input type="hidden" name="dish" value={id} />
                                         {item?.image && (
-                                            <Image
-                                                src={item.image}
-                                                thumbhash={item.thumbhash}
-                                                loading="lazy"
-                                                width={48}
-                                                height={48}
-                                                alt=""
-                                                className="size-12 rounded-lg object-cover"
-                                            />
+                                            <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-muted">
+                                                <Image
+                                                    src={item.image}
+                                                    thumbhash={item.thumbhash}
+                                                    loading="lazy"
+                                                    width={48}
+                                                    height={48}
+                                                    alt=""
+                                                    className="absolute inset-0 size-full object-cover"
+                                                />
+                                            </div>
                                         )}
                                         <div className="min-w-24 flex-1">
                                             {item?.engName ?? 'Missing dish'}

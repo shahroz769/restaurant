@@ -42,10 +42,21 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         const highlight = (index: number, animate: boolean) => {
             const metric = pillMetrics[index];
             if (!marker || !metric) return;
-            marker.style.transition = animate
-                ? 'transform 220ms cubic-bezier(.23,1,.32,1)'
-                : 'none';
-            marker.style.transform = `translate3d(${metric.left}px,0,0) scaleX(${metric.width})`;
+            const prev = animate && current >= 0 ? pillMetrics[current] : null;
+            marker.getAnimations().forEach((animation) => animation.cancel());
+            marker.style.width = `${metric.width}px`;
+            marker.style.transform = `translate3d(${metric.left}px,0,0)`;
+            if (prev && metric.width && Math.abs(prev.left - metric.left) < barClientWidth) {
+                marker.animate(
+                    [
+                        {
+                            transform: `translate3d(${prev.left}px,0,0) scaleX(${prev.width / metric.width})`,
+                        },
+                        { transform: `translate3d(${metric.left}px,0,0) scaleX(1)` },
+                    ],
+                    { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' },
+                );
+            }
         };
 
         const updateButtons = () => {
@@ -188,7 +199,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                     >
                         <span
                             aria-hidden
-                            className="category-marker pointer-events-none absolute left-0 inset-y-1 w-px origin-left rounded-full bg-palace-yellow shadow-sm will-change-transform"
+                            className="category-marker pointer-events-none absolute left-0 inset-y-1 origin-left rounded-full bg-palace-yellow shadow-sm will-change-transform"
                         />
                         {categories.map((category, index) => (
                             <SectionLink
