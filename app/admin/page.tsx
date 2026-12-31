@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import PreviewImage from '@/components/PreviewImage';
 import { desc, eq, count } from 'drizzle-orm';
@@ -55,7 +56,34 @@ type Params = {
     status?: string;
 };
 
-export default async function Dashboard({ searchParams }: { searchParams: Promise<Params> }) {
+export default function Dashboard({ searchParams }: { searchParams: Promise<Params> }) {
+    return (
+        <Suspense fallback={<AdminSkeleton />}>
+            <DashboardContent searchParams={searchParams} />
+        </Suspense>
+    );
+}
+
+export function AdminSkeleton() {
+    return (
+        <div className="min-h-screen bg-muted text-foreground md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+            <aside className="flex flex-col gap-4 border-r bg-background p-5">
+                <div className="h-6 w-32 rounded bg-muted animate-pulse" />
+                <div className="grid gap-2">
+                    {[0, 1, 2, 3, 4].map((i) => (
+                        <div key={i} className="h-9 rounded-lg bg-muted animate-pulse" />
+                    ))}
+                </div>
+            </aside>
+            <main className="p-6">
+                <div className="mb-6 h-8 w-40 rounded bg-background animate-pulse" />
+                <div className="h-64 rounded-2xl bg-background animate-pulse" />
+            </main>
+        </div>
+    );
+}
+
+async function DashboardContent({ searchParams }: { searchParams: Promise<Params> }) {
     const actor = await staff();
     const params = await searchParams;
     const tabs = navigation.filter(([, , permission]) => actor.permissions.includes(permission));

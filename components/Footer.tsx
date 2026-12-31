@@ -1,8 +1,16 @@
 import Link from 'next/link';
+import { cacheLife } from 'next/cache';
 import SectionLink from '@/components/SectionLink';
 import { InstallApp } from '@/components/AppStatus';
 
-export default function Footer({ brand }: { brand: string }) {
+async function getCurrentYear() {
+    'use cache';
+    cacheLife('days');
+    return new Date().getFullYear();
+}
+
+export default async function Footer({ brand }: { brand: string }) {
+    const year = await getCurrentYear();
     return (
         <footer className="bg-neutral-900 pt-8 pb-[calc(8rem+env(safe-area-inset-bottom))] text-white md:pb-8">
             <div className="container mx-auto px-4">
@@ -35,7 +43,7 @@ export default function Footer({ brand }: { brand: string }) {
                     </nav>
                 </div>
                 <p className="mt-8 border-t border-gray-700 pt-8 text-sm">
-                    © {new Date().getFullYear()} {brand}
+                    © {year} {brand}
                 </p>
             </div>
         </footer>

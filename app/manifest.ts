@@ -1,16 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { eq } from 'drizzle-orm';
-import { db } from '@/db';
-import { settings } from '@/db/schema';
-import { defaults } from '@/db/defaults';
-
-export const dynamic = 'force-dynamic';
+import { storefront } from '@/db/store';
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-    const [config] = process.env.DATABASE_URL
-        ? await db.select({ brand: settings.brand }).from(settings).where(eq(settings.id, 'main'))
-        : [defaults.config];
-    const brand = config?.brand ?? defaults.config.brand;
+    const { config } = await storefront();
+    const brand = config.brand;
     return {
         id: '/',
         name: brand,

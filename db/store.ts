@@ -1,10 +1,12 @@
 import { cache } from 'react';
+import { cacheLife, cacheTag } from 'next/cache';
 import { asc, eq } from 'drizzle-orm';
 import { db } from './index';
 import { settings, groups, dishes, deals } from './schema';
 import { defaults, menuPreviews } from './defaults';
 import type { Store } from '@/features/order/options';
-export const catalog = cache(async (): Promise<Store> => {
+
+async function loadCatalog(): Promise<Store> {
     if (!process.env.DATABASE_URL) return defaults;
     const [[config], categories, combos, items] = await Promise.all([
         db.select().from(settings).where(eq(settings.id, 'main')),
@@ -15,9 +17,15 @@ export const catalog = cache(async (): Promise<Store> => {
     if (!config) throw Error('Run db:seed before opening the store.');
     for (const dish of items) dish.thumbhash ??= menuPreviews[dish.image] ?? null;
     return { config, categories, items, deals: combos };
-});
-export const storefront = cache(async () => {
-    const { config, categories, items, deals } = await catalog();
+}
+
+export const catalog = cache(loadCatalog);
+
+export async function storefront(): Promise<Store> {
+    'use cache';
+    cacheTag('store');
+    cacheLife('hours');
+    const { config, categories, items, deals } = await loadCatalog();
     const visible = categories.filter((c) => c.active);
     const visibleIds = new Set(visible.map((c) => c.id));
     const products = items.filter((d) => d.active && visibleIds.has(d.category));
@@ -33,4 +41,4 @@ export const storefront = cache(async () => {
             (deal) => deal.active && deal.ids.every((id) => orderableProductIds.has(id)),
         ),
     };
-});
+}

@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+    cacheComponents: true,
+    partialPrefetching: true,
     devIndicators: false,
     reactCompiler: true,
     headers() {

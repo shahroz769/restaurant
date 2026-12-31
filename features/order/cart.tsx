@@ -67,6 +67,16 @@ const CartContext = createContext<{
     setOpen: (open: boolean) => void;
 } | null>(null);
 
+const CartHydrateContext = createContext<
+    ((uid: string, existing?: { lines: Line[]; version: number }) => void) | null
+>(null);
+
+export function useCartHydrate() {
+    const hydrate = useContext(CartHydrateContext);
+    if (!hydrate) throw new Error('Missing cart provider');
+    return hydrate;
+}
+
 export function useCart() {
     const cart = useContext(CartContext);
     if (!cart) throw new Error('Missing cart provider');
@@ -86,6 +96,7 @@ export function CartProvider({
     existing?: { lines: Line[]; version: number };
     manual?: boolean;
 }) {
+    const [activeUid, setActiveUid] = useState<string | undefined>(uid);
     const [lines, setLines] = useState<Line[]>([]);
     const [open, setOpen] = useState(false);
     const [ready, setReady] = useState(false);
@@ -111,6 +122,17 @@ export function CartProvider({
         }
         setOpen(nextOpen);
     }, []);
+    const hydrateAccount = useCallback(
+        (nextUid: string, serverCart?: { lines: Line[]; version: number }) => {
+            if (manual) return;
+            version.current = serverCart?.version ?? 0;
+            const serverLines = serverCart?.lines ?? [];
+            previous.current = serverLines;
+            setLines((current) => (current.length ? merge(serverLines, current) : serverLines));
+            setActiveUid(nextUid);
+        },
+        [manual],
+    );
     useEffect(() => {
         if (initialized.current) return;
         initialized.current = true;
@@ -126,7 +148,7 @@ export function CartProvider({
     }, [manual]);
     useEffect(() => {
         if (!ready || manual) return;
-        if (uid) {
+        if (activeUid) {
             if (previous.current === lines) return;
             previous.current = lines;
             if (skip.current) {
@@ -137,7 +159,7 @@ export function CartProvider({
             setSaving(true);
             pending.current = pending.current
                 .then(async () => {
-                    const result = await saveCart(lines, version.current, uid);
+                    const result = await saveCart(lines, version.current, activeUid);
                     if (result === null) throw Error();
                     version.current = result;
                     setError('');
@@ -158,7 +180,7 @@ export function CartProvider({
         } catch {
             /* Keep in memory. */
         }
-    }, [lines, ready, uid, manual]);
+    }, [lines, ready, activeUid, manual]);
     const add = useCallback(
         (item: Item | Item[], quantity = 1, deferOpen = false) => {
             const next = Array.isArray(item)
@@ -215,16 +237,18 @@ export function CartProvider({
     return (
         <StoreContext.Provider value={store}>
             <DishMapContext.Provider value={dishMap}>
-                <CartOpen.Provider value={open}>
-                    <CartContext.Provider value={contextValue}>
-                        {error && (
-                            <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
-                                {error}
-                            </p>
-                        )}
-                        {children}
-                    </CartContext.Provider>
-                </CartOpen.Provider>
+                <CartHydrateContext.Provider value={hydrateAccount}>
+                    <CartOpen.Provider value={open}>
+                        <CartContext.Provider value={contextValue}>
+                            {error && (
+                                <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
+                                    {error}
+                                </p>
+                            )}
+                            {children}
+                        </CartContext.Provider>
+                    </CartOpen.Provider>
+                </CartHydrateContext.Provider>
             </DishMapContext.Provider>
         </StoreContext.Provider>
     );
@@ -451,7 +475,6 @@ export function CartSheet() {
                                     'h-12 w-full rounded-full bg-action text-base font-semibold text-action-foreground hover:bg-action/90',
                                 )}
                                 href="/checkout"
-                                prefetch={false}
                                 replace
                                 onNavigate={leaveSheet}
                                 onClick={() => setOpen(false)}
@@ -466,7 +489,6 @@ export function CartSheet() {
                             'h-11 w-full rounded-full border-input/70',
                         )}
                         href="/#menu"
-                        prefetch={false}
                         replace
                         onClick={() => setOpen(false)}
                     >

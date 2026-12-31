@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { identity } from '@/lib/auth';
 import { db } from '@/db';
 import { factors, grants } from '@/db/schema';
@@ -62,11 +63,31 @@ async function check(form: FormData) {
     });
     redirect(ok ? '/admin' : '/verify?invalid=1');
 }
-export default async function Verify({
-    searchParams,
-}: {
-    searchParams: Promise<{ invalid?: string }>;
-}) {
+
+type VerifySearchParams = Promise<{ invalid?: string }>;
+
+export default function Verify({ searchParams }: { searchParams: VerifySearchParams }) {
+    return (
+        <Suspense fallback={<VerifySkeleton />}>
+            <VerifyContent searchParams={searchParams} />
+        </Suspense>
+    );
+}
+
+export function VerifySkeleton() {
+    return (
+        <section className="mx-auto flex min-h-[78svh] max-w-md items-center px-4 py-12">
+            <div className="w-full rounded-3xl bg-card p-7 shadow-sm ring-1 ring-border/60 md:p-9">
+                <div className="mx-auto mb-4 size-14 rounded-full bg-muted animate-pulse" />
+                <div className="mx-auto h-8 w-48 rounded bg-muted animate-pulse" />
+                <div className="mt-6 h-12 w-full rounded-xl bg-muted animate-pulse" />
+                <div className="mt-4 h-12 w-full rounded-full bg-muted animate-pulse" />
+            </div>
+        </section>
+    );
+}
+
+async function VerifyContent({ searchParams }: { searchParams: VerifySearchParams }) {
     const actor = await pending();
     const key = process.env.BETTER_AUTH_SECRET!;
     const find = async () =>

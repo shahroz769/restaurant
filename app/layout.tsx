@@ -1,14 +1,11 @@
 import { Inter } from 'next/font/google';
+import { Suspense } from 'react';
 import './globals.css';
 import Navbar from '@/components/Navbar';
-import { cookies } from 'next/headers';
 import { storefront } from '@/db/store';
-import { identity } from '@/lib/auth';
-import { db } from '@/db';
-import { carts } from '@/db/schema';
-import { eq } from 'drizzle-orm';
 import type { Metadata, Viewport } from 'next';
 import { CartProvider } from '@/features/order/cart';
+import { AccountCartSync } from '@/features/order/account-cart';
 import { launchScreens } from '@/lib/launch-screens';
 import { AppStatus } from '@/components/AppStatus';
 
@@ -17,7 +14,8 @@ const inter = Inter({
     display: 'swap',
 });
 
-export const dynamic = 'force-dynamic';
+const themeScript = `try{var m=document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/);if(m)document.documentElement.classList.add(m[1])}catch{}`;
+
 export const viewport: Viewport = { themeColor: '#ab0101' };
 export async function generateMetadata(): Promise<Metadata> {
     const { config } = await storefront();
@@ -36,23 +34,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-    const [store, actor, preferences] = await Promise.all([storefront(), identity(), cookies()]);
-    const saved = preferences.get('theme')?.value;
-    const theme = saved === 'dark' || saved === 'light' ? saved : '';
-    const [existing] = actor ? await db.select().from(carts).where(eq(carts.userId, actor.id)) : [];
+    const store = await storefront();
     return (
-        <html lang="en" className={`${inter.className} ${theme}`}>
+        <html lang="en" className={inter.className} suppressHydrationWarning>
             <head>
+                <script dangerouslySetInnerHTML={{ __html: themeScript }} />
                 <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
                 <link rel="dns-prefetch" href="https://res.cloudinary.com" />
             </head>
             <body className="antialiased bg-secondary text-foreground">
-                <CartProvider
-                    key={actor?.id ?? 'guest'}
-                    store={store}
-                    uid={actor?.id}
-                    existing={existing}
-                >
+                <CartProvider store={store}>
+                    <Suspense fallback={null}>
+                        <AccountCartSync />
+                    </Suspense>
                     <AppStatus />
                     <Navbar />
                     <main>{children}</main>

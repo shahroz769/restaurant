@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { configured, identity } from '@/lib/auth';
 import { db } from '@/db';
 import { orders } from '@/db/schema';
@@ -30,11 +31,40 @@ function statusBadgeClass(status: string) {
     return 'bg-palace-yellow text-[#230101]';
 }
 
-export default async function Account({
-    searchParams,
-}: {
-    searchParams: Promise<{ login?: string }>;
-}) {
+type AccountSearchParams = Promise<{ login?: string }>;
+
+export default function Account({ searchParams }: { searchParams: AccountSearchParams }) {
+    return (
+        <Suspense fallback={<AccountSkeleton />}>
+            <AccountContent searchParams={searchParams} />
+        </Suspense>
+    );
+}
+
+export function AccountSkeleton() {
+    return (
+        <section className="mx-auto flex min-h-[82svh] max-w-4xl items-center px-4 pt-14 pb-32 md:py-16">
+            <div className="grid w-full overflow-hidden rounded-3xl bg-card shadow-xl ring-1 ring-border/40 md:min-h-[420px] md:grid-cols-2">
+                <div className="min-h-64 bg-[#1b1918] p-8 md:p-10">
+                    <div className="h-3 w-28 rounded bg-white/15 animate-pulse" />
+                    <div className="mt-4 h-10 w-3/4 rounded bg-white/15 animate-pulse" />
+                    <div className="mt-3 h-4 w-5/6 rounded bg-white/10 animate-pulse" />
+                </div>
+                <div className="flex flex-col justify-center gap-4 p-7 md:p-10">
+                    <div className="mx-auto h-3 w-24 rounded bg-muted animate-pulse" />
+                    <div className="mx-auto h-8 w-44 rounded bg-muted animate-pulse" />
+                    <div className="mt-2 h-12 w-full rounded-full bg-muted animate-pulse" />
+                    <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                        <div className="h-11 rounded-full bg-muted animate-pulse" />
+                        <div className="h-11 rounded-full bg-muted animate-pulse" />
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+async function AccountContent({ searchParams }: { searchParams: AccountSearchParams }) {
     const [actor, store] = await Promise.all([identity(), storefront()]);
     if (actor?.permissions.length && (await searchParams).login)
         redirect(actor.verified ? '/admin' : '/verify');

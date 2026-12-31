@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { eq } from 'drizzle-orm';
 import Link from 'next/link';
 import {
@@ -32,11 +33,53 @@ const steps = [
     { key: 'Delivered', label: 'Delivered', detail: 'Enjoy your meal', icon: CircleCheck },
 ] as const;
 
-export default async function Track({
-    searchParams,
-}: {
-    searchParams: Promise<{ number?: string }>;
-}) {
+type TrackSearchParams = Promise<{ number?: string }>;
+
+export default function Track({ searchParams }: { searchParams: TrackSearchParams }) {
+    return (
+        <section className="mx-auto min-h-[82svh] max-w-2xl px-4 pt-14 pb-32 md:pt-12">
+            <div className="mb-8 text-center md:mb-10">
+                <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
+                    - LIVE ORDER STATUS -
+                </p>
+                <h1 className={`text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}>
+                    Track your order
+                </h1>
+                <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                    Enter the 24-character order number from your confirmation. No sign-in needed.
+                </p>
+            </div>
+
+            <Suspense fallback={<TrackResultsSkeleton />}>
+                <TrackResults searchParams={searchParams} />
+            </Suspense>
+        </section>
+    );
+}
+
+export function TrackResultsSkeleton() {
+    return (
+        <>
+            <div className="rounded-3xl bg-card p-5 shadow-sm ring-1 ring-border/60 md:p-7">
+                <div className="mb-2 h-4 w-28 rounded bg-muted animate-pulse" />
+                <div className="flex flex-col gap-3 sm:flex-row">
+                    <div className="h-12 flex-1 rounded-full bg-muted animate-pulse" />
+                    <div className="h-12 w-full rounded-full bg-muted animate-pulse sm:w-36" />
+                </div>
+            </div>
+            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                {[0, 1, 2].map((i) => (
+                    <div
+                        key={i}
+                        className="h-24 rounded-2xl bg-card/80 p-4 ring-1 ring-border/50 animate-pulse"
+                    />
+                ))}
+            </div>
+        </>
+    );
+}
+
+async function TrackResults({ searchParams }: { searchParams: TrackSearchParams }) {
     const number = String((await searchParams).number ?? '')
         .trim()
         .toUpperCase();
@@ -53,19 +96,7 @@ export default async function Track({
     const currentStep = order ? steps.findIndex((s) => s.key === order.status) : -1;
 
     return (
-        <section className="mx-auto min-h-[82svh] max-w-2xl px-4 pt-14 pb-32 md:pt-12">
-            <div className="mb-8 text-center md:mb-10">
-                <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
-                    - LIVE ORDER STATUS -
-                </p>
-                <h1 className={`text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}>
-                    Track your order
-                </h1>
-                <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-                    Enter the 24-character order number from your confirmation. No sign-in needed.
-                </p>
-            </div>
-
+        <>
             <form
                 action="/track"
                 className="rounded-3xl bg-card p-5 shadow-sm ring-1 ring-border/60 md:p-7"
@@ -293,6 +324,6 @@ export default async function Track({
                     ))}
                 </div>
             )}
-        </section>
+        </>
     );
 }

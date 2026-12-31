@@ -2,7 +2,7 @@
 
 import { and, eq, ne, inArray, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { after } from 'next/server';
 import { notifyOrder } from '@/lib/order-push';
 import { z } from 'zod';
@@ -34,7 +34,8 @@ function fail(tab: string, message: string): never {
     redirect(`/admin?tab=${tab}&error=${encodeURIComponent(message)}`);
 }
 function done(tab: string): never {
-    revalidatePath('/', 'layout');
+    updateTag('store');
+    revalidatePath('/admin');
     redirect(`/admin?tab=${tab}&saved=1`);
 }
 function amount(raw: string, tab: string) {
