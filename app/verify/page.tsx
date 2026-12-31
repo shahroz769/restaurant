@@ -7,10 +7,11 @@ import { symmetricEncrypt, symmetricDecrypt } from 'better-auth/crypto';
 import QRCode from 'qrcode';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
+import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import pangaiaBold from '@/app/fonts/pangaiaBold';
 
 async function pending() {
     const actor = await identity();
@@ -89,49 +90,70 @@ export default async function Verify({
               secret: await symmetricDecrypt({ key, data: factor.secret }),
           });
     return (
-        <Card className="mx-auto my-12 max-w-sm">
-            <CardHeader>
-                <CardTitle>
-                    {uri ? 'Set up two-factor authentication' : 'Verify your login'}
-                </CardTitle>
-                <CardDescription>
-                    {uri
-                        ? 'Scan this code with your authenticator app, then enter the six digits.'
-                        : 'Enter the latest code from your authenticator app.'}
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
+        <section className="mx-auto flex min-h-[78svh] max-w-md items-center px-4 py-12">
+            <div className="w-full rounded-3xl bg-card p-7 shadow-sm ring-1 ring-border/60 md:p-9">
+                <div className="mb-6 text-center">
+                    <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-palace-yellow text-[#230101] shadow-xs">
+                        <ShieldCheck className="size-7" />
+                    </span>
+                    <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
+                        - ADMIN SECURITY -
+                    </p>
+                    <h1 className={`text-3xl font-bold ${pangaiaBold.className}`}>
+                        {uri ? 'Set up 2FA' : 'Verify your login'}
+                    </h1>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                        {uri
+                            ? 'Scan this code with your authenticator app, then enter the six digits.'
+                            : 'Enter the latest 6-digit code from your authenticator app.'}
+                    </p>
+                </div>
                 {uri && (
-                    <Image
-                        className="mx-auto"
-                        unoptimized
-                        src={await QRCode.toDataURL(uri, { width: 220 })}
-                        width={220}
-                        height={220}
-                        alt="Authenticator setup QR code"
-                    />
+                    <div className="mx-auto mb-6 w-fit rounded-2xl bg-white p-3.5 shadow-xs ring-1 ring-border/60">
+                        <Image
+                            className="block"
+                            unoptimized
+                            src={await QRCode.toDataURL(uri, { width: 220, margin: 1 })}
+                            width={220}
+                            height={220}
+                            alt="Authenticator setup QR code"
+                        />
+                    </div>
                 )}
-                <form action={check} className="flex flex-col gap-4">
+                <form action={check} className="flex flex-col gap-5">
                     <Field>
-                        <FieldLabel htmlFor="code">Authenticator code</FieldLabel>
+                        <FieldLabel htmlFor="code" className="text-sm font-semibold">
+                            Authenticator code
+                        </FieldLabel>
                         <Input
                             id="code"
                             name="code"
                             inputMode="numeric"
                             pattern="[0-9]{6}"
                             maxLength={6}
+                            placeholder="000000"
                             autoComplete="one-time-code"
                             required
+                            className="h-12 rounded-xl text-center font-mono text-xl tracking-[0.4em]"
                         />
                     </Field>
                     {(await searchParams).invalid && (
-                        <p role="alert">
+                        <p
+                            role="alert"
+                            className="rounded-xl bg-destructive/10 px-4 py-3 text-center text-xs font-medium text-destructive"
+                        >
                             Use a fresh code. After five failed attempts, wait five minutes.
                         </p>
                     )}
-                    <Button type="submit">Verify and open dashboard</Button>
+                    <Button
+                        type="submit"
+                        size="lg"
+                        className="h-12 w-full rounded-full bg-action font-semibold text-action-foreground hover:bg-action/90"
+                    >
+                        Verify and open dashboard
+                    </Button>
                 </form>
-            </CardContent>
-        </Card>
+            </div>
+        </section>
     );
 }

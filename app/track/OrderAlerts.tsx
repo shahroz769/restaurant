@@ -70,19 +70,21 @@ export default function OrderAlerts({ number, publicKey }: { number: string; pub
         }
     }
     return (
-        <div className="space-y-2">
+        <div className="space-y-2 text-center">
             <Button
                 variant="outline"
-                className="min-h-11 w-full"
+                className="min-h-11 w-full rounded-full"
                 disabled={busy}
                 onClick={() => void toggle(registration)}
             >
                 {enabled ? <BellOff /> : <Bell />}
                 {enabled ? 'Turn off order alerts' : 'Notify me about this order'}
             </Button>
-            <p role="status" className="text-sm text-muted-foreground">
-                {message}
-            </p>
+            {message && (
+                <p role="status" className="text-xs text-muted-foreground">
+                    {message}
+                </p>
+            )}
         </div>
     );
 }
