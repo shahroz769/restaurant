@@ -7,11 +7,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-type PillMetric = { left: number; width: number; center: number };
+type PillMetric = { top: number; right: number; bottom: number; left: number; center: number };
+
+const PILL_TEXT_CLASS =
+    'rounded-full border border-transparent bg-clip-padding h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold whitespace-nowrap';
 
 export default function CategoriesNavigation({ categories }: { categories: readonly string[] }) {
     const stripRef = useRef<HTMLDivElement>(null);
-    const [activeCategory, setActiveCategory] = useState(0);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -39,24 +41,38 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         let scrollRaf = 0;
         let measureRaf = 0;
 
+        const insetFor = (metric: PillMetric) =>
+            `inset(${metric.top}px ${metric.right}px ${metric.bottom}px ${metric.left}px round 9999px)`;
+
         const highlight = (index: number, animate: boolean) => {
             const metric = pillMetrics[index];
             if (!marker || !metric) return;
-            const prev = animate && current >= 0 ? pillMetrics[current] : null;
-            marker.getAnimations().forEach((animation) => animation.cancel());
-            marker.style.width = `${metric.width}px`;
-            marker.style.transform = `translate3d(${metric.left}px,0,0)`;
-            if (prev && metric.width && Math.abs(prev.left - metric.left) < barClientWidth) {
-                marker.animate(
-                    [
-                        {
-                            transform: `translate3d(${prev.left}px,0,0) scaleX(${prev.width / metric.width})`,
-                        },
-                        { transform: `translate3d(${metric.left}px,0,0) scaleX(1)` },
-                    ],
-                    { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' },
-                );
+            const nextClip = insetFor(metric);
+            const animations = marker.getAnimations();
+            const fromClip =
+                animate && current >= 0
+                    ? animations.length > 0
+                        ? getComputedStyle(marker).clipPath
+                        : pillMetrics[current]
+                          ? insetFor(pillMetrics[current])
+                          : null
+                    : null;
+            animations.forEach((animation) => animation.cancel());
+            marker.style.clipPath = nextClip;
+            if (fromClip && fromClip !== nextClip) {
+                marker.animate([{ clipPath: fromClip }, { clipPath: nextClip }], {
+                    duration: 240,
+                    easing: 'cubic-bezier(.23,1,.32,1)',
+                });
             }
+            if (current >= 0 && current !== index) {
+                links[current]?.removeAttribute('aria-current');
+            } else if (current === -1) {
+                for (let i = 0; i < links.length; i++) {
+                    if (i !== index) links[i].removeAttribute('aria-current');
+                }
+            }
+            links[index]?.setAttribute('aria-current', 'location');
         };
 
         const updateButtons = () => {
@@ -99,7 +115,6 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 });
             }
             current = active;
-            setActiveCategory(active);
         };
 
         const onScroll = () => {
@@ -116,13 +131,23 @@ export default function CategoriesNavigation({ categories }: { categories: reado
             const nextOffsets = headings.map((heading) =>
                 heading ? heading.getBoundingClientRect().top + y : Infinity,
             );
-            const nextMetrics = links.map((link) => ({
-                left: link.offsetLeft,
-                width: link.offsetWidth,
-                center: link.offsetLeft + link.offsetWidth / 2,
-            }));
             const nextClientWidth = bar.clientWidth;
             const nextScrollWidth = bar.scrollWidth;
+            const overlayWidth = marker?.offsetWidth ?? nextScrollWidth;
+            const overlayHeight = marker?.offsetHeight ?? bar.clientHeight;
+            const nextMetrics = links.map((link) => {
+                const left = link.offsetLeft;
+                const width = link.offsetWidth;
+                const top = link.offsetTop;
+                const height = link.offsetHeight;
+                return {
+                    top,
+                    right: Math.max(0, overlayWidth - left - width),
+                    bottom: Math.max(0, overlayHeight - top - height),
+                    left,
+                    center: left + width / 2,
+                };
+            });
 
             start = prevBottom + y;
             end = menuBottom + y - stripHeight;
@@ -132,9 +157,15 @@ export default function CategoriesNavigation({ categories }: { categories: reado
             barClientWidth = nextClientWidth;
             barScrollWidth = nextScrollWidth;
 
+            bar.setAttribute('data-ready', '');
             updateButtons();
-            if (current >= 0) highlight(current, false);
+            const prevCurrent = current;
             applyScroll();
+            if (current < 0) {
+                highlight(0, false);
+            } else if (current === prevCurrent) {
+                highlight(current, false);
+            }
         };
 
         const scheduleMeasure = () => {
@@ -202,26 +233,40 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                         data-right={canScrollRight}
                         ref={scrollContainerRef}
                     >
-                        <span
-                            aria-hidden
-                            className="category-marker pointer-events-none absolute left-0 inset-y-1 origin-left rounded-full bg-palace-yellow shadow-sm will-change-transform"
-                        />
                         {categories.map((category, index) => (
                             <SectionLink
                                 key={category}
                                 href={'#' + encodeURIComponent(categoryId(category))}
-                                aria-current={index === activeCategory ? 'location' : undefined}
+                                aria-current={index === 0 ? 'location' : undefined}
                                 className={cn(
                                     buttonVariants({
                                         variant: 'ghost',
-                                        className:
-                                            'relative rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:text-[#230101] aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
+                                        className: cn(
+                                            PILL_TEXT_CLASS,
+                                            'relative bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
+                                        ),
                                     }),
                                 )}
                             >
                                 {category}
                             </SectionLink>
                         ))}
+                        <div
+                            aria-hidden
+                            className="category-marker pointer-events-none absolute inset-y-0 left-0 z-10 flex w-max gap-1 bg-palace-yellow py-1 text-[#230101] will-change-[clip-path] sm:gap-2"
+                        >
+                            {categories.map((category) => (
+                                <span
+                                    key={category}
+                                    className={cn(
+                                        'inline-flex shrink-0 items-center justify-center',
+                                        PILL_TEXT_CLASS,
+                                    )}
+                                >
+                                    {category}
+                                </span>
+                            ))}
+                        </div>
                     </div>
                     <Button
                         size="icon"

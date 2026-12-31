@@ -70,6 +70,13 @@
 .category-pills[data-right='true'] {
     --right-edge: transparent;
 }
+.category-pills:not([data-ready]) a[aria-current='location'] {
+    background-color: var(--color-palace-yellow);
+    color: #230101;
+}
+.category-marker {
+    clip-path: inset(0 100% 0 0 round 9999px);
+}
 .category-pictures {
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
 }
@@ -363,10 +370,9 @@
     .category-pills a {
         transition:
             background-color 160ms ease-out,
-            color 160ms ease-out,
             scale 150ms ease-out;
     }
-    .category-pills a:active {
+    .category-pills a:not([aria-current='location']):active {
         scale: 0.96;
     }
     .order-drawer:not([data-swiping]) {
