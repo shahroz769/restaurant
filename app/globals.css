@@ -290,8 +290,9 @@
         --rows: var(--pairs);
     }
 }
-@supports not (content-visibility: auto) {
+@supports (not (content-visibility: auto)) or (-webkit-touch-callout: none) {
     .menu-grid {
+        content-visibility: visible;
         contain: layout style paint;
     }
 }
@@ -374,6 +375,9 @@
     }
     .order-backdrop:not([data-swiping]) {
         transition: opacity 220ms ease-out;
+    }
+    .order-backdrop[data-ending-style]:not([data-swiping]) {
+        transition-duration: calc(230ms * var(--drawer-swipe-strength, 1));
     }
     .order-drawer[data-ending-style]:not([data-swiping]) {
         transition-duration: calc(230ms * var(--drawer-swipe-strength, 1));
