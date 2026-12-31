@@ -34,30 +34,45 @@ export function AppStatus() {
     }, []);
     useEffect(() => {
         if (process.env.NODE_ENV !== 'production' || !('caches' in window)) return;
-        // Save only the public menu. The page itself includes session and cart data.
-        const { config, categories, items } = store;
-        void prunePhotos(items).catch(() => {});
-        const menu = categories.map(({ id, name }) => ({
-            name,
-            dishes: items
-                .filter((item) => item.category === id)
-                .map((item) => ({
+        const run = () => {
+            // Save only the public menu. The page itself includes session and cart data.
+            const { config, categories, items } = store;
+            void prunePhotos(items).catch(() => {});
+            const byCategory = new Map<string, typeof items>();
+            for (const item of items) {
+                let list = byCategory.get(item.category);
+                if (!list) {
+                    list = [];
+                    byCategory.set(item.category, list);
+                }
+                list.push(item);
+            }
+            const menu = categories.map(({ id, name }) => ({
+                name,
+                dishes: (byCategory.get(id) ?? []).map((item) => ({
                     name: item.engName,
                     photo: item.image ? photoKey(item.image) : undefined,
                     price: money(item.price, config.currency),
                 })),
-        }));
-        caches
-            .open('palace-menu-v1')
-            .then((cache) =>
-                cache.put(
-                    '/offline-menu.json',
-                    Response.json({ menu, brand: config.brand, saved: Date.now() }),
-                ),
-            )
-            .catch(() => {
-                // Private browsing or storage limits may prevent offline storage.
-            });
+            }));
+            caches
+                .open('palace-menu-v1')
+                .then((cache) =>
+                    cache.put(
+                        '/offline-menu.json',
+                        Response.json({ menu, brand: config.brand, saved: Date.now() }),
+                    ),
+                )
+                .catch(() => {
+                    // Private browsing or storage limits may prevent offline storage.
+                });
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(run, { timeout: 4000 });
+            return () => window.cancelIdleCallback(id);
+        }
+        const timer = globalThis.setTimeout(run, 1000);
+        return () => globalThis.clearTimeout(timer);
     }, [store]);
 
     if (online) return null;

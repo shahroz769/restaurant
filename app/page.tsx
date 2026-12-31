@@ -9,11 +9,20 @@ import CategoriesNavigation from '@/features/dining/components/categories-naviga
 import CategoryCarousel from '@/features/dining/components/category-carousel';
 import MenuCategory from '@/features/dining/components/menu-category';
 import SectionHeader from '@/components/SectionHeader';
-import { TooltipProvider } from '@/components/ui/tooltip';
+import { DescriptionTooltipLayer } from '@/features/dining/components/dish-description';
 import { DishProvider } from '@/features/order/add-dish';
 
 export default async function Home() {
     const { config, categories, items } = await storefront();
+    const byCategory = new Map<string, typeof items>();
+    for (const dish of items) {
+        let group = byCategory.get(dish.category);
+        if (!group) {
+            group = [];
+            byCategory.set(dish.category, group);
+        }
+        group.push(dish);
+    }
     return (
         <>
             <Hero brand={config.brand} />
@@ -27,16 +36,17 @@ export default async function Home() {
                     </>
                 )}
                 <DishProvider>
-                    <TooltipProvider delay={250}>
-                        {categories.map((c) => (
+                    <DescriptionTooltipLayer>
+                        {categories.map((c, index) => (
                             <MenuCategory
                                 key={c.id}
                                 category={c.name}
-                                items={items.filter((d) => d.category === c.id)}
+                                items={byCategory.get(c.id) ?? []}
                                 currency={config.currency}
+                                first={index === 0}
                             />
                         ))}
-                    </TooltipProvider>
+                    </DescriptionTooltipLayer>
                 </DishProvider>
             </section>
             <Deals />

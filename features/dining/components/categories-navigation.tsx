@@ -5,9 +5,9 @@ import SectionLink from '@/components/SectionLink';
 import { categoryId } from '../categories';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import NavHint from '@/components/NavHint';
-import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+
+type PillMetric = { left: number; width: number; center: number };
 
 export default function CategoriesNavigation({ categories }: { categories: readonly string[] }) {
     const stripRef = useRef<HTMLDivElement>(null);
@@ -22,96 +22,129 @@ export default function CategoriesNavigation({ categories }: { categories: reado
         const menu = document.getElementById('menu');
         if (!bar || !strip || !menu) return;
         const headings = categories.map((name) => document.getElementById(categoryId(name)));
-        const links = bar.querySelectorAll('a');
+        const links = Array.from(bar.querySelectorAll<HTMLAnchorElement>('a'));
         const marker = bar.querySelector<HTMLElement>('.category-marker');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        const highlight = (index: number, animate: boolean) => {
-            const link = links[index];
-            if (!marker || !link) return;
-            const left = link.offsetLeft;
-            const width = link.offsetWidth;
-            const previous = animate ? marker.getBoundingClientRect() : null;
-            const x = previous ? previous.left - link.getBoundingClientRect().left : 0;
-            marker.getAnimations().forEach((animation) => animation.cancel());
-            marker.style.width = `${width}px`;
-            marker.style.transform = `translateX(${left}px)`;
-            if (previous?.width && width && Math.abs(x) < bar.clientWidth) {
-                marker.animate(
-                    [
-                        {
-                            transform: `translateX(${left + x}px) scaleX(${previous.width / width})`,
-                        },
-                        { transform: `translateX(${left}px)` },
-                    ],
-                    { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' },
-                );
-            }
-        };
-        const updateButtons = () => {
-            setCanScrollLeft(bar.scrollLeft > 1);
-            setCanScrollRight(bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 1);
-        };
+
+        let pillMetrics: PillMetric[] = [];
+        let barClientWidth = 0;
+        let barScrollWidth = 0;
         let current = -1;
+        let inMenuState = false;
         let previousY = window.scrollY;
         let start = 0;
         let end = 0;
         let offsets: number[] = [];
         let threshold = 0;
-        const updateCategory = () => {
+        let scrollRaf = 0;
+        let measureRaf = 0;
+
+        const highlight = (index: number, animate: boolean) => {
+            const metric = pillMetrics[index];
+            if (!marker || !metric) return;
+            marker.style.transition = animate
+                ? 'transform 220ms cubic-bezier(.23,1,.32,1)'
+                : 'none';
+            marker.style.transform = `translate3d(${metric.left}px,0,0) scaleX(${metric.width})`;
+        };
+
+        const updateButtons = () => {
+            const left = bar.scrollLeft > 1;
+            const right = bar.scrollLeft + barClientWidth < barScrollWidth - 1;
+            setCanScrollLeft((prev) => (prev === left ? prev : left));
+            setCanScrollRight((prev) => (prev === right ? prev : right));
+        };
+
+        const applyScroll = () => {
+            scrollRaf = 0;
             const y = window.scrollY;
             const fastScroll = Math.abs(y - previousY) > 80;
             previousY = y;
             const inMenu = y >= start && y < end;
-            if (inMenu !== (current !== -1)) strip.toggleAttribute('data-in-menu', inMenu);
+            if (inMenu !== inMenuState) {
+                inMenuState = inMenu;
+                strip.toggleAttribute('data-in-menu', inMenu);
+            }
             if (!inMenu) {
                 current = -1;
                 return;
             }
-            const active = Math.max(
-                0,
-                offsets.findLastIndex((top) => top <= y + threshold),
-            );
+            const targetY = y + threshold;
+            let active = 0;
+            for (let i = offsets.length - 1; i >= 0; i--) {
+                if (offsets[i] <= targetY) {
+                    active = i;
+                    break;
+                }
+            }
             if (active === current) return;
-            const link = links[active];
-            if (link instanceof HTMLElement) {
+            const metric = pillMetrics[active];
+            if (metric) {
                 const smooth = current !== -1 && !fastScroll && !reduced.matches;
                 highlight(active, smooth);
                 bar.scrollTo({
-                    left: link.offsetLeft + (link.offsetWidth - bar.clientWidth) / 2,
+                    left: metric.center - barClientWidth / 2,
                     behavior: smooth ? 'smooth' : 'instant',
                 });
             }
             current = active;
             setActiveCategory(active);
         };
-        const measure = () => {
+
+        const onScroll = () => {
+            if (!scrollRaf) scrollRaf = requestAnimationFrame(applyScroll);
+        };
+
+        const runMeasure = () => {
+            measureRaf = 0;
             const y = window.scrollY;
-            start = (strip.previousElementSibling?.getBoundingClientRect().bottom ?? 0) + y;
-            end = menu.getBoundingClientRect().bottom + y - strip.offsetHeight;
-            threshold = Math.max(180, window.innerHeight / 3);
-            offsets = headings.map((heading) =>
+            // Batch all DOM reads together before any writes to avoid forced reflow.
+            const prevBottom = strip.previousElementSibling?.getBoundingClientRect().bottom ?? 0;
+            const menuBottom = menu.getBoundingClientRect().bottom;
+            const stripHeight = strip.offsetHeight;
+            const nextOffsets = headings.map((heading) =>
                 heading ? heading.getBoundingClientRect().top + y : Infinity,
             );
+            const nextMetrics = links.map((link) => ({
+                left: link.offsetLeft,
+                width: link.offsetWidth,
+                center: link.offsetLeft + link.offsetWidth / 2,
+            }));
+            const nextClientWidth = bar.clientWidth;
+            const nextScrollWidth = bar.scrollWidth;
+
+            start = prevBottom + y;
+            end = menuBottom + y - stripHeight;
+            threshold = Math.max(180, window.innerHeight / 3);
+            offsets = nextOffsets;
+            pillMetrics = nextMetrics;
+            barClientWidth = nextClientWidth;
+            barScrollWidth = nextScrollWidth;
+
             updateButtons();
             if (current >= 0) highlight(current, false);
-            updateCategory();
+            applyScroll();
         };
-        const observer = new ResizeObserver(measure);
+
+        const scheduleMeasure = () => {
+            if (!measureRaf) measureRaf = requestAnimationFrame(runMeasure);
+        };
+
+        const observer = new ResizeObserver(scheduleMeasure);
         observer.observe(bar);
         observer.observe(strip);
-        observer.observe(menu);
-        links.forEach((link) => observer.observe(link));
-        const hero = document.getElementById('home');
-        if (hero) observer.observe(hero);
-        bar.addEventListener('scroll', updateButtons, { passive: true });
-        window.addEventListener('scroll', updateCategory, { passive: true });
-        window.addEventListener('resize', measure);
-        measure();
+        const onBarScroll = () => updateButtons();
+        bar.addEventListener('scroll', onBarScroll, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', scheduleMeasure, { passive: true });
+        runMeasure();
         return () => {
             observer.disconnect();
-            bar.removeEventListener('scroll', updateButtons);
-            window.removeEventListener('scroll', updateCategory);
-            window.removeEventListener('resize', measure);
+            cancelAnimationFrame(scrollRaf);
+            cancelAnimationFrame(measureRaf);
+            bar.removeEventListener('scroll', onBarScroll);
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', scheduleMeasure);
         };
     }, [categories]);
 
@@ -133,64 +166,58 @@ export default function CategoriesNavigation({ categories }: { categories: reado
 
     return (
         <div ref={stripRef} className="category-anchor sticky top-0 z-20 pointer-events-none">
-            <TooltipProvider delay={250}>
-                <nav
-                    aria-label="Menu categories"
-                    className="category-strip floating-nav relative mx-auto p-1.5 pointer-events-auto"
-                >
-                    <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
-                        <NavHint side="bottom" label="Scroll left">
-                            <Button
-                                size="icon"
-                                disabled={!canScrollLeft}
-                                className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
-                                onClick={() => step(-1)}
-                                aria-label="Scroll left"
+            <nav
+                aria-label="Menu categories"
+                className="category-strip floating-nav relative mx-auto p-1.5 pointer-events-auto"
+            >
+                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
+                    <Button
+                        size="icon"
+                        disabled={!canScrollLeft}
+                        className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
+                        onClick={() => step(-1)}
+                        aria-label="Scroll left"
+                    >
+                        <ChevronLeft className="size-5" />
+                    </Button>
+                    <div
+                        className="category-pills relative flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
+                        data-left={canScrollLeft}
+                        data-right={canScrollRight}
+                        ref={scrollContainerRef}
+                    >
+                        <span
+                            aria-hidden
+                            className="category-marker pointer-events-none absolute left-0 inset-y-1 w-px origin-left rounded-full bg-palace-yellow shadow-sm will-change-transform"
+                        />
+                        {categories.map((category, index) => (
+                            <SectionLink
+                                key={category}
+                                href={'#' + encodeURIComponent(categoryId(category))}
+                                aria-current={index === activeCategory ? 'location' : undefined}
+                                className={cn(
+                                    buttonVariants({
+                                        variant: 'ghost',
+                                        className:
+                                            'relative snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:text-[#230101] aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
+                                    }),
+                                )}
                             >
-                                <ChevronLeft className="size-5" />
-                            </Button>
-                        </NavHint>
-                        <div
-                            className="category-pills relative flex snap-x snap-proximity overflow-x-auto py-1 gap-1 sm:gap-2 no-scrollbar"
-                            data-left={canScrollLeft}
-                            data-right={canScrollRight}
-                            ref={scrollContainerRef}
-                        >
-                            <span
-                                aria-hidden
-                                className="category-marker pointer-events-none absolute left-0 inset-y-1 origin-left rounded-full bg-palace-yellow shadow-sm"
-                            />
-                            {categories.map((category, index) => (
-                                <SectionLink
-                                    key={category}
-                                    href={'#' + encodeURIComponent(categoryId(category))}
-                                    aria-current={index === activeCategory ? 'location' : undefined}
-                                    className={cn(
-                                        buttonVariants({
-                                            variant: 'ghost',
-                                            className:
-                                                'relative snap-center rounded-full h-auto px-2 sm:px-3 md:px-4 py-1 sm:py-2 text-xs sm:text-sm font-semibold bg-transparent text-white not-aria-[current=location]:hover:bg-palace-red not-aria-[current=location]:hover:text-white aria-[current=location]:text-[#230101] aria-[current=location]:hover:bg-transparent dark:aria-[current=location]:hover:bg-transparent',
-                                        }),
-                                    )}
-                                >
-                                    {category}
-                                </SectionLink>
-                            ))}
-                        </div>
-                        <NavHint side="bottom" label="Scroll right">
-                            <Button
-                                size="icon"
-                                disabled={!canScrollRight}
-                                className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
-                                onClick={() => step(1)}
-                                aria-label="Scroll right"
-                            >
-                                <ChevronRight className="size-5" />
-                            </Button>
-                        </NavHint>
+                                {category}
+                            </SectionLink>
+                        ))}
                     </div>
-                </nav>
-            </TooltipProvider>
+                    <Button
+                        size="icon"
+                        disabled={!canScrollRight}
+                        className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
+                        onClick={() => step(1)}
+                        aria-label="Scroll right"
+                    >
+                        <ChevronRight className="size-5" />
+                    </Button>
+                </div>
+            </nav>
         </div>
     );
 }

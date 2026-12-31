@@ -122,24 +122,36 @@ export default function Navbar() {
         const enteredHome = previousPath.current !== '/' && path === '/';
         previousPath.current = path;
         if (path.startsWith('/admin') || path === '/verify') return;
+        const navNodes = () =>
+            [
+                document.querySelector('.store-nav'),
+                document.querySelector('.store-nav-fade'),
+                document.querySelector('.category-anchor'),
+            ].filter(Boolean) as Element[];
         const mobile = matchMedia('(width < 48rem)');
         let anchor = window.scrollY;
         let hidden = false;
         let navigating = false;
         let frame = 0;
+        let scrollRaf = 0;
         let timer = 0;
         let maxY = 0;
         function measure() {
             maxY = document.documentElement.scrollHeight - window.innerHeight;
         }
-        const bounds = new ResizeObserver(measure);
-        bounds.observe(document.body);
-        window.addEventListener('resize', measure);
+        window.addEventListener('resize', measure, { passive: true });
         measure();
+        function setNavHidden(next: boolean) {
+            if (hidden === next) return;
+            hidden = next;
+            for (const node of navNodes()) {
+                if (next) node.setAttribute('data-nav-hidden', '');
+                else node.removeAttribute('data-nav-hidden');
+            }
+        }
         function reset() {
             anchor = window.scrollY;
-            hidden = false;
-            document.body.removeAttribute('data-nav-hidden');
+            setNavHidden(false);
         }
         function finish() {
             if (!navigating) return;
@@ -173,9 +185,11 @@ export default function Navbar() {
                 timer = window.setTimeout(finish, 3000);
             });
         }
-        function onScroll() {
+        function applyScroll() {
+            scrollRaf = 0;
             if (navigating) return;
             if (!mobile.matches) return;
+            if (!maxY) measure();
             const y = Math.max(0, Math.min(window.scrollY, maxY));
             anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
             if (y < 32 || (hidden && anchor - y >= 8)) {
@@ -183,9 +197,11 @@ export default function Navbar() {
                 else anchor = y;
             } else if (!hidden && y - anchor >= 20) {
                 anchor = y;
-                hidden = true;
-                document.body.setAttribute('data-nav-hidden', '');
+                setNavHidden(true);
             }
+        }
+        function onScroll() {
+            if (!scrollRaf) scrollRaf = requestAnimationFrame(applyScroll);
         }
         if (enteredHome && location.hash && !returning.current) navigate();
         returning.current = false;
@@ -197,7 +213,7 @@ export default function Navbar() {
         window.addEventListener('hashchange', reset);
         mobile.addEventListener('change', reset);
         return () => {
-            bounds.disconnect();
+            cancelAnimationFrame(scrollRaf);
             window.removeEventListener('resize', measure);
             finish();
             window.removeEventListener('store:section', navigate);
@@ -218,6 +234,7 @@ export default function Navbar() {
         );
     return (
         <>
+            <div aria-hidden="true" className="store-nav-fade md:hidden" />
             <nav
                 aria-label="Main"
                 className={`store-nav max-md:floating-nav flex items-center md:gap-1 md:py-5 md:px-6 ${

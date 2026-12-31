@@ -34,12 +34,12 @@
     justify-content: flex-end;
     align-items: center;
     container-type: size;
-    mask-image: linear-gradient(transparent,black 10%,black 91%,transparent);
 }
 .frame::after {
     content: '';
     background: linear-gradient(90deg, #1a06074d, transparent 58%),
-        linear-gradient(#17050038, transparent 25%,transparent 74%,#18060059);
+        linear-gradient(#17050038, transparent 25%,transparent 74%,#18060059),
+        linear-gradient(var(--slide-color, transparent), transparent 12%, transparent 88%, var(--slide-color, transparent));
 }
 .logo {
     position: absolute;

@@ -42,6 +42,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     const [existing] = actor ? await db.select().from(carts).where(eq(carts.userId, actor.id)) : [];
     return (
         <html lang="en" className={`${inter.className} ${theme}`}>
+            <head>
+                <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="" />
+                <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+            </head>
             <body className="antialiased bg-secondary text-foreground">
                 <CartProvider
                     key={actor?.id ?? 'guest'}

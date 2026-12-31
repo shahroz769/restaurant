@@ -43,6 +43,7 @@ function isLine(value: unknown): value is Line {
 }
 const storageKey = 'restaurant-cart-v2';
 const StoreContext = createContext<Store | null>(null);
+const DishMapContext = createContext<Map<string, Item & { image: string; thumbhash: string | null }> | null>(null);
 const CartOpen = createContext(false);
 export function useStore() {
     const store = useContext(StoreContext);
@@ -188,6 +189,13 @@ export function CartProvider({
         skip.current = true;
         setLines([]);
     }, []);
+    const dishMap = useMemo(() => {
+        const map = new Map<string, { image: string; thumbhash: string | null }>();
+        for (const dish of store.items) {
+            map.set(dish.productId, { image: dish.image, thumbhash: dish.thumbhash });
+        }
+        return map as Map<string, Item & { image: string; thumbhash: string | null }>;
+    }, [store.items]);
     const contextValue = useMemo(
         () => ({
             lines,
@@ -204,16 +212,18 @@ export function CartProvider({
     );
     return (
         <StoreContext.Provider value={store}>
-            <CartOpen.Provider value={open}>
-                <CartContext.Provider value={contextValue}>
-                    {error && (
-                        <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
-                            {error}
-                        </p>
-                    )}
-                    {children}
-                </CartContext.Provider>
-            </CartOpen.Provider>
+            <DishMapContext.Provider value={dishMap}>
+                <CartOpen.Provider value={open}>
+                    <CartContext.Provider value={contextValue}>
+                        {error && (
+                            <p role="alert" className="sticky top-0 z-30 bg-background p-3 text-center">
+                                {error}
+                            </p>
+                        )}
+                        {children}
+                    </CartContext.Provider>
+                </CartOpen.Provider>
+            </DishMapContext.Provider>
         </StoreContext.Provider>
     );
 }
@@ -281,21 +291,24 @@ const CartRow = memo(function CartRow({
     currency: string;
     change: (key: string, quantity: number) => void;
 }) {
-    const { items } = useStore();
+    const dishMap = useContext(DishMapContext);
     const coverId = row.dealIds?.[0] ?? row.productId;
-    const dish = items.find((item) => item.productId === coverId);
+    const dish = dishMap?.get(coverId);
     return (
         <li className="flex flex-col gap-2 py-4 text-sm">
             <div className="flex items-center gap-3">
                 <PreviewImage
                     src={dish?.image ?? ''}
                     thumbhash={dish?.thumbhash}
+                    cdnWidth={128}
+                    cdnHeight={128}
                     noReveal
                     alt=""
                     width={64}
                     height={64}
+                    decoding="async"
                     draggable={false}
-                    className="size-16 shrink-0 rounded-xl object-cover"
+                    className="size-16 shrink-0 rounded-xl bg-muted object-cover"
                 />
                 <div className="min-w-0 flex-1 space-y-1 wrap-anywhere">
                     <div className="flex flex-wrap justify-between gap-x-2 font-semibold">

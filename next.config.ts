@@ -14,10 +14,30 @@ const nextConfig: NextConfig = {
                     { key: 'Content-Security-Policy', value: "default-src 'self'" },
                 ],
             },
+            {
+                source: '/images/:path*',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=86400, stale-while-revalidate=604800',
+                    },
+                ],
+            },
+            {
+                source: '/icons/:path*',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=604800, stale-while-revalidate=2592000',
+                    },
+                ],
+            },
         ];
     },
     experimental: { turbopackRustReactCompiler: true, serverActions: { bodySizeLimit: '4mb' } },
     images: {
+        formats: ['image/avif', 'image/webp'],
+        minimumCacheTTL: 31536000,
         remotePatterns: [
             {
                 protocol: 'https',

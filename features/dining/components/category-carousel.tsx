@@ -2,7 +2,6 @@ import type { StaticImageData } from 'next/image';
 import Image from '@/components/PreviewImage';
 import assets from '@/lib/asset-previews.json';
 import Link from '@/components/SectionLink';
-import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import type { Store } from '@/features/order/options';
 import { categoryId } from '../categories';
 import appetizers from '@/assets/images/category/APPETIZERS.png';
@@ -46,16 +45,24 @@ export default function CategoryCarousel({
     categories,
     items,
 }: Pick<Store, 'categories' | 'items'>) {
+    const counts = new Map<string, number>();
+    const covers = new Map<string, { image: string; thumbhash: string | null }>();
+    for (const dish of items) {
+        counts.set(dish.category, (counts.get(dish.category) ?? 0) + 1);
+        if (dish.image && !covers.has(dish.category)) {
+            covers.set(dish.category, { image: dish.image, thumbhash: dish.thumbhash });
+        }
+    }
     return (
         <nav
             id="category-pictures"
             aria-label="Browse by category"
             className="category-pictures mt-2 md:mt-5 flex w-full overflow-x-auto no-scrollbar px-4 sm:px-6 md:px-8 lg:px-12"
         >
-            {categories.map(({ id, name }) => {
-                const dishes = items.filter((d) => d.category === id);
+            {categories.map(({ id, name }, index) => {
+                const count = counts.get(id) ?? 0;
                 const photo = photos.get(id);
-                const cover = dishes.find((d) => d.image);
+                const cover = covers.get(id);
                 const key = `category/${shortNames.get(id) ?? id}.png` as keyof typeof assets;
                 const label = shortNames.get(name) ?? name;
                 return (
@@ -64,14 +71,19 @@ export default function CategoryCarousel({
                         href={'#' + encodeURIComponent(categoryId(name))}
                         className="group flex-[0_0_45%] sm:flex-[0_0_33.333%] md:flex-[0_0_25%] lg:flex-[0_0_20%] min-w-0 p-2 max-w-[200px]"
                     >
-                        <Card className="@container h-full items-center gap-1.5 rounded-3xl bg-linear-to-t from-card to-secondary px-2 py-4 text-center ring-0">
+                        <div className="@container flex h-full flex-col items-center gap-1.5 rounded-3xl bg-linear-to-t from-card to-secondary px-2 py-4 text-center">
                             <div className="relative aspect-square w-full shrink-0">
                                 <Image
                                     src={photo ?? cover?.image ?? ''}
                                     thumbhash={photo ? assets[key] : cover?.thumbhash}
+                                    cdnWidth={photo ? undefined : 368}
+                                    cdnHeight={photo ? undefined : 368}
+                                    width={184}
+                                    height={184}
+                                    loading={index < 4 ? 'eager' : 'lazy'}
+                                    decoding="async"
                                     alt=""
-                                    fill
-                                    className="object-contain"
+                                    className="size-full object-contain"
                                     sizes="(min-width: 1024px) 184px, 33vw"
                                 />
                             </div>
@@ -79,17 +91,17 @@ export default function CategoryCarousel({
                                 aria-hidden
                                 className="h-0.5 w-10 rounded-full my-2 bg-[#D12525]"
                             />
-                            <CardTitle
+                            <span
                                 title={name}
                                 className={`w-full truncate text-xl leading-7 font-bold tracking-widest text-foreground group-hover:text-primary ${zcoolBold.className}`}
-                                style={{ fontSize: `min(1.25rem, ${120 / Math.max(1,label.length)}cqw)` }}
+                                style={{ fontSize: `min(1.25rem, ${120 / Math.max(1, label.length)}cqw)` }}
                             >
                                 {label}
-                            </CardTitle>
-                            <CardDescription className="text-xs font-semibold text-primary group-hover:text-foreground">
-                                {dishes.length} {dishes.length === 1 ? 'PRODUCT' : 'PRODUCTS'}
-                            </CardDescription>
-                        </Card>
+                            </span>
+                            <span className="text-xs font-semibold text-primary group-hover:text-foreground">
+                                {count} {count === 1 ? 'PRODUCT' : 'PRODUCTS'}
+                            </span>
+                        </div>
                     </Link>
                 );
             })}

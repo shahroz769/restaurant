@@ -20,7 +20,7 @@ function DrawerPortalEffects({
     useSheetBack(true, close);
     useEffect(() => {
         openDrawerCount += 1;
-        document.body.setAttribute('data-drawer-open', '');
+        document.querySelector('.store-nav')?.setAttribute('data-drawer-open', '');
         const viewport = viewportRef.current;
         const stopWheel = (event: WheelEvent) => {
             const target = event.target instanceof Element ? event.target : null;
@@ -46,7 +46,8 @@ function DrawerPortalEffects({
             viewport?.removeEventListener('wheel', stopWheel);
             viewport?.removeEventListener('touchmove', stopBackdropTouch);
             openDrawerCount -= 1;
-            if (openDrawerCount === 0) document.body.removeAttribute('data-drawer-open');
+            if (openDrawerCount === 0)
+                document.querySelector('.store-nav')?.removeAttribute('data-drawer-open');
         };
     }, [viewportRef]);
     return null;

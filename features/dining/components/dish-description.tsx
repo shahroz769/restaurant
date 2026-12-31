@@ -1,43 +1,77 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import { CardDescription } from '@/components/ui/card';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { useEffect, useState, type ReactNode } from 'react';
 
-export default function DishDescription({ text }: { text: string }) {
-    const ref = useRef<HTMLSpanElement>(null);
-    const id = useId();
-    const [clipped, setClipped] = useState(false);
-    const [open, setOpen] = useState(false);
+type ActiveTip = { text: string; top: number; left: number };
+
+export function DescriptionTooltipLayer({ children }: { children: ReactNode }) {
+    const [tip, setTip] = useState<ActiveTip | null>(null);
+
     useEffect(() => {
-        const node = ref.current;
-        if (!node) return;
-        const measure = () => setClipped(node.scrollHeight > node.clientHeight);
-        const observer = new ResizeObserver(measure);
-        observer.observe(node);
-        return () => observer.disconnect();
-    }, [text]);
+        if (!tip) return;
+        const close = () => setTip(null);
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') close();
+        };
+        const onPointerDown = (event: PointerEvent) => {
+            const target = event.target;
+            if (target instanceof Element && target.closest('[data-desc-tip]')) return;
+            close();
+        };
+        window.addEventListener('scroll', close, { passive: true });
+        window.addEventListener('resize', close, { passive: true });
+        window.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', onPointerDown, true);
+        return () => {
+            window.removeEventListener('scroll', close);
+            window.removeEventListener('resize', close);
+            window.removeEventListener('keydown', onKey);
+            document.removeEventListener('pointerdown', onPointerDown, true);
+        };
+    }, [tip]);
 
     return (
-        <CardDescription className="min-w-0 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground">
-            <Tooltip open={open && clipped} onOpenChange={setOpen} triggerId={id}>
-                <TooltipTrigger
-                    id={id}
-                    type="button"
-                    disabled={!clipped}
-                    tabIndex={clipped ? 0 : -1}
-                    className="block w-full text-left disabled:pointer-events-none"
-                    closeOnClick={false}
-                    onClick={() => setOpen(!open)}
+        <div
+            onClick={(event) => {
+                const target =
+                    event.target instanceof Element
+                        ? event.target.closest<HTMLElement>('[data-dish-desc]')
+                        : null;
+                if (!target) return;
+                if (target.scrollHeight <= target.clientHeight + 1) return;
+                const rect = target.getBoundingClientRect();
+                const text = target.textContent ?? '';
+                if (!text) return;
+                const left = Math.max(
+                    12,
+                    Math.min(rect.left + rect.width / 2, window.innerWidth - 12),
+                );
+                const top = Math.max(12, rect.top - 8);
+                setTip((prev) => (prev?.text === text && Math.abs(prev.top - top) < 4 ? null : { text, top, left }));
+            }}
+        >
+            {children}
+            {tip && (
+                <div
+                    role="tooltip"
+                    data-desc-tip=""
+                    className="fixed z-50 w-max max-w-[min(20rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-full rounded-lg bg-foreground px-3 py-2 text-sm leading-snug text-background shadow-md wrap-anywhere"
+                    style={{ top: tip.top, left: tip.left }}
                 >
-                    <span ref={ref} className="line-clamp-2 wrap-anywhere">
-                        {text}
-                    </span>
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[min(20rem,90vw)] text-sm leading-snug wrap-anywhere">
-                    {text}
-                </TooltipContent>
-            </Tooltip>
-        </CardDescription>
+                    {tip.text}
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default function DishDescription({ text }: { text: string }) {
+    return (
+        <p
+            data-dish-desc=""
+            className="min-w-0 line-clamp-2 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere cursor-pointer"
+        >
+            {text}
+        </p>
     );
 }

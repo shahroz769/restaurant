@@ -2,11 +2,7 @@ import Image from '@/components/PreviewImage';
 import zcoolBold from '@/app/fonts/zcoolBold';
 import type { Dish } from '@/features/order/options';
 import { categoryId } from '../categories';
-import AddDish from '@/features/order/add-dish';
 import { money } from '@/features/order/options';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import DishDescription from './dish-description';
-import { Badge } from '@/components/ui/badge';
 import { badgeColors } from '../badges';
 
 function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
@@ -24,47 +20,83 @@ function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
     );
 }
 
-function MenuItem({ menuItem, currency }: { menuItem: Dish; currency: string }) {
+function MenuItem({
+    menuItem,
+    currency,
+    priority,
+}: {
+    menuItem: Dish;
+    currency: string;
+    priority: boolean;
+}) {
     const label = menuItem.badge;
     return (
-        <Card
+        <article
             id={`dish-${menuItem.productId}`}
-            className="group h-[var(--card-height)] flex-row w-full scroll-mt-24 rounded-2xl py-0 pr-3 gap-3 bg-white/75 dark:bg-card ring-0"
+            className="group flex h-[var(--card-height)] w-full scroll-mt-24 items-center gap-3 overflow-hidden rounded-2xl bg-white/75 pr-3 text-sm text-card-foreground dark:bg-card"
         >
-            <div className="relative my-2.5 ml-2.5 h-[calc(100%-20px)] aspect-square shrink-0 overflow-hidden rounded-xl">
+            <div className="relative my-2.5 ml-2.5 size-[calc(var(--card-height)-20px)] shrink-0 overflow-hidden rounded-xl bg-muted">
                 <Image
                     src={menuItem.image}
-                    offlinePhoto
                     thumbhash={menuItem.thumbhash}
-                    loading="lazy"
+                    offlinePhoto
+                    cdnWidth={280}
+                    cdnHeight={280}
+                    width={140}
+                    height={140}
+                    loading={priority ? 'eager' : 'lazy'}
+                    decoding="async"
                     alt={menuItem.engName}
-                    className="object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"
-                    fill
-                    sizes="(max-width: 639px) 124px, 140px"
+                    className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
                 />
                 {label && menuItem.price !== null && (
-                    <Badge
-                        className={`absolute top-2 left-2 rounded-md text-[11px] font-semibold shadow-sm ${badgeColors[label]}`}
+                    <span
+                        className={`absolute top-2 left-2 inline-flex h-5 items-center rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-sm ${badgeColors[label]}`}
                     >
                         {label}
-                    </Badge>
+                    </span>
                 )}
             </div>
-            <div className="flex flex-col justify-center gap-1 min-w-0 flex-1">
-                <CardHeader className="gap-1 px-0">
-                    <CardTitle className="line-clamp-2 text-lg md:text-xl leading-5 sm:leading-6 font-semibold text-gray-800 dark:text-card-foreground">
-                        {menuItem.engName}
-                    </CardTitle>
-                    <DishDescription text={menuItem.description} />
-                </CardHeader>
-                <CardContent className="flex items-center justify-between gap-1 px-0">
+            <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
+                <h3 className="line-clamp-2 text-lg md:text-xl leading-5 sm:leading-6 font-semibold text-gray-800 dark:text-card-foreground">
+                    {menuItem.engName}
+                </h3>
+                <p
+                    data-dish-desc=""
+                    className="min-w-0 line-clamp-2 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere"
+                >
+                    {menuItem.description}
+                </p>
+                <div className="flex items-center justify-between gap-1">
                     <p className="text-sm md:text-base font-bold text-gray-800 dark:text-price">
                         {money(menuItem.price, currency)}
                     </p>
-                    {menuItem.price !== null && <AddDish dish={menuItem} />}
-                </CardContent>
+                    {menuItem.price !== null && (
+                        <button
+                            type="button"
+                            data-slot="button"
+                            data-add-dish={menuItem.productId}
+                            aria-haspopup="dialog"
+                            aria-label={`Add ${menuItem.engName} to cart`}
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-action text-action-foreground transition-[background-color,opacity,transform] outline-none select-none hover:bg-action/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+                        >
+                            <svg
+                                aria-hidden="true"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={2}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="pointer-events-none size-5"
+                            >
+                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12M9 21a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm11 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" />
+                            </svg>
+                        </button>
+                    )}
+                </div>
             </div>
-        </Card>
+        </article>
     );
 }
 
@@ -72,10 +104,12 @@ export default function MenuCategory({
     category,
     items,
     currency,
+    first = false,
 }: {
     category: string;
     items: Dish[];
     currency: string;
+    first?: boolean;
 }) {
     return (
         <section className="w-full px-4 md:px-6 lg:px-8 my-6 md:my-8 lg:my-12">
@@ -90,11 +124,12 @@ export default function MenuCategory({
                         } as React.CSSProperties
                     }
                 >
-                    {items.map((menuItem) => (
+                    {items.map((menuItem, idx) => (
                         <MenuItem
                             key={menuItem.productId}
                             menuItem={menuItem}
                             currency={currency}
+                            priority={first && idx < 4}
                         />
                     ))}
                 </div>

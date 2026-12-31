@@ -14,15 +14,19 @@ export default function ThemeToggle({ standalone = false }: { standalone?: boole
             }
             onClick={() => {
                 const root = document.documentElement;
-                const theme = getComputedStyle(root).colorScheme === 'dark' ? 'light' : 'dark';
+                const isDark =
+                    root.classList.contains('dark') ||
+                    (!root.classList.contains('light') &&
+                        matchMedia('(prefers-color-scheme: dark)').matches);
+                const theme = isDark ? 'light' : 'dark';
                 root.classList.remove('light', 'dark');
                 root.classList.add(theme);
                 document.cookie = `theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
             }}
         >
             <span aria-hidden className="theme-icons grid size-5">
-                <Moon className="col-start-1 row-start-1 size-5 dark:scale-25 dark:opacity-0 dark:motion-safe:blur-[4px]" />
-                <Sun className="col-start-1 row-start-1 size-5 scale-25 opacity-0 motion-safe:blur-[4px] dark:scale-100 dark:opacity-100 dark:motion-safe:blur-none" />
+                <Moon className="col-start-1 row-start-1 size-5 dark:scale-25 dark:opacity-0" />
+                <Sun className="col-start-1 row-start-1 size-5 scale-25 opacity-0 dark:scale-100 dark:opacity-100" />
             </span>
             <span className={standalone ? 'sr-only' : undefined}>
                 <span className="dark:hidden">Switch to dark mode</span>

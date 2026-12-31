@@ -1,4 +1,4 @@
-import Image from '@/components/PreviewImage';
+import Image from 'next/image';
 import burger from '@/assets/images/burger.png';
 import pizza from '@/assets/images/pizza.png';
 import barlow from '@/app/fonts/barlowCondensedBold';
@@ -13,7 +13,7 @@ export default function Marquee({ brand }: { brand: string }) {
                 data-marquee=""
                 className={`food-marquee flex w-max text-6xl leading-none uppercase md:text-[100px] ${barlow.className}`}
             >
-                {Array.from({ length: 4 }, (_, copy) => (
+                {Array.from({ length: 2 }, (_, copy) => (
                     <div key={copy} className="flex items-center">
                         {words.map((word, index) => (
                             <div key={word} className="flex items-center">
@@ -28,10 +28,10 @@ export default function Marquee({ brand }: { brand: string }) {
 
                                 <Image
                                     src={index % 2 ? pizza : burger}
-                                    asset={index % 2 ? 'pizza.png' : 'burger.png'}
                                     alt=""
                                     width={60}
                                     height={70}
+                                    decoding="async"
                                     className="mx-2 w-9 md:mx-4 md:w-[60px]"
                                 />
                             </div>

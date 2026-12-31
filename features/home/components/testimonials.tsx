@@ -1,9 +1,8 @@
-import Image from '@/components/PreviewImage';
+import Image from 'next/image';
 import first from '@/assets/images/testimonials/testimonial1.jpg';
 import second from '@/assets/images/testimonials/testimonial2.jpg';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
 import SectionHeader from '@/components/SectionHeader';
-import { Card } from '@/components/ui/card';
 
 const reviews = [
     [
@@ -36,10 +35,10 @@ export default function Testimonials() {
                         const repeated = index >= reviews.length;
                         const author = index % 2 ? 'Muhammad Usman' : 'Mehmood Khan';
                         return (
-                            <Card
+                            <article
                                 key={index}
                                 aria-hidden={repeated}
-                                className={`mx-4 w-[min(82vw,400px)] rounded-lg bg-gray-50 dark:bg-card p-6 ring-0 ${repeated ? 'motion-reduce:hidden' : ''}`}
+                                className={`mx-4 flex w-[min(82vw,400px)] flex-col gap-4 rounded-lg bg-gray-50 p-6 text-sm text-card-foreground dark:bg-card ${repeated ? 'motion-reduce:hidden' : ''}`}
                             >
                                 <blockquote className="grow text-gray-600 dark:text-muted-foreground">
                                     <h3
@@ -52,19 +51,16 @@ export default function Testimonials() {
                                 <div className="flex items-center gap-4 border-t border-gray-200 dark:border-border pt-6 font-semibold text-gray-800 dark:text-foreground">
                                     <Image
                                         src={index % 2 ? second : first}
-                                        asset={
-                                            index % 2
-                                                ? 'testimonials/testimonial2.jpg'
-                                                : 'testimonials/testimonial1.jpg'
-                                        }
                                         alt=""
                                         width={64}
                                         height={64}
+                                        loading="lazy"
+                                        decoding="async"
                                         className="size-16 rounded-full object-cover"
                                     />
                                     {author}
                                 </div>
-                            </Card>
+                            </article>
                         );
                     })}
                 </div>

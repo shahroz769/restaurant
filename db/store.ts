@@ -19,17 +19,18 @@ export const catalog = cache(async (): Promise<Store> => {
 export const storefront = cache(async () => {
     const { config, categories, items, deals } = await catalog();
     const visible = categories.filter((c) => c.active);
-    const products = items.filter((d) => d.active && visible.some((c) => c.id === d.category));
+    const visibleIds = new Set(visible.map((c) => c.id));
+    const products = items.filter((d) => d.active && visibleIds.has(d.category));
+    const populatedCategories = new Set(products.map((p) => p.category));
+    const orderableProductIds = new Set(
+        products.filter((dish) => dish.price !== null).map((dish) => dish.productId),
+    );
     return {
         config,
-        categories: visible.filter((c) => products.some((p) => p.category === c.id)),
+        categories: visible.filter((c) => populatedCategories.has(c.id)),
         items: products,
         deals: deals.filter(
-            (deal) =>
-                deal.active &&
-                deal.ids.every((id) =>
-                    products.some((dish) => dish.productId === id && dish.price !== null),
-                ),
+            (deal) => deal.active && deal.ids.every((id) => orderableProductIds.has(id)),
         ),
     };
 });

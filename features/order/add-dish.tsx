@@ -1,11 +1,10 @@
 'use client';
 
 import {
-    createContext,
     useCallback,
-    useContext,
     useEffect,
     useId,
+    useMemo,
     useRef,
     useState,
     type ReactNode,
@@ -13,7 +12,7 @@ import {
 import { Drawer } from '@base-ui/react/drawer';
 import OrderDrawer, { schedulePrepareSwipeStyles } from '@/components/OrderDrawer';
 import Quantity from './quantity';
-import { Minus, Plus, ShoppingCart } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import Image from '@/components/PreviewImage';
 import { Button } from '@/components/ui/button';
 import { SheetHeader } from '@/components/ui/sheet';
@@ -29,7 +28,7 @@ import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { makeLine, money, optionsFor, quote, type Dish } from './options';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useCart } from './cart';
+import { useCart, useStore } from './cart';
 
 function Choice({
     label,
@@ -75,7 +74,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
         lines,
         store: { config },
     } = useCart();
-    const { sizes, flavors } = optionsFor(dish);
+    const { sizes, flavors } = useMemo(() => optionsFor(dish), [dish]);
     const { productId, engName: name } = dish;
     const [size, setSize] = useState('Regular');
     const [cheese, setCheese] = useState(false);
@@ -84,24 +83,29 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     const notesId = useId();
     const price = quote(dish, size, cheese);
     const [quantity, setQuantity] = useState(1);
-    const item = makeLine({
-        productId,
-        name,
-        size,
-        preference: flavor,
-        cheese,
-        notes: notes.trim(),
-        price: price ?? 0,
-    });
+    const item = useMemo(
+        () =>
+            makeLine({
+                productId,
+                name,
+                size,
+                preference: flavor,
+                cheese,
+                notes: notes.trim(),
+                price: price ?? 0,
+            }),
+        [productId, name, size, flavor, cheese, notes, price],
+    );
     const remaining = 99 - (lines.find((line) => line.key === item.key)?.quantity ?? 0);
     return (
         <>
             <div className="relative h-[min(28svh,17rem)] shrink-0 cursor-grab touch-pinch-zoom bg-muted select-none active:cursor-grabbing lg:h-[min(32svh,22rem)]">
                 <Image
                     src={dish.image}
+                    thumbhash={dish.thumbhash}
+                    cdnWidth={640}
                     draggable={false}
                     noReveal
-                    thumbhash={dish.thumbhash}
                     alt=""
                     fill
                     loading="eager"
@@ -234,23 +238,35 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
     );
 }
 
-const ShowDish = createContext<((dish: Dish, trigger: HTMLElement) => void) | null>(null);
-
 export function DishProvider({ children }: { children: ReactNode }) {
+    const store = useStore();
+    const dishById = useMemo(
+        () => new Map(store.items.map((item) => [item.productId, item])),
+        [store.items],
+    );
     const [handle] = useState(() => Drawer.createHandle<Dish>());
     const trigger = useRef<HTMLElement>(null);
     const [open, setOpen] = useState(false);
     const close = useCallback(() => setOpen(false), []);
     useEffect(() => schedulePrepareSwipeStyles(), []);
-    const show = useCallback(
-        (dish: Dish, button: HTMLElement) => {
+    const onClick = useCallback(
+        (event: React.MouseEvent<HTMLDivElement>) => {
+            const button =
+                event.target instanceof Element
+                    ? event.target.closest<HTMLButtonElement>('[data-add-dish]')
+                    : null;
+            if (!button) return;
+            const id = button.getAttribute('data-add-dish');
+            if (!id) return;
+            const dish = dishById.get(id);
+            if (!dish) return;
             trigger.current = button;
             handle.openWithPayload(dish);
         },
-        [handle],
+        [dishById, handle],
     );
     return (
-        <ShowDish.Provider value={show}>
+        <div onClick={onClick}>
             {children}
             <Drawer.Root handle={handle} modal="trap-focus" open={open} onOpenChange={setOpen}>
                 {({ payload }) =>
@@ -265,22 +281,32 @@ export function DishProvider({ children }: { children: ReactNode }) {
                     )
                 }
             </Drawer.Root>
-        </ShowDish.Provider>
+        </div>
     );
 }
 
 export default function AddDish({ dish }: { dish: Dish }) {
-    const show = useContext(ShowDish);
-    if (!show) throw new Error('Missing dish provider');
     return (
-        <Button
-            size="icon"
-            className="size-11 rounded-full"
+        <button
+            type="button"
+            data-slot="button"
+            data-add-dish={dish.productId}
             aria-haspopup="dialog"
-            onClick={(event) => show(dish, event.currentTarget)}
             aria-label={`Add ${dish.engName} to cart`}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-action text-action-foreground transition-[background-color,opacity,transform] outline-none select-none hover:bg-action/80 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-            <ShoppingCart className="size-5" />
-        </Button>
+            <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pointer-events-none size-5"
+            >
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12M9 21a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm11 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" />
+            </svg>
+        </button>
     );
 }

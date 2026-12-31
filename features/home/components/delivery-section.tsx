@@ -1,4 +1,4 @@
-import Image, { ThumbHashImage } from '@/components/PreviewImage';
+import { ThumbHashImage } from '@/components/PreviewImage';
 import assets from '@/lib/asset-previews.json';
 import type { Store } from '@/features/order/options';
 import SectionLink from '@/components/SectionLink';
@@ -15,13 +15,14 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
             id="contact-section"
             className="relative isolate flex min-h-[600px] items-center justify-center px-4 py-12"
         >
-            <Image
+            <img
                 src={photo?.image ?? '/images/bg.avif'}
-                thumbhash={hash}
                 alt=""
-                fill
-                sizes="100vw"
-                className="-z-20 object-cover"
+                width={1280}
+                height={720}
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 -z-20 h-full w-full object-cover"
             />
             <div className="absolute inset-0 -z-10 bg-black/50" />
             <div className="relative isolate grid w-full max-w-4xl overflow-hidden rounded-3xl bg-black shadow-2xl md:grid-cols-2">

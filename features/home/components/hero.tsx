@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import PreviewImage from '@/components/PreviewImage';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowLeft } from 'lucide-react';
 import logo from '@/assets/images/krunchy-palace-logo.png';
@@ -42,10 +41,14 @@ export default function Hero({ brand }: { brand: string }) {
     const [paused, setPaused] = useState(false);
     const [visible, setVisible] = useState(false);
     const [reduced, setReduced] = useState(false);
+    const [warmed, setWarmed] = useState(false);
     const hero = useRef<HTMLElement>(null);
     const start = useRef<{ x: number; y: number } | null>(null);
     const slide = slides[index];
-    const advance = (by: number) => setIndex((i) => (i + by + slides.length) % slides.length);
+    const advance = (by: number) => {
+        setWarmed(true);
+        setIndex((i) => (i + by + slides.length) % slides.length);
+    };
 
     useEffect(() => {
         const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,10 +56,14 @@ export default function Hero({ brand }: { brand: string }) {
         update();
         media.addEventListener('change', update);
         const playing = new Set<Element>();
+        let lastActive: boolean | null = null;
         function sync() {
             const active = !document.hidden && !!hero.current && playing.has(hero.current);
-            setVisible(active);
-            hero.current?.toggleAttribute('data-paused', !active);
+            if (active !== lastActive) {
+                lastActive = active;
+                setVisible(active);
+                hero.current?.toggleAttribute('data-paused', !active);
+            }
             for (const node of playing) {
                 if (node !== hero.current) node.toggleAttribute('data-playing', !document.hidden);
             }
@@ -72,7 +79,7 @@ export default function Hero({ brand }: { brand: string }) {
                         playing.add(entry.target);
                     } else {
                         playing.delete(entry.target);
-                        entry.target.removeAttribute('data-playing');
+                        if (entry.target !== hero.current) entry.target.removeAttribute('data-playing');
                     }
                 }
                 sync();
@@ -83,15 +90,28 @@ export default function Hero({ brand }: { brand: string }) {
         );
         if (hero.current) observer.observe(hero.current);
         document.querySelectorAll('[data-marquee]').forEach((node) => observer.observe(node));
+        // Defer loading non-active hero slides until idle so slide 0 gets 100% of initial bandwidth.
+        let idleId = 0;
+        let timerId: ReturnType<typeof setTimeout> | undefined;
+        if (typeof window.requestIdleCallback === 'function') {
+            idleId = window.requestIdleCallback(() => setWarmed(true), { timeout: 3500 });
+        } else {
+            timerId = globalThis.setTimeout(() => setWarmed(true), 2000);
+        }
         return () => {
             observer.disconnect();
             document.removeEventListener('visibilitychange', sync);
             media.removeEventListener('change', update);
+            if (idleId) window.cancelIdleCallback(idleId);
+            if (timerId !== undefined) globalThis.clearTimeout(timerId);
         };
     }, []);
     useEffect(() => {
         if (!visible || paused || reduced) return;
-        const timer = setTimeout(() => setIndex((i) => (i + 1) % slides.length), 6000);
+        const timer = setTimeout(() => {
+            setWarmed(true);
+            setIndex((i) => (i + 1) % slides.length);
+        }, 6000);
         return () => clearTimeout(timer);
     }, [index, visible, paused, reduced]);
 
@@ -121,32 +141,45 @@ export default function Hero({ brand }: { brand: string }) {
                 start.current = null;
             }}
         >
-            {slides.map((s, i) => (
-                <div
-                    key={s.image}
-                    className={styles.frame}
-                    data-active={i === index}
-                    aria-hidden={i !== index}
-                    style={{ backgroundColor: s.color }}
-                >
-                    <div className={styles.photo}>
-                        <PreviewImage
-                            src={'/images/cover-' + s.image + '.webp'}
-                            asset={`/images/cover-${s.image}.webp`}
-                            alt={s.alt}
-                            width={1672}
-                            height={941}
-                            unoptimized
-                            draggable={false}
-                            {...(i === 0
-                                ? { preload: true }
-                                : { loading: 'eager' as const, fetchPriority: 'low' as const })}
-                        />
+            {slides.map((s, i) => {
+                const shouldRenderImg = i === 0 || i === index || warmed;
+                return (
+                    <div
+                        key={s.image}
+                        className={styles.frame}
+                        data-active={i === index}
+                        aria-hidden={i !== index}
+                        style={
+                            {
+                                backgroundColor: s.color,
+                                '--slide-color': s.color,
+                            } as React.CSSProperties
+                        }
+                    >
+                        <div className={styles.photo}>
+                            {shouldRenderImg && (
+                                <img
+                                    src={'/images/cover-' + s.image + '.webp'}
+                                    alt={s.alt}
+                                    width={1672}
+                                    height={941}
+                                    draggable={false}
+                                    loading="eager"
+                                    decoding={i === 0 ? 'sync' : 'async'}
+                                    fetchPriority={i === 0 ? 'high' : 'low'}
+                                />
+                            )}
+                        </div>
                     </div>
-                </div>
-            ))}
+                );
+            })}
             <div className={styles.logo}>
-                <Image src={logo} alt={brand} preload sizes="(max-width:767px) 160px, 210px" />
+                <Image
+                    src={logo}
+                    alt={brand}
+                    priority
+                    sizes="(max-width:767px) 160px, 210px"
+                />
                 <div className="absolute right-4 text-white md:hidden">
                     <ThemeToggle standalone />
                 </div>
@@ -177,7 +210,10 @@ export default function Hero({ brand }: { brand: string }) {
                             className={styles.marker}
                             aria-label={'Show ' + s.title + ' combo'}
                             aria-current={i === index}
-                            onClick={() => setIndex(i)}
+                            onClick={() => {
+                                setWarmed(true);
+                                setIndex(i);
+                            }}
                         />
                     ))}
                     <span className="ml-2 text-sm font-medium text-white/80">0{slides.length}</span>

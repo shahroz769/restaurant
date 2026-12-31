@@ -1,57 +1,111 @@
 'use client';
 
 import Image, { type ImageProps } from 'next/image';
-import { useCallback, useState } from 'react';
-import { createPngDataUri } from 'unlazy/thumbhash';
+import { useCallback, useRef, useState } from 'react';
 import fallback from '@/assets/images/dummy.png';
 import assets from '@/lib/asset-previews.json';
-import { savePhoto } from '@/lib/offline-photos';
+import { fastThumbHashToDataUri } from '@/lib/fast-thumbhash';
+import { scheduleSavePhoto } from '@/lib/offline-photos';
 
 const previews = new Map<string, string>();
-const pending = new WeakMap<Element, () => void>();
+const applied = new WeakSet<Element>();
+const pending = new WeakMap<Element, { img: HTMLImageElement; run: () => boolean }>();
 let observer: IntersectionObserver | undefined;
-const reveals = new WeakMap<Element, Animation>();
-let visibility: IntersectionObserver | undefined;
 
-function reveal(image: HTMLImageElement) {
-    // End a one-shot reveal offscreen so scrolling back never replays the blur.
-    visibility ??= new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-            if (!entry.isIntersecting) reveals.get(entry.target)?.finish();
-        }
-    });
-    const animation = image.animate([{ filter: 'blur(5px)' }, { filter: 'blur(0px)' }], {
-        duration: 220,
-        easing: 'ease-out',
-    });
-    reveals.set(image, animation);
-    visibility.observe(image);
-    animation.onfinish = animation.oncancel = () => {
-        if (reveals.get(image) === animation) {
-            visibility?.unobserve(image);
-            reveals.delete(image);
-        }
-    };
+const CLOUDINARY_PREFIX = 'https://res.cloudinary.com/';
+const UPLOAD_SEGMENT = '/image/upload/';
+
+function decodePreview(hash: string, maxSize = 12) {
+    const key = `${maxSize}:${hash}`;
+    const cached = previews.get(key);
+    if (cached) return cached;
+    try {
+        const uri = fastThumbHashToDataUri(hash, maxSize);
+        if (previews.size >= 256) previews.clear();
+        previews.set(key, uri);
+        return uri;
+    } catch {
+        return undefined;
+    }
 }
 
-// Keep the full catalog's decoded PNGs out of the initial HTML. The browser
-// still owns lazy image fetching, including when JavaScript is unavailable.
-function watchPreview(image: HTMLImageElement, show: () => void) {
+function applyThumbHash(image: HTMLImageElement, hash: string) {
+    if (image.complete || applied.has(image)) return false;
+    const host = image.parentElement;
+    if (!host) return false;
+    const uri = decodePreview(hash, 12);
+    if (!uri) return false;
+    applied.add(image);
+    host.style.backgroundImage = `url("${uri}")`;
+    host.style.backgroundSize = 'cover';
+    host.style.backgroundPosition = 'center';
+    return true;
+}
+
+function clearThumbHash(image: HTMLImageElement, animate: boolean) {
+    const host = image.parentElement;
+    if (!applied.has(image) || !host) return;
+    applied.delete(image);
+    const cleanup = () => {
+        host.style.backgroundImage = '';
+        host.style.backgroundSize = '';
+        host.style.backgroundPosition = '';
+    };
+    if (
+        animate &&
+        typeof window !== 'undefined' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        const fade = image.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 180,
+            easing: 'ease-out',
+        });
+        fade.onfinish = fade.oncancel = cleanup;
+    } else {
+        cleanup();
+    }
+}
+
+const decodeQueue: Array<{ img: HTMLImageElement; run: () => boolean }> = [];
+let decodeRaf = 0;
+
+function flushDecodeQueue() {
+    decodeRaf = 0;
+    let budget = 4;
+    while (budget > 0 && decodeQueue.length > 0) {
+        const entry = decodeQueue.shift()!;
+        if (entry.img.complete || !entry.img.isConnected) continue;
+        if (entry.run()) budget -= 1;
+    }
+    if (decodeQueue.length > 0) {
+        decodeRaf = requestAnimationFrame(flushDecodeQueue);
+    }
+}
+
+function enqueueThumbHash(img: HTMLImageElement, run: () => boolean) {
+    decodeQueue.push({ img, run });
+    if (!decodeRaf) decodeRaf = requestAnimationFrame(flushDecodeQueue);
+}
+
+function watchThumbHash(image: HTMLImageElement, hash: string, lazy: boolean) {
     if (image.complete) return;
+    if (!lazy) {
+        applyThumbHash(image, hash);
+        return;
+    }
     observer ??= new IntersectionObserver(
         (entries) => {
             for (const { target, isIntersecting } of entries) {
                 if (!isIntersecting) continue;
                 observer?.unobserve(target);
-                pending.get(target)?.();
+                const entry = pending.get(target);
                 pending.delete(target);
+                if (entry) enqueueThumbHash(entry.img, entry.run);
             }
         },
-        { rootMargin: '1200px' },
+        { rootMargin: '400px' },
     );
-    pending.set(image, () => {
-        if (!image.complete) show();
-    });
+    pending.set(image, { img: image, run: () => applyThumbHash(image, hash) });
     observer.observe(image);
     return () => {
         observer?.unobserve(image);
@@ -59,17 +113,16 @@ function watchPreview(image: HTMLImageElement, show: () => void) {
     };
 }
 
-function decodePreview(hash: string) {
-    const cached = previews.get(hash);
-    if (cached) return cached;
-    try {
-        const uri = createPngDataUri(hash);
-        if (previews.size >= 256) previews.clear();
-        previews.set(hash, uri);
-        return uri;
-    } catch {
-        return undefined;
-    }
+export function cloudinaryTransform(url: string, width: number, height?: number) {
+    if (!url.startsWith(CLOUDINARY_PREFIX)) return url;
+    const idx = url.indexOf(UPLOAD_SEGMENT);
+    if (idx === -1) return url;
+    const after = url.slice(idx + UPLOAD_SEGMENT.length);
+    if (/^[a-z]_[^/]+/.test(after) && !/^v\d+\//.test(after)) return url;
+    const transform = height
+        ? `f_auto,q_auto:good,w_${width},h_${height},c_fill,g_auto`
+        : `f_auto,q_auto:good,w_${width},c_limit`;
+    return `${url.slice(0, idx + UPLOAD_SEGMENT.length)}${transform}/${after}`;
 }
 
 type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
@@ -77,12 +130,20 @@ type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
     noReveal?: boolean;
     thumbhash?: string | null;
     asset?: keyof typeof assets;
+    cdnWidth?: number;
+    cdnHeight?: number;
 };
 
 export function ThumbHashImage({ hash }: { hash: string }) {
-    const src = decodePreview(hash);
+    const src = decodePreview(hash, 24);
     return src ? (
-        <Image src={src} alt="" fill unoptimized className="object-cover opacity-30" />
+        <img
+            src={src}
+            alt=""
+            aria-hidden
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-30"
+        />
     ) : null;
 }
 
@@ -93,42 +154,53 @@ export default function PreviewImage({
     alt,
     offlinePhoto,
     noReveal = false,
+    cdnWidth,
+    cdnHeight,
+    decoding = 'async',
+    onLoad,
     ...props
 }: Props) {
     const [failed, setFailed] = useState<ImageProps['src'] | null>(null);
-    const [nearby, setNearby] = useState(false);
-    const observe = useCallback((image: HTMLImageElement | null) => {
-        if (image) return watchPreview(image, () => setNearby(true));
-    }, []);
     const missing = !src || src === failed;
-    const source = missing ? fallback : src;
+    const isCloudinary = !missing && typeof src === 'string' && src.startsWith(CLOUDINARY_PREFIX);
+    const source = missing
+        ? fallback
+        : isCloudinary && cdnWidth
+          ? cloudinaryTransform(src, cdnWidth, cdnHeight)
+          : src;
     const hash = missing ? assets['dummy.png'] : asset ? assets[asset] : thumbhash;
-    const deferred = props.loading === 'lazy' && !nearby;
-    const blurDataURL = hash && !deferred ? decodePreview(hash) : undefined;
+    const isLazy = props.loading === 'lazy';
+    const hashRef = useRef(hash);
+    hashRef.current = hash;
+
+    const ref = useCallback(
+        (image: HTMLImageElement | null) => {
+            if (!image || !hashRef.current) return;
+            return watchThumbHash(image, hashRef.current, isLazy);
+        },
+        [isLazy],
+    );
+
     return (
         <Image
             {...props}
-            ref={deferred ? observe : undefined}
-            key={missing ? 'fallback' : typeof source === 'string' ? source : hash}
+            ref={hash ? ref : undefined}
+            decoding={decoding}
             src={source}
             alt={alt}
-            placeholder={blurDataURL ? 'blur' : 'empty'}
-            blurDataURL={blurDataURL}
+            unoptimized={props.unoptimized ?? (isCloudinary && !!cdnWidth)}
             onLoad={(event) => {
                 const image = event.currentTarget;
+                clearThumbHash(image, !noReveal);
                 if (offlinePhoto && !missing && typeof src === 'string') {
-                    void savePhoto(image, src).catch(() => {});
+                    scheduleSavePhoto(image, src);
                 }
-                if (
-                    !noReveal &&
-                    blurDataURL &&
-                    !matchMedia('(prefers-reduced-motion: reduce)').matches
-                ) {
-                    reveal(image);
-                }
-                props.onLoad?.(event);
+                onLoad?.(event);
             }}
-            onError={() => setFailed(src)}
+            onError={(event) => {
+                clearThumbHash(event.currentTarget, false);
+                if (!missing) setFailed(src);
+            }}
         />
     );
 }
