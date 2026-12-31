@@ -1,6 +1,6 @@
 'use client';
 
-import { Moon, Sun } from 'lucide-react';
+import { Monitor, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function ThemeToggle({ standalone = false }: { standalone?: boolean }) {
@@ -14,23 +14,38 @@ export default function ThemeToggle({ standalone = false }: { standalone?: boole
             }
             onClick={() => {
                 const root = document.documentElement;
-                const isDark =
-                    root.classList.contains('dark') ||
-                    (!root.classList.contains('light') &&
-                        matchMedia('(prefers-color-scheme: dark)').matches);
-                const theme = isDark ? 'light' : 'dark';
+                const next = root.classList.contains('light')
+                    ? 'dark'
+                    : root.classList.contains('dark')
+                      ? 'device'
+                      : 'light';
                 root.classList.remove('light', 'dark');
-                root.classList.add(theme);
-                document.cookie = `theme=${theme}; Path=/; Max-Age=31536000; SameSite=Lax`;
+                if (next === 'device') {
+                    document.cookie = 'theme=; Path=/; Max-Age=0; SameSite=Lax';
+                } else {
+                    root.classList.add(next);
+                    document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+                }
             }}
         >
             <span aria-hidden className="theme-icons grid size-5">
-                <Moon className="col-start-1 row-start-1 size-5 dark:scale-25 dark:opacity-0" />
-                <Sun className="col-start-1 row-start-1 size-5 scale-25 opacity-0 dark:scale-100 dark:opacity-100" />
+                <Monitor className="theme-icon-device col-start-1 row-start-1 size-5" />
+                <Sun className="theme-icon-light col-start-1 row-start-1 size-5" />
+                <Moon className="theme-icon-dark col-start-1 row-start-1 size-5" />
             </span>
             <span className={standalone ? 'sr-only' : undefined}>
-                <span className="dark:hidden">Switch to dark mode</span>
-                <span className="hidden dark:block">Switch to light mode</span>
+                <span className="theme-label theme-label-device">
+                    Theme: Device
+                    <span className="sr-only">. Switch to light mode</span>
+                </span>
+                <span className="theme-label theme-label-light">
+                    Theme: Light
+                    <span className="sr-only">. Switch to dark mode</span>
+                </span>
+                <span className="theme-label theme-label-dark">
+                    Theme: Dark
+                    <span className="sr-only">. Switch to device theme</span>
+                </span>
             </span>
         </Button>
     );

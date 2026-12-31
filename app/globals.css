@@ -322,6 +322,24 @@
 :where(button, a[href]) {
     touch-action: manipulation;
 }
+.theme-icons > svg {
+    opacity: 0;
+    scale: 0.25;
+}
+:root:not(.light):not(.dark) .theme-icon-device,
+:root.light .theme-icon-light,
+:root.dark .theme-icon-dark {
+    opacity: 1;
+    scale: 1;
+}
+.theme-label {
+    display: none;
+}
+:root:not(.light):not(.dark) .theme-label-device,
+:root.light .theme-label-light,
+:root.dark .theme-label-dark {
+    display: inline;
+}
 @media (prefers-reduced-motion: no-preference) {
     .theme-icons svg {
         transition-property: opacity, scale;
