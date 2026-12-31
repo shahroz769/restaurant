@@ -185,6 +185,10 @@ export default function Navbar() {
                 timer = window.setTimeout(finish, 3000);
             });
         }
+        // Match Chrome for Android's ~56dp toolbar hide/show feel (avoid hiding on short nudges).
+        const TOP_ZONE = 56;
+        const HIDE_DISTANCE = 72;
+        const SHOW_DISTANCE = 32;
         function applyScroll() {
             scrollRaf = 0;
             if (navigating) return;
@@ -192,10 +196,10 @@ export default function Navbar() {
             if (!maxY) measure();
             const y = Math.max(0, Math.min(window.scrollY, maxY));
             anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
-            if (y < 32 || (hidden && anchor - y >= 8)) {
+            if (y < TOP_ZONE || (hidden && anchor - y >= SHOW_DISTANCE)) {
                 if (hidden) reset();
                 else anchor = y;
-            } else if (!hidden && y - anchor >= 20) {
+            } else if (!hidden && y - anchor >= HIDE_DISTANCE) {
                 anchor = y;
                 setNavHidden(true);
             }
