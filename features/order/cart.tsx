@@ -6,6 +6,7 @@ import {
     useCallback,
     useContext,
     useEffect,
+    useId,
     useLayoutEffect,
     useMemo,
     useState,
@@ -20,8 +21,7 @@ import PreviewImage from '@/components/PreviewImage';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty';
 import { SheetHeader, SheetFooter } from '@/components/ui/sheet';
-import { Drawer } from '@base-ui/react/drawer';
-import OrderDrawer, { schedulePrepareSwipeStyles } from '@/components/OrderDrawer';
+import OrderDrawer from '@/components/OrderDrawer';
 import { leaveSheet } from '@/components/use-sheet-back';
 import Quantity from './quantity';
 import { money, merge, makeLine, type Item, type Line, type Store } from './options';
@@ -96,9 +96,7 @@ export function CartProvider({
     const skip = useRef(false);
     const openTimer = useRef<number | null>(null);
     useEffect(() => {
-        const cancelIdle = schedulePrepareSwipeStyles();
         return () => {
-            cancelIdle?.();
             if (openTimer.current !== null) clearTimeout(openTimer.current);
         };
     }, []);
@@ -384,20 +382,23 @@ export function Total() {
 export function CartSheet() {
     const { lines, setOpen } = useCart();
     const open = useCartOpen();
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const titleId = useId();
+    const descriptionId = useId();
     const close = useCallback(() => setOpen(false), [setOpen]);
     const count = lines.reduce((sum, row) => sum + row.quantity, 0);
     return (
-        <Drawer.Root modal="trap-focus" open={open} onOpenChange={setOpen}>
+        <>
             <NavHint label="Cart">
-                <Drawer.Trigger
+                <Button
+                    ref={triggerRef}
+                    size="icon"
+                    variant="ghost"
+                    aria-haspopup="dialog"
+                    aria-expanded={open}
                     aria-label={`Cart, ${count} items`}
-                    render={
-                        <Button
-                            size="icon"
-                            variant="ghost"
-                            className="relative size-12 rounded-full"
-                        />
-                    }
+                    onClick={() => setOpen(true)}
+                    className="relative size-12 rounded-full"
                 >
                     <ShoppingBag className="size-6" />
                     {count > 0 && (
@@ -405,14 +406,23 @@ export function CartSheet() {
                             <Quantity value={count} />
                         </span>
                     )}
-                </Drawer.Trigger>
+                </Button>
             </NavHint>
-            <OrderDrawer cart close={close}>
+            <OrderDrawer
+                open={open}
+                cart
+                titleId={titleId}
+                descriptionId={descriptionId}
+                finalFocus={triggerRef}
+                close={close}
+            >
                 <SheetHeader className="pt-1 pr-14">
-                    <Drawer.Title className="font-semibold">Your cart ({count})</Drawer.Title>
-                    <Drawer.Description className="text-sm text-muted-foreground">
+                    <h1 id={titleId} className="font-semibold">
+                        Your cart ({count})
+                    </h1>
+                    <p id={descriptionId} className="text-sm text-muted-foreground">
                         Cash on delivery
-                    </Drawer.Description>
+                    </p>
                 </SheetHeader>
                 <div
                     data-drawer-scroll=""
@@ -447,6 +457,6 @@ export function CartSheet() {
                     </SectionLink>
                 </SheetFooter>
             </OrderDrawer>
-        </Drawer.Root>
+        </>
     );
 }
