@@ -1,7 +1,6 @@
 // Fast ThumbHash-to-PNG data URI decoder tailored for smooth blurred placeholders.
-// Precomputes DCT cosine tables once per axis and uses a compact 16px max dimension
-// (4x fewer pixels and ~3.5x smaller data URIs than unlazy's 32px output, while
-// remaining visually identical once GPU bilinearly scaled as a blurred preview).
+// Precomputes DCT cosine tables once per axis and emits 3-byte RGB PNGs when opaque
+// (25% smaller and faster than RGBA), eliminating low-res Mach banding on large previews.
 
 const CRC_TABLE = new Int32Array([
     0, 498536548, 997073096, 651767980, 0x76dc4190, 0x6b6b51f4, 0x4db26158, 0x5005713c,
@@ -44,8 +43,10 @@ function crc32(bytes: Uint8Array, start: number, end: number) {
     bytes[end + 3] = c & 255;
 }
 
-function rgbaToPngDataUri(w: number, h: number, rgba: Uint8Array) {
-    const row = w * 4 + 1;
+function pixelsToPngDataUri(w: number, h: number, pixels: Uint8Array, hasAlpha: boolean) {
+    const channels = hasAlpha ? 4 : 3;
+    const colorType = hasAlpha ? 6 : 2;
+    const row = w * channels + 1;
     const idat = 6 + h * (5 + row);
     const total = 41 + idat + 16;
     const bytes = new Uint8Array(total);
@@ -54,7 +55,7 @@ function rgbaToPngDataUri(w: number, h: number, rgba: Uint8Array) {
     bytes.set(
         [
             137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, w >> 8, w & 255,
-            0, 0, h >> 8, h & 255, 8, 6, 0, 0, 0, 0, 0, 0, 0, (idat >>> 24) & 255,
+            0, 0, h >> 8, h & 255, 8, colorType, 0, 0, 0, 0, 0, 0, 0, (idat >>> 24) & 255,
             (idat >>> 16) & 255, (idat >>> 8) & 255, idat & 255, 73, 68, 65, 84, 120, 1,
         ],
         0,
@@ -75,7 +76,7 @@ function rgbaToPngDataUri(w: number, h: number, rgba: Uint8Array) {
         b = (b + a) % 65521;
         const end = i + rowBytes;
         while (i < end) {
-            const u = rgba[i++];
+            const u = pixels[i++];
             bytes[pos++] = u;
             a += u;
             b += a;
@@ -97,7 +98,7 @@ function rgbaToPngDataUri(w: number, h: number, rgba: Uint8Array) {
     return `data:image/png;base64,${encodeBase64(bytes)}`;
 }
 
-export function fastThumbHashToDataUri(base64: string, maxSize = 12) {
+export function fastThumbHashToDataUri(base64: string, maxSize = 24) {
     const hash = decodeBase64(base64);
     const { PI, min, max, cos, round } = Math;
     const header24 = hash[0] | (hash[1] << 8) | (hash[2] << 16);
@@ -156,10 +157,11 @@ export function fastThumbHashToDataUri(base64: string, maxSize = 12) {
         for (let cy = 0; cy < maxCosY; cy++) cosY[base + cy] = cos(k * cy) * 2;
     }
 
-    const rgba = new Uint8Array(w * h * 4);
+    const channels = hasAlpha ? 4 : 3;
+    const pixels = new Uint8Array(w * h * channels);
     for (let y = 0, i = 0; y < h; y++) {
         const yBase = y * maxCosY;
-        for (let x = 0; x < w; x++, i += 4) {
+        for (let x = 0; x < w; x++, i += channels) {
             const xBase = x * maxCosX;
             let l = l_dc;
             let p = p_dc;
@@ -192,12 +194,12 @@ export function fastThumbHashToDataUri(base64: string, maxSize = 12) {
             const b = l - (2 / 3) * p;
             const r = (3 * l - b + q) / 2;
             const g = r - q;
-            rgba[i] = max(0, min(255, r * 255));
-            rgba[i + 1] = max(0, min(255, g * 255));
-            rgba[i + 2] = max(0, min(255, b * 255));
-            rgba[i + 3] = max(0, min(255, a * 255));
+            pixels[i] = max(0, min(255, r * 255 + 0.5));
+            pixels[i + 1] = max(0, min(255, g * 255 + 0.5));
+            pixels[i + 2] = max(0, min(255, b * 255 + 0.5));
+            if (hasAlpha) pixels[i + 3] = max(0, min(255, a * 255 + 0.5));
         }
     }
 
-    return rgbaToPngDataUri(w, h, rgba);
+    return pixelsToPngDataUri(w, h, pixels, !!hasAlpha);
 }

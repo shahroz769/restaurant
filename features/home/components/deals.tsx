@@ -136,6 +136,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
                                     thumbhash={deal.thumbhash}
                                     cdnWidth={560}
                                     cdnHeight={400}
+                                    previewSize={32}
                                     width={390}
                                     height={285}
                                     loading="lazy"

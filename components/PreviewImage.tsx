@@ -15,7 +15,7 @@ let observer: IntersectionObserver | undefined;
 const CLOUDINARY_PREFIX = 'https://res.cloudinary.com/';
 const UPLOAD_SEGMENT = '/image/upload/';
 
-function decodePreview(hash: string, maxSize = 12) {
+function decodePreview(hash: string, maxSize = 24) {
     const key = `${maxSize}:${hash}`;
     const cached = previews.get(key);
     if (cached) return cached;
@@ -29,11 +29,11 @@ function decodePreview(hash: string, maxSize = 12) {
     }
 }
 
-function applyThumbHash(image: HTMLImageElement, hash: string, onSelf: boolean) {
+function applyThumbHash(image: HTMLImageElement, hash: string, onSelf: boolean, maxSize: number) {
     if (image.complete || hosts.has(image)) return false;
     const host = onSelf ? image : image.parentElement;
     if (!host) return false;
-    const uri = decodePreview(hash, 12);
+    const uri = decodePreview(hash, maxSize);
     if (!uri) return false;
     hosts.set(image, host);
     host.style.backgroundImage = `url("${uri}")`;
@@ -92,10 +92,11 @@ function watchThumbHash(
     hash: string,
     lazy: boolean,
     onSelf: boolean,
+    maxSize: number,
 ) {
     if (image.complete) return;
     if (!lazy) {
-        applyThumbHash(image, hash, onSelf);
+        applyThumbHash(image, hash, onSelf, maxSize);
         return;
     }
     observer ??= new IntersectionObserver(
@@ -110,7 +111,7 @@ function watchThumbHash(
         },
         { rootMargin: '400px' },
     );
-    pending.set(image, { img: image, run: () => applyThumbHash(image, hash, onSelf) });
+    pending.set(image, { img: image, run: () => applyThumbHash(image, hash, onSelf, maxSize) });
     observer.observe(image);
     return () => {
         observer?.unobserve(image);
@@ -137,10 +138,11 @@ type Props = Omit<ImageProps, 'placeholder' | 'blurDataURL'> & {
     asset?: keyof typeof assets;
     cdnWidth?: number;
     cdnHeight?: number;
+    previewSize?: number;
 };
 
 export function ThumbHashImage({ hash }: { hash: string }) {
-    const src = decodePreview(hash, 24);
+    const src = decodePreview(hash, 32);
     return src ? (
         <img
             src={src}
@@ -161,6 +163,7 @@ export default function PreviewImage({
     noReveal = false,
     cdnWidth,
     cdnHeight,
+    previewSize = 24,
     decoding = 'async',
     onLoad,
     ...props
@@ -181,9 +184,9 @@ export default function PreviewImage({
     const ref = useCallback(
         (image: HTMLImageElement | null) => {
             if (!image || !hashRef.current) return;
-            return watchThumbHash(image, hashRef.current, isLazy, noReveal);
+            return watchThumbHash(image, hashRef.current, isLazy, noReveal, previewSize);
         },
-        [isLazy, noReveal],
+        [isLazy, noReveal, previewSize],
     );
 
     return (

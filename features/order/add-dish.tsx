@@ -104,6 +104,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     src={dish.image}
                     thumbhash={dish.thumbhash}
                     cdnWidth={640}
+                    previewSize={32}
                     draggable={false}
                     noReveal
                     alt=""

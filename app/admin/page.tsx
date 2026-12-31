@@ -488,6 +488,7 @@ function SettingsForm({ store: { config } }: { store: Store }) {
                                     src={config.deliveryPhoto?.image ?? '/images/bg.avif'}
                                     thumbhash={config.deliveryPhoto?.thumbhash}
                                     asset="/images/bg.avif"
+                                    previewSize={32}
                                     alt="Current home delivery background"
                                     fill
                                     sizes="(max-width: 512px) 100vw, 480px"
