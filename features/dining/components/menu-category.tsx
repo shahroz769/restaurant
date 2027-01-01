@@ -33,35 +33,53 @@ function MenuItem({
     priority: boolean;
 }) {
     const label = menuItem.badge;
+    const available = menuItem.price !== null;
+    const imageClass =
+        'relative size-[calc(var(--card-height)-16px)] shrink-0 overflow-hidden rounded-xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10';
+    const photo = (
+        <>
+            <Image
+                src={menuItem.image}
+                thumbhash={menuItem.thumbhash}
+                offlinePhoto
+                cdnWidth={280}
+                cdnHeight={280}
+                width={140}
+                height={140}
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'low' : undefined}
+                decoding="async"
+                sizes="(min-width: 640px) 152px, 136px"
+                alt={available ? '' : menuItem.engName}
+                className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
+            />
+            {label && available && (
+                <span
+                    className={`absolute top-2 start-2 inline-flex h-5 items-center rounded-full px-2 py-0.5 text-xs leading-none font-semibold whitespace-nowrap shadow-sm ${badgeColors[label]}`}
+                >
+                    {label}
+                </span>
+            )}
+        </>
+    );
     return (
         <article
             id={`dish-${menuItem.productId}`}
             className="group flex h-[var(--card-height)] w-full scroll-mt-[calc(5.75rem+env(safe-area-inset-top))] items-center gap-3 overflow-hidden rounded-[20px] bg-white/75 p-2 pe-3 text-sm text-card-foreground dark:bg-card"
         >
-            <div className="relative size-[calc(var(--card-height)-16px)] shrink-0 overflow-hidden rounded-xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
-                <Image
-                    src={menuItem.image}
-                    thumbhash={menuItem.thumbhash}
-                    offlinePhoto
-                    cdnWidth={280}
-                    cdnHeight={280}
-                    width={140}
-                    height={140}
-                    loading={priority ? 'eager' : 'lazy'}
-                    fetchPriority={priority ? 'low' : undefined}
-                    decoding="async"
-                    sizes="(min-width: 640px) 152px, 136px"
-                    alt={menuItem.engName}
-                    className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
-                />
-                {label && menuItem.price !== null && (
-                    <span
-                        className={`absolute top-2 start-2 inline-flex h-5 items-center rounded-full px-2 py-0.5 text-xs leading-none font-semibold whitespace-nowrap shadow-sm ${badgeColors[label]}`}
-                    >
-                        {label}
-                    </span>
-                )}
-            </div>
+            {available ? (
+                <button
+                    type="button"
+                    data-add-dish={menuItem.productId}
+                    aria-haspopup="dialog"
+                    aria-label={`View ${menuItem.engName}`}
+                    className={`${imageClass} block cursor-pointer transition-transform duration-150 ease-[var(--ease-out)] focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.98]`}
+                >
+                    {photo}
+                </button>
+            ) : (
+                <div className={imageClass}>{photo}</div>
+            )}
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
                 <h3 className="line-clamp-2 text-lg leading-[1.2] font-semibold text-gray-800 md:text-xl dark:text-card-foreground">
                     {menuItem.engName}
