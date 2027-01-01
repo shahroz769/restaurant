@@ -39,6 +39,8 @@ function applyThumbHash(image: HTMLImageElement, hash: string, onSelf: boolean, 
     host.style.backgroundImage = `url("${uri}")`;
     host.style.backgroundSize = 'cover';
     host.style.backgroundPosition = 'center';
+    // Chrome can paint the photo before Next's decode-aware onLoad fires.
+    if (host !== image) image.style.opacity = '0';
     return true;
 }
 
@@ -46,6 +48,7 @@ function clearThumbHash(image: HTMLImageElement, animate: boolean) {
     const host = hosts.get(image);
     if (!host) return;
     hosts.delete(image);
+    if (host !== image) image.style.opacity = '';
     const cleanup = () => {
         host.style.backgroundImage = '';
         host.style.backgroundSize = '';
@@ -205,7 +208,11 @@ export default function PreviewImage({
     const ref = useCallback(
         (image: HTMLImageElement | null) => {
             if (!image || !hashRef.current) return;
-            return watchThumbHash(image, hashRef.current, isLazy, noReveal, previewSize);
+            const stop = watchThumbHash(image, hashRef.current, isLazy, noReveal, previewSize);
+            return () => {
+                stop?.();
+                clearThumbHash(image, false);
+            };
         },
         [isLazy, noReveal, previewSize],
     );
