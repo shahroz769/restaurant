@@ -124,7 +124,7 @@ export default function OrderDrawer({
                             aria-hidden
                             className="grid h-6 shrink-0 touch-none place-items-center cursor-grab active:cursor-grabbing"
                         >
-                            <div className="h-1 w-10 rounded-full bg-foreground/25" />
+                            <div className="h-1 w-9 rounded-full bg-foreground/20" />
                         </div>
                     )}
                     {children}
@@ -133,12 +133,17 @@ export default function OrderDrawer({
                         aria-label="Close"
                         render={
                             <Button
+                                variant="ghost"
                                 size="icon"
-                                className="absolute top-3 right-3 size-11 rounded-full border-0 shadow-sm outline-0! hover:bg-palace-red hover:text-white focus-visible:bg-foreground focus-visible:text-background focus-visible:ring-0"
+                                className={
+                                    cart
+                                        ? 'absolute top-6 end-5 size-11 rounded-full bg-muted text-foreground/80 outline-none hover:bg-foreground/12 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60'
+                                        : 'absolute top-3.5 end-3.5 size-11 rounded-full bg-popover/90 text-foreground shadow-sm ring-1 ring-black/10 backdrop-blur-sm outline-none hover:bg-popover focus-visible:ring-2 focus-visible:ring-ring/60 dark:ring-white/15'
+                                }
                             />
                         }
                     >
-                        <X className="size-5" strokeWidth={2.5} />
+                        <X className="size-[18px]" strokeWidth={2.25} absoluteStrokeWidth />
                     </Drawer.Close>
                 </Drawer.Popup>
             </Drawer.Viewport>

@@ -321,77 +321,77 @@ const CartRow = memo(function CartRow({
     const coverId = row.dealIds?.[0] ?? row.productId;
     const dish = dishMap?.get(coverId);
     return (
-        <li className="flex flex-col gap-2 py-4 text-sm">
-            <div className="flex items-center gap-3">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
-                    <PreviewImage
-                        src={dish?.image ?? ''}
-                        thumbhash={dish?.thumbhash}
-                        cdnWidth={128}
-                        cdnHeight={128}
-                        noReveal
-                        alt=""
-                        width={64}
-                        height={64}
-                        decoding="async"
-                        draggable={false}
-                        className="absolute inset-0 size-full object-cover"
-                    />
-                </div>
-                <div className="min-w-0 flex-1 space-y-1 wrap-anywhere">
+        <li className="flex items-start gap-3 py-4 text-sm">
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
+                <PreviewImage
+                    src={dish?.image ?? ''}
+                    thumbhash={dish?.thumbhash}
+                    cdnWidth={128}
+                    cdnHeight={128}
+                    noReveal
+                    alt=""
+                    width={64}
+                    height={64}
+                    decoding="async"
+                    draggable={false}
+                    className="absolute inset-0 size-full object-cover"
+                />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="space-y-0.5 wrap-anywhere">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                        <span className="font-semibold leading-snug">{row.name}</span>
-                        <span className="shrink-0 font-bold text-primary tabular-nums dark:text-price">
+                        <span className="text-[15px] leading-[1.3] font-semibold">{row.name}</span>
+                        <span className="shrink-0 text-[15px] font-bold text-primary tabular-nums dark:text-price">
                             {money(row.price * row.quantity, currency)}
                         </span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-[13px] leading-snug text-muted-foreground">
                         {[row.contents, row.size, row.preference, row.cheese ? 'Extra cheese' : '']
                             .filter(Boolean)
                             .join(' · ')}
                     </p>
                 </div>
-            </div>
-            {row.notes && (
-                <p className="rounded-lg bg-secondary/75 px-2.5 py-1.5 text-xs text-muted-foreground wrap-anywhere dark:bg-muted/70">
-                    <span className="font-semibold text-foreground/80">Note:</span> {row.notes}
-                </p>
-            )}
-            <div className="flex items-center gap-3 pt-1">
-                <div className="flex items-center rounded-full border border-border/80 bg-background/60 dark:bg-muted/40">
+                {row.notes && (
+                    <p className="rounded-xl bg-muted/70 px-3 py-2 text-[13px] leading-snug text-muted-foreground wrap-anywhere">
+                        <span className="font-semibold text-foreground/80">Note:</span> {row.notes}
+                    </p>
+                )}
+                <div className="flex items-center gap-2 pt-0.5">
+                    <div className="inline-flex h-11 items-center rounded-full border border-border/80 bg-muted/70 p-0.5 dark:bg-muted/50">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-10 rounded-full hover:bg-background/80"
+                            disabled={row.quantity === 1}
+                            aria-label={`Decrease ${row.name}`}
+                            onClick={() => change(row.key, row.quantity - 1)}
+                        >
+                            <Minus size={16} strokeWidth={2.25} absoluteStrokeWidth />
+                        </Button>
+                        <output className="min-w-7 text-center text-[15px] font-semibold tabular-nums">
+                            <Quantity value={row.quantity} />
+                        </output>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-10 rounded-full hover:bg-background/80"
+                            aria-label={`Increase ${row.name}`}
+                            disabled={row.quantity >= 99}
+                            onClick={() => change(row.key, row.quantity + 1)}
+                        >
+                            <Plus size={16} strokeWidth={2.25} absoluteStrokeWidth />
+                        </Button>
+                    </div>
                     <Button
+                        className="ms-auto size-11 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         variant="ghost"
                         size="icon"
-                        className="size-11 rounded-full"
-                        disabled={row.quantity === 1}
-                        aria-label={`Decrease ${row.name}`}
-                        onClick={() => change(row.key, row.quantity - 1)}
+                        aria-label={`Remove ${row.name}`}
+                        onClick={() => change(row.key, 0)}
                     >
-                        <Minus />
-                    </Button>
-                    <output className="min-w-6 text-center text-sm font-semibold tabular-nums">
-                        <Quantity value={row.quantity} />
-                    </output>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-11 rounded-full"
-                        aria-label={`Increase ${row.name}`}
-                        disabled={row.quantity >= 99}
-                        onClick={() => change(row.key, row.quantity + 1)}
-                    >
-                        <Plus />
+                        <Trash2 size={17} strokeWidth={2} absoluteStrokeWidth />
                     </Button>
                 </div>
-                <Button
-                    className="ms-auto size-11 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove ${row.name}`}
-                    onClick={() => change(row.key, 0)}
-                >
-                    <Trash2 />
-                </Button>
             </div>
         </li>
     );
@@ -460,16 +460,18 @@ export function CartSheet() {
                 </Drawer.Trigger>
             </NavHint>
             <OrderDrawer cart active={open || exiting} close={close}>
-                <SheetHeader className="border-b pt-1 pr-14 pb-4">
+                <SheetHeader className="gap-1 border-b px-5 pt-1 pe-16 pb-4">
                     <div className="flex items-center gap-2.5">
-                        <Drawer.Title className={`text-2xl font-bold ${pangaiaBold.className}`}>
+                        <Drawer.Title
+                            className={`text-2xl leading-[1.15] font-bold tracking-[-0.02em] ${pangaiaBold.className}`}
+                        >
                             Your cart
                         </Drawer.Title>
-                        <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-palace-yellow px-2 py-0.5 text-xs font-bold text-[#230101] tabular-nums">
+                        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-palace-yellow px-2 text-xs leading-none font-bold text-[#230101] tabular-nums">
                             {count}
                         </span>
                     </div>
-                    <Drawer.Description className="text-xs font-medium text-muted-foreground">
+                    <Drawer.Description className="text-[13px] text-muted-foreground">
                         Cash on delivery
                     </Drawer.Description>
                 </SheetHeader>
@@ -479,14 +481,14 @@ export function CartSheet() {
                 >
                     <CartLines />
                 </div>
-                <SheetFooter className="gap-3 border-t bg-popover pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+                <SheetFooter className="gap-2.5 border-t bg-popover px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
                     {count > 0 && (
                         <>
                             <Total />
                             <Link
                                 className={cn(
                                     buttonVariants({ size: 'lg' }),
-                                    'h-12 w-full rounded-full bg-action text-base font-semibold text-action-foreground hover:bg-action/90',
+                                    'h-12 w-full rounded-full bg-action text-[15px] font-semibold text-action-foreground hover:bg-action/90',
                                 )}
                                 href="/checkout"
                                 replace
@@ -500,7 +502,7 @@ export function CartSheet() {
                     <SectionLink
                         className={cn(
                             buttonVariants({ variant: 'outline' }),
-                            'h-11 w-full rounded-full border-input/70',
+                            'h-11 w-full rounded-full border-border/80 bg-transparent text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground',
                         )}
                         href="/#menu"
                         replace

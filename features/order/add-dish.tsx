@@ -45,7 +45,7 @@ function Choice({
                         variant="outline"
                         aria-pressed={value === choice}
                         onClick={() => select(choice)}
-                        className="h-11 rounded-2xl px-2 font-semibold whitespace-nowrap aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+                        className="min-h-11 h-auto rounded-2xl px-2 py-2.5 text-sm font-semibold whitespace-nowrap aria-pressed:border-primary aria-pressed:bg-primary/8 aria-pressed:text-primary aria-pressed:ring-1 aria-pressed:ring-primary"
                     >
                         {choice}
                     </Button>
@@ -113,10 +113,10 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                 data-drawer-scroll=""
                 className="min-h-0 overflow-y-auto overscroll-contain bg-popover"
             >
-                <SheetHeader className="gap-2 border-b p-5">
+                <SheetHeader className="gap-1.5 border-b p-5">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <Drawer.Title
-                            className={`min-w-0 text-2xl leading-tight font-bold wrap-anywhere sm:text-3xl ${pangaiaBold.className}`}
+                            className={`min-w-0 text-2xl leading-[1.15] font-bold tracking-[-0.02em] wrap-anywhere sm:text-3xl ${pangaiaBold.className}`}
                         >
                             {name}
                         </Drawer.Title>
@@ -124,7 +124,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             {money(price, config.currency)}
                         </span>
                     </div>
-                    <Drawer.Description className="text-sm leading-relaxed text-muted-foreground wrap-anywhere">
+                    <Drawer.Description className="text-[15px] leading-[1.45] text-muted-foreground wrap-anywhere">
                         {dish.description}
                     </Drawer.Description>
                 </SheetHeader>
@@ -139,10 +139,10 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                                         variant="outline"
                                         aria-pressed={size === option}
                                         onClick={() => setSize(option)}
-                                        className="h-auto flex-col gap-0.5 rounded-2xl px-2 py-2.5 font-semibold whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary"
+                                        className="min-h-[60px] h-auto flex-col gap-0.5 rounded-2xl px-2 py-2.5 text-sm font-semibold whitespace-normal aria-pressed:border-primary aria-pressed:bg-primary/8 aria-pressed:text-primary aria-pressed:ring-1 aria-pressed:ring-primary"
                                     >
                                         {option}
-                                        <span className="text-xs font-normal opacity-80 tabular-nums">
+                                        <span className="text-[13px] font-medium opacity-75 tabular-nums">
                                             {money(quote(dish, option, false), config.currency)}
                                         </span>
                                     </Button>
@@ -161,10 +161,10 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                     {dish.cheese !== null && (
                         <Field>
                             <span className="text-sm font-semibold">Add-ons</span>
-                            <FieldLabel className="w-full cursor-pointer rounded-2xl border p-3.5 transition-colors has-checked:border-primary has-checked:bg-primary/5">
+                            <FieldLabel className="w-full cursor-pointer rounded-2xl border p-3.5 transition-colors has-checked:border-primary has-checked:bg-primary/8 has-checked:ring-1 has-checked:ring-primary">
                                 <Checkbox checked={cheese} onCheckedChange={setCheese} />
                                 <span className="font-medium">Extra cheese</span>
-                                <span className="ml-auto font-semibold text-primary tabular-nums dark:text-price">
+                                <span className="ms-auto font-semibold text-primary tabular-nums dark:text-price">
                                     +{money(dish.cheese, config.currency)}
                                 </span>
                             </FieldLabel>
@@ -179,48 +179,48 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             maxLength={300}
                             placeholder="Any special requests?"
                             value={notes}
-                            className="rounded-2xl px-4 py-3"
+                            className="min-h-[84px] resize-none rounded-2xl px-4 py-3 placeholder:text-sm"
                             onChange={(e) => setNotes(e.target.value)}
                         />
                     </Field>
                 </FieldGroup>
             </div>
-            <div className="shrink-0 border-t bg-popover px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-5">
+            <div className="shrink-0 border-t bg-popover px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                 {quantity > remaining && (
                     <p role="status" className="mb-2 text-center text-xs font-medium text-primary">
                         Limit of 99 per selection. You can add {remaining} more.
                     </p>
                 )}
                 <div className="flex items-center gap-3">
-                    <div className="flex h-12 items-center rounded-full border border-border/80 bg-background/60 dark:bg-muted/40">
+                    <div className="flex h-12 shrink-0 items-center rounded-full border border-border/80 bg-muted/70 p-0.5 dark:bg-muted/50">
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-11 rounded-full"
+                            className="size-10 rounded-full hover:bg-background/80"
                             aria-label="Decrease quantity"
                             disabled={quantity <= 1}
                             onClick={() => setQuantity(quantity - 1)}
                         >
-                            <Minus />
+                            <Minus size={16} strokeWidth={2.25} absoluteStrokeWidth />
                         </Button>
-                        <output className="min-w-6 text-center font-semibold tabular-nums">
+                        <output className="min-w-7 text-center text-[15px] font-semibold tabular-nums">
                             <Quantity value={quantity} />
                         </output>
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-11 rounded-full"
+                            className="size-10 rounded-full hover:bg-background/80"
                             aria-label="Increase quantity"
                             disabled={quantity >= remaining}
                             onClick={() => setQuantity(quantity + 1)}
                         >
-                            <Plus />
+                            <Plus size={16} strokeWidth={2.25} absoluteStrokeWidth />
                         </Button>
                     </div>
                     <Button
                         size="lg"
                         disabled={quantity > remaining || price === null}
-                        className="min-h-12 h-auto flex-1 flex-wrap justify-evenly gap-x-2 gap-y-0 rounded-full bg-action py-1 text-base font-semibold text-action-foreground hover:bg-action/90"
+                        className="min-h-12 h-auto flex-1 justify-center gap-2 rounded-full bg-action px-5 py-1 text-[15px] font-semibold text-action-foreground hover:bg-action/90"
                         onClick={() => {
                             if (price === null) return;
                             close();
@@ -228,6 +228,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                         }}
                     >
                         <span>Add to cart</span>
+                        <span aria-hidden>·</span>
                         <span aria-live="polite" className="tabular-nums">
                             {money(price === null ? null : price * quantity, config.currency)}
                         </span>
