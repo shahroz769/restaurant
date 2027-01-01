@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ArrowLeft } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowLeft } from 'lucide-react';
 import logo from '@/assets/images/krunchy-palace-logo.png';
 import ThemeToggle from '@/components/ThemeToggle';
 import SectionLink from '@/components/SectionLink';
@@ -231,7 +231,7 @@ export default function Hero({ brand }: { brand: string }) {
                     </span>
                 </h1>
                 <SectionLink href="#menu" className={styles.cta}>
-                    View menu <ArrowRight size={20} />
+                    View menu <ArrowDown size={16} strokeWidth={2.5} absoluteStrokeWidth aria-hidden="true" />
                 </SectionLink>
             </div>
             <div className={styles.controls}>

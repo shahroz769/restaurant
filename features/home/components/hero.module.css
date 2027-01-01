@@ -93,17 +93,26 @@
 .cta {
     display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2.75rem;
     border-radius: 999px;
-    padding-block: .95rem;
-    padding-inline: 1.6rem 1.4rem;
+    padding-block: .8rem;
+    padding-inline: 1.5rem 1.25rem;
     margin-top: clamp(1.5rem, 4vh, 3rem);
     color: #281305;
     background: #fff9ed;
     font-weight: 700;
     font-size: .95rem;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
 }
-.cta:hover { background: #ffd05a; }
+@media (hover: hover) and (pointer: fine) {
+    .cta:hover { background: #ffd05a; }
+}
+.cta:active {
+    transform: scale(0.97);
+}
 .controls {
     position: absolute;
     inset-inline: var(--inset);
@@ -145,7 +154,15 @@
     .headline { animation: enter .54s cubic-bezier(.2,.7,.2,1); }
     .hero[data-paused] .headline { animation-play-state: paused; }
     .hero[data-paused] :is(.frame, .frame .photo) { transition: none; }
-    .cta, .arrow, .marker::before { transition: background-color .2s, color .2s; }
+    .cta {
+        transition:
+            transform 150ms var(--ease-out),
+            background-color 150ms ease;
+    }
+    .arrow, .marker::before { transition: background-color .2s, color .2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cta:active { transform: none; }
 }
 @keyframes enter {
     from { opacity: 0; transform: translateY(.14em); }
@@ -180,7 +197,7 @@
     .copy h1 { font-size: min(12vw, 9svh); }
     .title, .accent { display: inline-block; vertical-align: middle; }
     .kicker { justify-content: center; margin-bottom: .65rem; }
-    .cta { margin-top: 1.3rem; padding: .8rem 1.4rem; font-size: .875rem; }
+    .cta { margin-top: 1.3rem; padding-block: .75rem; padding-inline: 1.5rem 1.25rem; font-size: .875rem; }
     .controls { bottom: calc(1.5rem + var(--dock)); }
 }
 @media (width < 48rem) {
@@ -209,7 +226,7 @@
     .logo { top: .625rem; --logo-width: 7rem; }
     .kicker { display: none; }
     .photo { inset-block: 3.25rem 15.25rem; }
-    .cta { margin-top: .8rem; padding-block: .65rem; }
+    .cta { margin-top: .8rem; min-height: 2.75rem; padding-block: .65rem; }
     .marker { width: 1rem; }
 }
 @media (min-aspect-ratio: 6/5) and (width < 48rem) {
