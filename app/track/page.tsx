@@ -16,7 +16,7 @@ import {
 import { db } from '@/db';
 import { orders } from '@/db/schema';
 import { Input } from '@/components/ui/input';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Refresh } from '@/components/Refresh';
@@ -35,6 +35,8 @@ const steps = [
 
 type TrackSearchParams = Promise<{ number?: string }>;
 
+export const metadata = { title: 'Track order' };
+
 export default function Track({ searchParams }: { searchParams: TrackSearchParams }) {
     return (
         <section className="mx-auto min-h-[82svh] max-w-2xl px-4 pt-14 pb-32 md:pt-12">
@@ -42,10 +44,12 @@ export default function Track({ searchParams }: { searchParams: TrackSearchParam
                 <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
                     - LIVE ORDER STATUS -
                 </p>
-                <h1 className={`text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}>
+                <h1
+                    className={`text-balance text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}
+                >
                     Track your order
                 </h1>
-                <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground text-pretty">
                     Enter the 24-character order number from your confirmation. No sign-in needed.
                 </p>
             </div>
@@ -116,6 +120,12 @@ async function TrackResults({ searchParams }: { searchParams: TrackSearchParams 
                                 name="number"
                                 required
                                 maxLength={24}
+                                pattern="[0-9A-Fa-f]{24}"
+                                autoCapitalize="characters"
+                                autoCorrect="off"
+                                spellCheck={false}
+                                enterKeyHint="search"
+                                aria-describedby="number-hint"
                                 defaultValue={number}
                                 placeholder="e.g. A1B2C3D4E5F6…"
                                 className="h-12 rounded-full pl-11 pr-4 font-mono text-sm tracking-wider uppercase placeholder:normal-case"
@@ -129,6 +139,9 @@ async function TrackResults({ searchParams }: { searchParams: TrackSearchParams 
                             Check status
                         </Button>
                     </div>
+                    <FieldDescription id="number-hint" className="mt-1 text-xs">
+                        24-character hex code from your order confirmation.
+                    </FieldDescription>
                 </Field>
             </form>
 

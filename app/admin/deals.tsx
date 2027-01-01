@@ -93,6 +93,7 @@ function DealEditor({ store, deal }: { store: Store; deal?: Deal }) {
     const [ids, setIds] = useState(deal?.ids ?? []);
     const [price, setPrice] = useState(deal?.price == null ? '' : String(deal.price / 100));
     const [query, setQuery] = useState('');
+    const [confirmDelete, setConfirmDelete] = useState(false);
     const dishes = new Map(store.items.map((d) => [d.productId, d]));
     const selected = ids.map((id) => dishes.get(id));
     const currency = store.config.currency;
@@ -293,18 +294,37 @@ function DealEditor({ store, deal }: { store: Store; deal?: Deal }) {
                     </FieldGroup>
                 </form>
                 {deal && (
-                    <form
-                        className="mt-6 border-t pt-4"
-                        action={deleteDeal}
-                        onSubmit={(event) => {
-                            if (!window.confirm('Delete ' + deal.title + '?'))
-                                event.preventDefault();
-                        }}
-                    >
+                    <form className="mt-6 border-t pt-4" action={deleteDeal}>
                         <input type="hidden" name="id" value={deal.id} />
-                        <Button variant="destructive" type="submit">
-                            Delete deal
-                        </Button>
+                        {confirmDelete ? (
+                            <div
+                                role="group"
+                                aria-label={`Confirm deleting ${deal.title}`}
+                                className="flex flex-wrap items-center gap-3"
+                            >
+                                <p className="text-sm font-medium text-destructive">
+                                    Delete “{deal.title}”?
+                                </p>
+                                <Button variant="destructive" type="submit">
+                                    Confirm delete
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => setConfirmDelete(false)}
+                                >
+                                    Cancel
+                                </Button>
+                            </div>
+                        ) : (
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                onClick={() => setConfirmDelete(true)}
+                            >
+                                Delete deal
+                            </Button>
+                        )}
                     </form>
                 )}
             </CardContent>

@@ -63,12 +63,20 @@ function MenuItem({
                 <h3 className="line-clamp-2 text-lg md:text-xl leading-5 sm:leading-6 font-semibold text-gray-800 dark:text-card-foreground">
                     {menuItem.engName}
                 </h3>
-                <p
-                    data-dish-desc=""
-                    className="min-w-0 line-clamp-2 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere"
-                >
-                    {menuItem.description}
-                </p>
+                {menuItem.description.length > 60 ? (
+                    <button
+                        type="button"
+                        data-dish-desc=""
+                        aria-expanded="false"
+                        className="min-w-0 line-clamp-2 cursor-pointer rounded-sm text-left text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                    >
+                        {menuItem.description}
+                    </button>
+                ) : (
+                    <p className="min-w-0 line-clamp-2 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere">
+                        {menuItem.description}
+                    </p>
+                )}
                 <div className="flex items-center justify-between gap-1">
                     <p className="text-sm md:text-base font-bold text-gray-800 dark:text-price">
                         {money(menuItem.price, currency)}

@@ -56,6 +56,8 @@ type Params = {
     status?: string;
 };
 
+export const metadata = { title: 'Admin' };
+
 export default function Dashboard({ searchParams }: { searchParams: Promise<Params> }) {
     return (
         <Suspense fallback={<AdminSkeleton />}>
@@ -75,10 +77,10 @@ export function AdminSkeleton() {
                     ))}
                 </div>
             </aside>
-            <main className="p-6">
+            <div className="p-6">
                 <div className="mb-6 h-8 w-40 rounded bg-background animate-pulse" />
                 <div className="h-64 rounded-2xl bg-background animate-pulse" />
-            </main>
+            </div>
         </div>
     );
 }

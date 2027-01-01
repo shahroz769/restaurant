@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: '#ab0101', viewportFit: 'cover' 
 export async function generateMetadata(): Promise<Metadata> {
     const { config } = await storefront();
     return {
-        title: config.brand,
+        title: { default: config.brand, template: `%s — ${config.brand}` },
         applicationName: config.brand,
         appleWebApp: {
             capable: true,
@@ -43,6 +43,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <link rel="dns-prefetch" href="https://res.cloudinary.com" />
             </head>
             <body className="antialiased bg-secondary text-foreground">
+                <a
+                    href="#main-content"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-action focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-action-foreground focus:shadow-lg focus:outline-none focus:ring-3 focus:ring-ring"
+                >
+                    Skip to main content
+                </a>
                 <div aria-hidden="true" className="safari-status-bar" />
                 <CartProvider store={store}>
                     <Suspense fallback={null}>
@@ -50,7 +56,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     </Suspense>
                     <AppStatus />
                     <Navbar />
-                    <main>{children}</main>
+                    <main id="main-content" tabIndex={-1}>
+                        {children}
+                    </main>
                 </CartProvider>
             </body>
         </html>

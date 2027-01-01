@@ -28,9 +28,7 @@ export function AppStatus() {
     const store = useStore();
     useEffect(() => {
         if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return;
-        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch((error) => {
-            console.warn('Offline mode unavailable', error);
-        });
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
     }, []);
     useEffect(() => {
         if (process.env.NODE_ENV !== 'production' || !('caches' in window)) return;
@@ -121,6 +119,7 @@ export function InstallApp() {
         );
     return (
         <button
+            type="button"
             className="flex min-h-11 items-center gap-2 text-sm font-semibold"
             onClick={() => {
                 setPrompt(null);

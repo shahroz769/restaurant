@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useRef, type SubmitEvent } from 'react';
+import { useEffect, useState, useRef, type SubmitEvent } from 'react';
 import { placeOrder } from './actions';
 import { useOnline } from '@/components/AppStatus';
 import {
@@ -17,7 +17,7 @@ import {
     User,
 } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CartLines, Total, useCart } from '@/features/order/cart';
@@ -40,16 +40,26 @@ export default function Checkout() {
     const [copied, setCopied] = useState(false);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [addressInvalid, setAddressInvalid] = useState(false);
     const request = useRef('');
+    const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const itemCount = lines.reduce((sum, row) => sum + row.quantity, 0);
     const total = lines.reduce((sum, row) => sum + row.price * row.quantity, config.delivery);
+
+    useEffect(
+        () => () => {
+            if (copyTimer.current) clearTimeout(copyTimer.current);
+        },
+        [],
+    );
 
     async function copyNumber() {
         if (!number) return;
         try {
             await navigator.clipboard.writeText(number);
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            if (copyTimer.current) clearTimeout(copyTimer.current);
+            copyTimer.current = setTimeout(() => setCopied(false), 2000);
         } catch {
             /* Fallback: input/strong text is selectable. */
         }
@@ -58,6 +68,16 @@ export default function Checkout() {
     async function submit(e: SubmitEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!online || !lines.length || number || busy || saving) return;
+        const formData = new FormData(e.currentTarget);
+        const rawAddress = formData.get('address');
+        const trimmedAddress = typeof rawAddress === 'string' ? rawAddress.trim() : '';
+        if (!trimmedAddress) {
+            setAddressInvalid(true);
+            setError('Enter a delivery address.');
+            e.currentTarget.querySelector<HTMLTextAreaElement>('#address')?.focus();
+            return;
+        }
+        setAddressInvalid(false);
         setBusy(true);
         setError('');
         request.current ||= crypto.randomUUID();
@@ -65,7 +85,8 @@ export default function Checkout() {
             const result = await placeOrder(
                 lines,
                 {
-                    ...Object.fromEntries(new FormData(e.currentTarget)),
+                    ...Object.fromEntries(formData),
+                    address: trimmedAddress,
                     requestId: request.current,
                     currency: config.currency,
                     delivery: config.delivery,
@@ -188,10 +209,12 @@ export default function Checkout() {
                 <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
                     - CASH ON DELIVERY -
                 </p>
-                <h1 className={`text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}>
+                <h1
+                    className={`text-balance text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}
+                >
                     Checkout
                 </h1>
-                <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                <p className="mt-2 max-w-md text-sm text-muted-foreground text-pretty">
                     Enter your delivery details below and pay in cash when your order arrives.
                 </p>
             </div>
@@ -206,10 +229,12 @@ export default function Checkout() {
                             <MapPin className="size-5" />
                         </span>
                         <div>
-                            <h2 className={`text-2xl leading-tight font-bold ${pangaiaMedium.className}`}>
+                            <h2
+                                className={`text-balance text-2xl leading-tight font-bold ${pangaiaMedium.className}`}
+                            >
                                 Delivery details
                             </h2>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground text-pretty">
                                 No account required to place an order.
                             </p>
                         </div>
@@ -225,6 +250,7 @@ export default function Checkout() {
                                 id="customer"
                                 name="name"
                                 autoComplete="name"
+                                enterKeyHint="next"
                                 placeholder="Your full name"
                                 required
                                 pattern=".*\S.*"
@@ -239,15 +265,21 @@ export default function Checkout() {
                             </FieldLabel>
                             <Input
                                 type="tel"
+                                inputMode="tel"
                                 id="mobile"
                                 name="phone"
                                 autoComplete="tel"
+                                enterKeyHint="next"
+                                aria-describedby="mobile-hint"
                                 placeholder="03XX XXXXXXX"
                                 required
                                 pattern="\+?(?:[0-9] ?){7,15}"
                                 title="Enter 7 to 15 digits, optionally starting with +"
                                 className="h-12 rounded-xl px-4"
                             />
+                            <FieldDescription id="mobile-hint" className="text-xs">
+                                7 to 15 digits, optionally starting with +.
+                            </FieldDescription>
                         </Field>
                         <Field>
                             <FieldLabel htmlFor="address" className="flex items-center gap-1.5">
@@ -258,16 +290,29 @@ export default function Checkout() {
                                 id="address"
                                 name="address"
                                 autoComplete="street-address"
+                                enterKeyHint="done"
                                 placeholder="House/apartment, street, block and landmark"
                                 required
                                 maxLength={500}
+                                aria-invalid={addressInvalid || undefined}
+                                aria-describedby={addressInvalid ? 'address-error' : undefined}
                                 className="min-h-24 rounded-xl px-4 py-3"
-                                onChange={(e) =>
-                                    e.target.setCustomValidity(
-                                        e.target.value.trim() ? '' : 'Enter a delivery address',
-                                    )
-                                }
+                                onChange={(e) => {
+                                    const ok = Boolean(e.target.value.trim());
+                                    e.target.setCustomValidity(ok ? '' : 'Enter a delivery address');
+                                    if (ok && addressInvalid) setAddressInvalid(false);
+                                }}
+                                onBlur={(e) => {
+                                    const ok = !e.target.value || Boolean(e.target.value.trim());
+                                    e.target.setCustomValidity(ok ? '' : 'Enter a delivery address');
+                                    setAddressInvalid(!ok);
+                                }}
                             />
+                            {addressInvalid && (
+                                <p id="address-error" className="text-xs text-destructive">
+                                    Enter a delivery address.
+                                </p>
+                            )}
                         </Field>
 
                         <div className="flex items-center gap-3.5 rounded-2xl bg-secondary/75 p-4 ring-1 ring-border/50 dark:bg-muted/70">
@@ -307,9 +352,15 @@ export default function Checkout() {
                                       ? 'Syncing cart…'
                                       : `Place order · ${money(total, config.currency)}`}
                         </Button>
-                        <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
-                            <ShieldCheck className="size-3.5 text-primary" />
-                            Freshly prepared on confirmation
+                        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-muted-foreground">
+                            <span className="inline-flex items-center gap-1.5">
+                                <ShieldCheck className="size-3.5 text-primary" />
+                                Freshly prepared on confirmation
+                            </span>
+                            <span aria-hidden>·</span>
+                            <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+                                Privacy
+                            </Link>
                         </p>
                     </FieldGroup>
                 </form>

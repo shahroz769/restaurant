@@ -6,7 +6,34 @@ const nextConfig: NextConfig = {
     devIndicators: false,
     reactCompiler: true,
     headers() {
+        const csp = [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' https://res.cloudinary.com data: blob:",
+            "font-src 'self'",
+            "connect-src 'self' https://res.cloudinary.com",
+            "worker-src 'self'",
+            "manifest-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'",
+        ].join('; ');
         return [
+            {
+                source: '/:path*',
+                headers: [
+                    { key: 'X-Content-Type-Options', value: 'nosniff' },
+                    { key: 'X-Frame-Options', value: 'DENY' },
+                    { key: 'Referrer-Policy', value: 'same-origin' },
+                    {
+                        key: 'Permissions-Policy',
+                        value: 'camera=(), microphone=(), geolocation=()',
+                    },
+                    { key: 'Content-Security-Policy', value: csp },
+                ],
+            },
             {
                 source: '/sw.js',
                 headers: [

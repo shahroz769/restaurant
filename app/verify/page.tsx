@@ -14,6 +14,8 @@ import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import pangaiaBold from '@/app/fonts/pangaiaBold';
 
+export const metadata = { title: 'Verify login' };
+
 async function pending() {
     const actor = await identity();
     if (!actor?.permissions.length) redirect('/account');
@@ -110,6 +112,7 @@ async function VerifyContent({ searchParams }: { searchParams: VerifySearchParam
               label: actor.email,
               secret: await symmetricDecrypt({ key, data: factor.secret }),
           });
+    const invalid = Boolean((await searchParams).invalid);
     return (
         <section className="mx-auto flex min-h-[78svh] max-w-md items-center px-4 py-12">
             <div className="w-full rounded-3xl bg-card p-7 shadow-sm ring-1 ring-border/60 md:p-9">
@@ -120,10 +123,10 @@ async function VerifyContent({ searchParams }: { searchParams: VerifySearchParam
                     <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
                         - ADMIN SECURITY -
                     </p>
-                    <h1 className={`text-3xl font-bold ${pangaiaBold.className}`}>
+                    <h1 className={`text-balance text-3xl font-bold ${pangaiaBold.className}`}>
                         {uri ? 'Set up 2FA' : 'Verify your login'}
                     </h1>
-                    <p className="mt-2 text-sm text-muted-foreground">
+                    <p className="mt-2 text-sm text-muted-foreground text-pretty">
                         {uri
                             ? 'Scan this code with your authenticator app, then enter the six digits.'
                             : 'Enter the latest 6-digit code from your authenticator app.'}
@@ -152,14 +155,18 @@ async function VerifyContent({ searchParams }: { searchParams: VerifySearchParam
                             inputMode="numeric"
                             pattern="[0-9]{6}"
                             maxLength={6}
+                            enterKeyHint="done"
                             placeholder="000000"
                             autoComplete="one-time-code"
+                            aria-invalid={invalid || undefined}
+                            aria-describedby={invalid ? 'code-error' : undefined}
                             required
                             className="h-12 rounded-xl text-center font-mono text-xl tracking-[0.4em]"
                         />
                     </Field>
-                    {(await searchParams).invalid && (
+                    {invalid && (
                         <p
+                            id="code-error"
                             role="alert"
                             className="rounded-xl bg-destructive/10 px-4 py-3 text-center text-xs font-medium text-destructive"
                         >

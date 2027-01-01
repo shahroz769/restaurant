@@ -6,7 +6,7 @@ import pangaiaBold from '@/app/fonts/pangaiaBold';
 import pangaiaMedium from '@/app/fonts/pangaiaMedium';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 
 export default function DeliverySection({ photo }: { photo: Store['config']['deliveryPhoto'] }) {
     const hash = photo?.thumbhash ?? assets['/images/bg.avif'];
@@ -55,10 +55,12 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
                     <ThumbHashImage hash={hash} />
                 </div>
                 <div className="self-center p-8 text-white">
-                    <h2 className={`mb-4 text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}>
+                    <h2
+                        className={`mb-4 text-balance text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}
+                    >
                         Home delivery
                     </h2>
-                    <p className="mb-6 text-xl">
+                    <p className="mb-6 text-xl text-pretty">
                         Choose your dishes and enter your delivery address at checkout. Pay in cash
                         when your order arrives.
                     </p>
@@ -74,11 +76,11 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
                     className="flex flex-col justify-center gap-5 rounded-t-3xl bg-card p-6 md:rounded-l-3xl md:rounded-tr-none"
                 >
                     <h3
-                        className={`text-center text-2xl font-bold text-gray-800 dark:text-foreground ${pangaiaMedium.className}`}
+                        className={`text-center text-balance text-2xl font-bold text-gray-800 dark:text-foreground ${pangaiaMedium.className}`}
                     >
                         Track your order
                     </h3>
-                    <p className="text-sm text-gray-600 dark:text-muted-foreground">
+                    <p className="text-sm text-gray-600 text-pretty dark:text-muted-foreground">
                         Enter the order number from your confirmation. No sign-in needed.
                     </p>
                     <Field>
@@ -88,8 +90,17 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
                             name="number"
                             required
                             maxLength={24}
-                            className="h-11"
+                            pattern="[0-9A-Fa-f]{24}"
+                            autoCapitalize="characters"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            enterKeyHint="search"
+                            aria-describedby="delivery-number-hint"
+                            className="h-11 font-mono uppercase"
                         />
+                        <FieldDescription id="delivery-number-hint" className="text-xs">
+                            24-character hex code from your confirmation.
+                        </FieldDescription>
                     </Field>
                     <Button type="submit" className="h-11">
                         Check status

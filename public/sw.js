@@ -1,5 +1,5 @@
 // Change the cache version when the offline page or icon changes.
-const shell = 'palace-shell-v4';
+const shell = 'palace-shell-v5';
 const files = ['/offline.html', '/icons/palace-192.png'];
 
 async function syncBadge() {

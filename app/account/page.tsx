@@ -33,6 +33,8 @@ function statusBadgeClass(status: string) {
 
 type AccountSearchParams = Promise<{ login?: string }>;
 
+export const metadata = { title: 'Account' };
+
 export default function Account({ searchParams }: { searchParams: AccountSearchParams }) {
     return (
         <Suspense fallback={<AccountSkeleton />}>
@@ -92,11 +94,11 @@ async function AccountContent({ searchParams }: { searchParams: AccountSearchPar
                                 - {store.config.brand} -
                             </p>
                             <h1
-                                className={`text-4xl leading-tight font-bold md:text-5xl ${pangaiaBold.className}`}
+                                className={`text-balance text-4xl leading-tight font-bold md:text-5xl ${pangaiaBold.className}`}
                             >
                                 Order faster, track live
                             </h1>
-                            <p className="mt-3 text-sm leading-relaxed text-white/80">
+                            <p className="mt-3 text-sm leading-relaxed text-white/80 text-pretty">
                                 Sign in to keep your cart synced and revisit your favorite orders anytime.
                             </p>
                         </div>

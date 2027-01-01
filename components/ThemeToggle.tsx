@@ -14,11 +14,12 @@ function isDarkNow(root: HTMLElement) {
 
 function applyTheme(root: HTMLElement, next: 'light' | 'dark' | 'device') {
     root.classList.remove('light', 'dark');
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
     if (next === 'device') {
-        document.cookie = 'theme=; Path=/; Max-Age=0; SameSite=Lax';
+        document.cookie = `theme=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
     } else {
         root.classList.add(next);
-        document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax`;
+        document.cookie = `theme=${next}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
     }
 }
 

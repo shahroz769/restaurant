@@ -23,12 +23,13 @@
     <header><img src="/icons/palace-192.png" width="64" height="64" alt=""><span id="brand"></span></header>
     <h1>Can’t connect right now</h1>
     <p>Reconnect to place an order, check its status or access your account.</p>
-    <button type="button" onclick="location.reload()">Try again</button>
+    <button id="retry" type="button">Try again</button>
     <main hidden>
         <h2>Saved menu</h2>
         <p id="saved"></p>
     </main>
     <script>
+        document.getElementById('retry').addEventListener('click', () => location.reload());
         async function showMenu() {
             const response = await caches.match('/offline-menu.json', { cacheName: 'palace-menu-v1' });
             if (!response) return;

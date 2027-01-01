@@ -24,21 +24,36 @@ export default async function Footer({ brand }: { brand: string }) {
                         <h3 className="mb-4 font-semibold">Contact</h3>
                         <a
                             href="mailto:baitalayawed@gmail.com"
-                            className="break-all hover:underline"
+                            className="inline-flex min-h-11 items-center break-all hover:underline md:min-h-0"
                         >
                             baitalayawed@gmail.com
                         </a>
                     </div>
-                    <nav aria-label="Footer" className="flex flex-col items-start gap-2">
-                        <h3 className="mb-2 font-semibold">Orders</h3>
-                        <SectionLink href="#menu" className="hover:underline">
+                    <nav aria-label="Footer" className="flex flex-col items-start gap-1 md:gap-2">
+                        <h3 className="mb-1 font-semibold md:mb-2">Orders</h3>
+                        <SectionLink
+                            href="#menu"
+                            className="inline-flex min-h-11 items-center hover:underline md:min-h-0"
+                        >
                             Menu
                         </SectionLink>
-                        <Link href="/track" className="hover:underline">
+                        <Link
+                            href="/track"
+                            className="inline-flex min-h-11 items-center hover:underline md:min-h-0"
+                        >
                             Track order
                         </Link>
-                        <Link href="/account" className="hover:underline">
+                        <Link
+                            href="/account"
+                            className="inline-flex min-h-11 items-center hover:underline md:min-h-0"
+                        >
                             My orders
+                        </Link>
+                        <Link
+                            href="/privacy"
+                            className="inline-flex min-h-11 items-center hover:underline md:min-h-0"
+                        >
+                            Privacy
                         </Link>
                     </nav>
                 </div>
