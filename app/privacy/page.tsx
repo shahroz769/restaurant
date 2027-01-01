@@ -10,10 +10,10 @@ export const metadata: Metadata = { title: 'Privacy' };
 export default async function PrivacyPage() {
     const { config } = await storefront();
     return (
-        <section className="mx-auto max-w-2xl px-4 pt-14 pb-32 md:pt-12">
+        <section className="mx-auto max-w-2xl px-4 pt-3 pb-32 md:pt-12">
             <Link
                 href="/#menu"
-                className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 py-1.5 text-xs font-semibold text-muted-foreground shadow-xs ring-1 ring-border/60 transition-colors hover:text-foreground"
+                className="mb-6 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card ps-3 pe-4 text-xs font-semibold text-muted-foreground shadow-xs ring-1 ring-border/60 transition-colors hover:text-foreground"
             >
                 <ArrowLeft className="size-3.5" />
                 Back to menu
