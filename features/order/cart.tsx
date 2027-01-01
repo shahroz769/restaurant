@@ -323,7 +323,7 @@ const CartRow = memo(function CartRow({
     return (
         <li className="flex flex-col gap-2 py-4 text-sm">
             <div className="flex items-center gap-3">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
                     <PreviewImage
                         src={dish?.image ?? ''}
                         thumbhash={dish?.thumbhash}
@@ -362,7 +362,7 @@ const CartRow = memo(function CartRow({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="size-10 rounded-full"
+                        className="size-11 rounded-full"
                         disabled={row.quantity === 1}
                         aria-label={`Decrease ${row.name}`}
                         onClick={() => change(row.key, row.quantity - 1)}
@@ -375,7 +375,7 @@ const CartRow = memo(function CartRow({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="size-10 rounded-full"
+                        className="size-11 rounded-full"
                         aria-label={`Increase ${row.name}`}
                         disabled={row.quantity >= 99}
                         onClick={() => change(row.key, row.quantity + 1)}
@@ -384,7 +384,7 @@ const CartRow = memo(function CartRow({
                     </Button>
                 </div>
                 <Button
-                    className="ml-auto size-10 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="ms-auto size-11 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     variant="ghost"
                     size="icon"
                     aria-label={`Remove ${row.name}`}
@@ -453,7 +453,7 @@ export function CartSheet() {
                 >
                     <ShoppingBag className="size-6" />
                     {count > 0 && (
-                        <span className="absolute bottom-0.5 right-0.5 min-w-4 rounded-full bg-palace-red px-0.5 text-center text-[10px] font-bold leading-4 text-white">
+                        <span className="absolute end-0.5 bottom-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-palace-red px-1 text-center text-[11px] leading-none font-bold text-white tabular-nums">
                             <Quantity value={count} />
                         </span>
                     )}

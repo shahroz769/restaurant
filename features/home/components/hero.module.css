@@ -55,14 +55,14 @@
 }
 .copy {
     position: relative;
-    margin-left: var(--inset);
+    margin-inline-start: var(--inset);
     padding-block: 6.5rem 6rem;
 }
 .kicker {
     display: flex;
     align-items: center;
     gap: .8em;
-    font-size: clamp(.625rem, .84vw, .875rem);
+    font-size: clamp(.75rem, .84vw, .875rem);
     text-transform: uppercase;
     font-weight: 600;
     letter-spacing: .15em;
@@ -95,7 +95,8 @@
     align-items: center;
     gap: 1.25rem;
     border-radius: 999px;
-    padding: .95rem 1.6rem;
+    padding-block: .95rem;
+    padding-inline: 1.6rem 1.4rem;
     margin-top: clamp(1.5rem, 4vh, 3rem);
     color: #281305;
     background: #fff9ed;
@@ -199,7 +200,7 @@
         height: min(100%, 101vw);
         mask-image: linear-gradient(transparent, black 10%, black 90%, transparent);
     }
-    .kicker { font-size: .6rem; }
+    .kicker { font-size: .75rem; }
 }
 @media (width < 48rem) and (max-aspect-ratio: 6/5) {
     .hero { container-type: size; container-name: cover; }

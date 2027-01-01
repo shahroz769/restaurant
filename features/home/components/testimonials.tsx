@@ -27,7 +27,7 @@ const reviews = [
 
 export default function Testimonials() {
     return (
-        <section id="testimonials" className="pb-16">
+        <section id="testimonials" className="py-8 md:py-10">
             <SectionHeader sub="Testimonials">What Our Customers Say</SectionHeader>
             <div className="category-pictures mt-12 overflow-hidden motion-reduce:overflow-x-auto">
                 <div data-marquee="" className="flex w-max motion-safe:animate-[marquee_48s_linear_infinite] hover:[animation-play-state:paused] active:[animation-play-state:paused]">
@@ -38,7 +38,7 @@ export default function Testimonials() {
                             <article
                                 key={index}
                                 aria-hidden={repeated}
-                                className={`mx-4 flex w-[min(82vw,400px)] flex-col gap-4 rounded-lg bg-gray-50 p-6 text-sm text-card-foreground dark:bg-card ${repeated ? 'motion-reduce:hidden' : ''}`}
+                                className={`mx-4 flex w-[min(82vw,400px)] flex-col gap-4 rounded-2xl bg-gray-50 p-6 text-sm text-card-foreground dark:bg-card ${repeated ? 'motion-reduce:hidden' : ''}`}
                             >
                                 <blockquote className="grow text-gray-600 dark:text-muted-foreground">
                                     <h3

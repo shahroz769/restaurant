@@ -210,7 +210,7 @@ export default function Checkout() {
                     - CASH ON DELIVERY -
                 </p>
                 <h1
-                    className={`text-balance text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}
+                    className={`text-balance text-4xl leading-[1.1] font-bold tracking-[-0.02em] md:text-5xl ${pangaiaBold.className}`}
                 >
                     Checkout
                 </h1>
@@ -339,7 +339,7 @@ export default function Checkout() {
                         <Button
                             type="submit"
                             size="lg"
-                            className="h-12 w-full rounded-full bg-action text-base font-semibold text-action-foreground hover:bg-action/90"
+                            className="h-12 w-full rounded-full bg-action text-base font-semibold text-action-foreground tabular-nums hover:bg-action/90"
                             disabled={!online || busy || saving || (!manual && !config.accepting)}
                         >
                             {busy
@@ -374,9 +374,7 @@ export default function Checkout() {
                             {itemCount} {itemCount === 1 ? 'item' : 'items'}
                         </span>
                     </div>
-                    <div className="[&_button]:size-10">
-                        <CartLines />
-                    </div>
+                    <CartLines />
                     <div className="mt-4 border-t pt-4">
                         <Total />
                     </div>

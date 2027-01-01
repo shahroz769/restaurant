@@ -65,7 +65,8 @@ function NavigationMenu() {
                             setCartOpen(true);
                         }}
                     >
-                        <ShoppingBag className="size-5 text-primary" /> Cart ({count})
+                        <ShoppingBag className="size-5 text-primary" /> Cart (
+                        <span className="tabular-nums">{count}</span>)
                     </button>
                     <ThemeToggle />
                 </nav>

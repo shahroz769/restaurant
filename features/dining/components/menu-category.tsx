@@ -9,7 +9,10 @@ function MenuCategoryTitle({ categoryTitle }: { categoryTitle: string }) {
     const id = categoryId(categoryTitle);
 
     return (
-        <div id={id} className="scroll-mt-20 sm:scroll-mt-24 flex items-center gap-4 w-full">
+        <div
+            id={id}
+            className="scroll-mt-[calc(5.75rem+env(safe-area-inset-top))] flex w-full items-center gap-4"
+        >
             <h2
                 className={`${zcoolBold.className} text-xl md:text-2xl font-bold tracking-widest wrap-anywhere`}
             >
@@ -33,9 +36,9 @@ function MenuItem({
     return (
         <article
             id={`dish-${menuItem.productId}`}
-            className="group flex h-[var(--card-height)] w-full scroll-mt-24 items-center gap-3 overflow-hidden rounded-2xl bg-white/75 pr-3 text-sm text-card-foreground dark:bg-card"
+            className="group flex h-[var(--card-height)] w-full scroll-mt-[calc(5.75rem+env(safe-area-inset-top))] items-center gap-3 overflow-hidden rounded-[20px] bg-white/75 p-2 pe-3 text-sm text-card-foreground dark:bg-card"
         >
-            <div className="relative my-2.5 ml-2.5 size-[calc(var(--card-height)-20px)] shrink-0 overflow-hidden rounded-xl bg-muted">
+            <div className="relative size-[calc(var(--card-height)-16px)] shrink-0 overflow-hidden rounded-xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
                 <Image
                     src={menuItem.image}
                     thumbhash={menuItem.thumbhash}
@@ -47,20 +50,20 @@ function MenuItem({
                     loading={priority ? 'eager' : 'lazy'}
                     fetchPriority={priority ? 'low' : undefined}
                     decoding="async"
-                    sizes="(min-width: 640px) 140px, 124px"
+                    sizes="(min-width: 640px) 152px, 136px"
                     alt={menuItem.engName}
                     className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-105"
                 />
                 {label && menuItem.price !== null && (
                     <span
-                        className={`absolute top-2 left-2 inline-flex h-5 items-center rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap shadow-sm ${badgeColors[label]}`}
+                        className={`absolute top-2 start-2 inline-flex h-5 items-center rounded-full px-2 py-0.5 text-xs leading-none font-semibold whitespace-nowrap shadow-sm ${badgeColors[label]}`}
                     >
                         {label}
                     </span>
                 )}
             </div>
             <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-                <h3 className="line-clamp-2 text-lg md:text-xl leading-5 sm:leading-6 font-semibold text-gray-800 dark:text-card-foreground">
+                <h3 className="line-clamp-2 text-lg leading-[1.2] font-semibold text-gray-800 md:text-xl dark:text-card-foreground">
                     {menuItem.engName}
                 </h3>
                 {menuItem.description.length > 60 ? (
@@ -68,17 +71,17 @@ function MenuItem({
                         type="button"
                         data-dish-desc=""
                         aria-expanded="false"
-                        className="min-w-0 line-clamp-2 cursor-pointer rounded-sm text-left text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                        className="min-w-0 line-clamp-2 cursor-pointer rounded-sm text-start text-sm leading-[1.4] text-gray-600 wrap-anywhere focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:text-base dark:text-muted-foreground"
                     >
                         {menuItem.description}
                     </button>
                 ) : (
-                    <p className="min-w-0 line-clamp-2 text-sm md:text-base leading-snug text-gray-600 dark:text-muted-foreground wrap-anywhere">
+                    <p className="min-w-0 line-clamp-2 text-sm leading-[1.4] text-gray-600 wrap-anywhere md:text-base dark:text-muted-foreground">
                         {menuItem.description}
                     </p>
                 )}
-                <div className="flex items-center justify-between gap-1">
-                    <p className="text-sm md:text-base font-bold text-gray-800 dark:text-price">
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                    <p className="text-sm font-bold text-gray-800 tabular-nums md:text-base dark:text-price">
                         {money(menuItem.price, currency)}
                     </p>
                     {menuItem.price !== null && (
@@ -88,19 +91,19 @@ function MenuItem({
                             data-add-dish={menuItem.productId}
                             aria-haspopup="dialog"
                             aria-label={`Add ${menuItem.engName} to cart`}
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-action text-action-foreground transition-[background-color,opacity,transform] outline-none select-none hover:bg-action/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-action text-action-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out)] outline-none select-none hover:bg-action/80 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.96]"
                         >
                             <svg
                                 aria-hidden="true"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth={2}
+                                strokeWidth={2.5}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 className="pointer-events-none size-5"
                             >
-                                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12M9 21a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm11 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" />
+                                <path d="M12 5v14M5 12h14" />
                             </svg>
                         </button>
                     )}
@@ -122,7 +125,7 @@ export default function MenuCategory({
     first?: boolean;
 }) {
     return (
-        <section className="w-full px-4 md:px-6 lg:px-8 my-6 md:my-8 lg:my-12">
+        <section className="w-full px-4 py-6 md:px-6 md:py-8 lg:px-8">
             <div className="max-w-7xl mx-auto flex flex-col gap-6 md:gap-8">
                 <MenuCategoryTitle categoryTitle={category} />
                 <div

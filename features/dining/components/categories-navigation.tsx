@@ -217,11 +217,11 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                 aria-label="Menu categories"
                 className="category-strip floating-nav relative mx-auto p-1.5 pointer-events-auto"
             >
-                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
+                <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-1 sm:grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] sm:gap-2">
                     <Button
                         size="icon"
                         disabled={!canScrollLeft}
-                        className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
+                        className="size-9 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
                         onClick={() => step(-1)}
                         aria-label="Scroll left"
                     >
@@ -271,7 +271,7 @@ export default function CategoriesNavigation({ categories }: { categories: reado
                     <Button
                         size="icon"
                         disabled={!canScrollRight}
-                        className="size-8 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
+                        className="size-9 sm:size-10 justify-self-center rounded-full bg-white/10 text-palace-yellow hover:bg-palace-red hover:text-white disabled:opacity-30"
                         onClick={() => step(1)}
                         aria-label="Scroll right"
                     >

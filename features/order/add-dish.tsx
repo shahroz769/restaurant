@@ -179,7 +179,7 @@ function DishOptions({ dish, close }: { dish: Dish; close: () => void }) {
                             maxLength={300}
                             placeholder="Any special requests?"
                             value={notes}
-                            className="rounded-xl px-4 py-3"
+                            className="rounded-2xl px-4 py-3"
                             onChange={(e) => setNotes(e.target.value)}
                         />
                     </Field>
@@ -293,19 +293,19 @@ export default function AddDish({ dish }: { dish: Dish }) {
             data-add-dish={dish.productId}
             aria-haspopup="dialog"
             aria-label={`Add ${dish.engName} to cart`}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-action text-action-foreground transition-[background-color,opacity,transform] outline-none select-none hover:bg-action/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-action text-action-foreground transition-[background-color,opacity,transform] duration-150 ease-[var(--ease-out)] outline-none select-none hover:bg-action/80 focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.96]"
         >
             <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={2}
+                strokeWidth={2.5}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="pointer-events-none size-5"
             >
-                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12M9 21a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm11 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z" />
+                <path d="M12 5v14M5 12h14" />
             </svg>
         </button>
     );

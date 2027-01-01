@@ -28,13 +28,13 @@ export default async function PrivacyPage() {
                             {config.brand}
                         </p>
                         <h1
-                            className={`text-balance text-3xl leading-tight font-bold md:text-4xl ${pangaiaBold.className}`}
+                            className={`text-balance text-3xl leading-[1.1] font-bold tracking-[-0.02em] md:text-4xl ${pangaiaBold.className}`}
                         >
                             Privacy notice
                         </h1>
                     </div>
                 </div>
-                <div className="space-y-6 text-sm leading-relaxed text-muted-foreground text-pretty">
+                <div className="max-w-[65ch] space-y-6 text-[15px] leading-relaxed text-muted-foreground text-pretty">
                     <section className="space-y-2">
                         <h2
                             className={`text-balance text-xl font-bold text-foreground ${pangaiaMedium.className}`}

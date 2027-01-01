@@ -92,7 +92,7 @@ export default function DishDescription({ text }: { text: string }) {
             type="button"
             data-dish-desc=""
             aria-expanded="false"
-            className="min-w-0 line-clamp-2 cursor-pointer rounded-sm text-left text-sm leading-snug text-gray-600 wrap-anywhere focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:text-base dark:text-muted-foreground"
+            className="min-w-0 line-clamp-2 cursor-pointer rounded-sm text-start text-sm leading-[1.4] text-gray-600 wrap-anywhere focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:text-base dark:text-muted-foreground"
         >
             {text}
         </button>

@@ -250,7 +250,9 @@ export default function Hero({ brand }: { brand: string }) {
                             }}
                         />
                     ))}
-                    <span className="ml-2 text-sm font-medium text-white/80">0{slides.length}</span>
+                    <span className="ml-2 text-sm font-medium text-white/80 tabular-nums">
+                        0{slides.length}
+                    </span>
                     {!reduced && (
                         <button
                             type="button"

@@ -56,7 +56,7 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
                 </div>
                 <div className="self-center p-8 text-white">
                     <h2
-                        className={`mb-4 text-balance text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}
+                        className={`mb-4 text-balance text-4xl leading-[1.1] font-bold tracking-[-0.02em] md:text-5xl ${pangaiaBold.className}`}
                     >
                         Home delivery
                     </h2>
@@ -96,7 +96,7 @@ export default function DeliverySection({ photo }: { photo: Store['config']['del
                             spellCheck={false}
                             enterKeyHint="search"
                             aria-describedby="delivery-number-hint"
-                            className="h-11 font-mono uppercase"
+                            className="h-12 rounded-xl px-4 font-mono uppercase"
                         />
                         <FieldDescription id="delivery-number-hint" className="text-xs">
                             24-character hex code from your confirmation.

@@ -53,7 +53,7 @@ export default function Track({ searchParams }: { searchParams: TrackSearchParam
                     - LIVE ORDER STATUS -
                 </p>
                 <h1
-                    className={`text-balance text-4xl font-bold md:text-5xl ${pangaiaBold.className}`}
+                    className={`text-balance text-4xl leading-[1.1] font-bold tracking-[-0.02em] md:text-5xl ${pangaiaBold.className}`}
                 >
                     Track your order
                 </h1>
@@ -121,7 +121,7 @@ async function TrackResults({ searchParams }: { searchParams: TrackSearchParams 
                         <div className="relative flex-1">
                             <Search
                                 aria-hidden
-                                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+                                className="pointer-events-none absolute top-1/2 start-4 size-4 -translate-y-1/2 text-muted-foreground"
                             />
                             <Input
                                 id="number"
@@ -136,7 +136,7 @@ async function TrackResults({ searchParams }: { searchParams: TrackSearchParams 
                                 aria-describedby="number-hint"
                                 defaultValue={number}
                                 placeholder="e.g. A1B2C3D4E5F6…"
-                                className="h-12 rounded-full pl-11 pr-4 font-mono text-sm tracking-wider uppercase placeholder:normal-case"
+                                className="h-12 rounded-full ps-11 pe-4 font-mono text-base tracking-wider uppercase placeholder:normal-case md:text-sm"
                             />
                         </div>
                         <Button

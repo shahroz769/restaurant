@@ -57,7 +57,7 @@ export default function CategoryCarousel({
         <nav
             id="category-pictures"
             aria-label="Browse by category"
-            className="category-pictures mt-2 md:mt-5 flex w-full overflow-x-auto no-scrollbar px-4 sm:px-6 md:px-8 lg:px-12"
+            className="category-pictures mt-2 md:mt-5 flex w-full gap-3 overflow-x-auto no-scrollbar px-4 md:gap-4 md:px-6 lg:px-8"
         >
             {categories.map(({ id, name }, index) => {
                 const count = counts.get(id) ?? 0;
@@ -69,7 +69,7 @@ export default function CategoryCarousel({
                     <Link
                         key={id}
                         href={'#' + encodeURIComponent(categoryId(name))}
-                        className="group flex-[0_0_45%] sm:flex-[0_0_33.333%] md:flex-[0_0_25%] lg:flex-[0_0_20%] min-w-0 p-2 max-w-[200px]"
+                        className="group min-w-0 max-w-[184px] flex-[0_0_43%] sm:flex-[0_0_31%] md:flex-[0_0_23%] lg:flex-[0_0_18.5%]"
                     >
                         <div className="@container flex h-full flex-col items-center gap-1.5 rounded-3xl bg-linear-to-t from-card to-secondary px-2 py-4 text-center">
                             <div className="relative aspect-square w-full shrink-0 overflow-hidden">
@@ -94,12 +94,12 @@ export default function CategoryCarousel({
                             />
                             <span
                                 title={name}
-                                className={`w-full truncate text-xl leading-7 font-bold tracking-widest text-foreground group-hover:text-primary ${zcoolBold.className}`}
+                                className={`w-full truncate text-xl leading-[1.2] font-bold tracking-widest text-foreground group-hover:text-primary ${zcoolBold.className}`}
                                 style={{ fontSize: `min(1.25rem, ${120 / Math.max(1, label.length)}cqw)` }}
                             >
                                 {label}
                             </span>
-                            <span className="text-xs font-semibold text-primary group-hover:text-foreground">
+                            <span className="text-xs font-semibold text-primary tabular-nums group-hover:text-foreground">
                                 {count} {count === 1 ? 'PRODUCT' : 'PRODUCTS'}
                             </span>
                         </div>

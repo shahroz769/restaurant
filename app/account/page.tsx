@@ -94,7 +94,7 @@ async function AccountContent({ searchParams }: { searchParams: AccountSearchPar
                                 - {store.config.brand} -
                             </p>
                             <h1
-                                className={`text-balance text-4xl leading-tight font-bold md:text-5xl ${pangaiaBold.className}`}
+                                className={`text-balance text-4xl leading-[1.1] font-bold tracking-[-0.02em] md:text-5xl ${pangaiaBold.className}`}
                             >
                                 Order faster, track live
                             </h1>
@@ -173,7 +173,7 @@ async function AccountContent({ searchParams }: { searchParams: AccountSearchPar
     const initial = (actor.name || actor.email || 'U').trim().charAt(0).toUpperCase();
 
     return (
-        <section className="mx-auto flex min-h-[82svh] max-w-3xl flex-col gap-6 px-4 pt-6 pb-32 md:pt-12">
+        <section className="mx-auto flex min-h-[82svh] max-w-3xl flex-col gap-6 px-4 pt-14 pb-32 md:pt-12">
             <div className="rounded-3xl bg-card p-6 shadow-sm ring-1 ring-border/60 md:p-8">
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-4">
@@ -229,7 +229,9 @@ async function AccountContent({ searchParams }: { searchParams: AccountSearchPar
             </div>
 
             <div className="flex items-baseline justify-between gap-3 px-1">
-                <h2 className={`text-3xl font-bold ${pangaiaBold.className}`}>Order history</h2>
+                <h2 className={`text-balance text-3xl leading-[1.15] font-bold tracking-[-0.02em] ${pangaiaBold.className}`}>
+                    Order history
+                </h2>
                 <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold tabular-nums ring-1 ring-border/60">
                     {history.length} {history.length === 1 ? 'order' : 'orders'}
                 </span>
@@ -278,7 +280,7 @@ async function AccountContent({ searchParams }: { searchParams: AccountSearchPar
                                 <Link
                                     className={cn(
                                         buttonVariants({ variant: 'outline', size: 'sm' }),
-                                        'h-10 rounded-full border-input/70 px-4',
+                                        'h-10 rounded-full border-input/70 ps-4 pe-3.5',
                                     )}
                                     href={`/track?number=${o.number}`}
                                 >

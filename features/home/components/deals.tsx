@@ -64,7 +64,7 @@ function AddDeal({ deal }: { deal: Deal }) {
             <Button
                 disabled={!ready || atLimit}
                 onClick={() => add(deal.cartItems)}
-                className="h-11 rounded-full px-5"
+                className="h-11 rounded-full px-5 tabular-nums"
             >
                 <ShoppingCart /> Add deal · {deal.price}
             </Button>
@@ -387,7 +387,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
             id="deal-carousel"
             aria-roledescription="carousel"
             aria-label="Deals"
-            className="mx-auto max-w-screen-2xl pb-12"
+            className="mx-auto max-w-screen-2xl py-8 md:py-10"
         >
             <SectionHeader sub="POPULAR COMBOS">Deals</SectionHeader>
             <div className={deals.length > 4 ? 'category-pictures mt-8 overflow-hidden' : 'mt-8 overflow-hidden'}>
@@ -403,9 +403,9 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
                             role="group"
                             aria-roledescription="slide"
                             aria-label={`${index + 1} of ${deals.length}`}
-                            className="group flex min-w-0 flex-[0_0_100%] flex-col items-center text-center sm:basis-1/2 sm:px-2 md:basis-1/3 lg:basis-1/4"
+                            className="group flex min-w-0 flex-[0_0_100%] flex-col items-center px-4 text-center sm:basis-1/2 sm:px-2 md:basis-1/3 lg:basis-1/4"
                         >
-                            <div className="relative mb-4 h-52 w-full overflow-hidden rounded-md bg-muted sm:h-72">
+                            <div className="relative mb-4 h-52 w-full overflow-hidden rounded-2xl bg-muted outline outline-1 -outline-offset-1 outline-black/10 sm:h-72 dark:outline-white/10">
                                 <Image
                                     src={deal.image}
                                     thumbhash={deal.thumbhash}
@@ -422,7 +422,7 @@ function DealCarousel({ deals }: { deals: Deal[] }) {
                                 />
                             </div>
                             <h3 className="text-xl font-semibold">{deal.title}</h3>
-                            <p className="mt-2 grow px-8 text-base font-semibold text-muted-foreground sm:px-3">
+                            <p className="mt-2 grow px-2 text-base font-semibold text-muted-foreground sm:px-3">
                                 {deal.items.map((item) => item.name).join(' • ')}
                             </p>
                             <div className="mt-4">

@@ -30,16 +30,22 @@
     html {
         overscroll-behavior-y: none;
     }
-    @media (pointer: coarse) {
-        input:not([type='checkbox'], [type='radio']),
-        textarea,
-        select {
-            font-size: max(1rem, 16px);
-        }
-        :is(.order-drawer, .nav-options, .category-strip) :is(button, a) {
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
+}
+html {
+    scroll-padding-block-start: calc(5.5rem + env(safe-area-inset-top));
+}
+@media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio']),
+    textarea,
+    select {
+        font-size: max(1rem, 16px);
+    }
+    :is(button, a[href], [role='button']) {
+        -webkit-tap-highlight-color: transparent;
+    }
+    :is(button, [role='button'], .order-drawer a, .nav-options a, .category-strip a) {
+        user-select: none;
+        -webkit-user-select: none;
     }
 }
 .category-anchor {
@@ -298,7 +304,7 @@
 }
 
 .menu-grid {
-    --card-height: 9rem;
+    --card-height: 9.5rem;
     --grid-gap: 1.5rem;
     --rows: var(--items);
     content-visibility: auto;
@@ -311,7 +317,7 @@
     contain-intrinsic-block-size: var(--grid-height);
     gap: var(--grid-gap);
     @media (width >= 40rem) {
-        --card-height: 10rem;
+        --card-height: 10.5rem;
     }
     @media (width >= 48rem) {
         --grid-gap: 2rem;
@@ -500,6 +506,7 @@
         --background: #fff;
         --foreground: #251e19;
         --radius: 0.5rem;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
     :root {
         color-scheme: light;

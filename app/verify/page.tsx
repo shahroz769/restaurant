@@ -123,7 +123,9 @@ async function VerifyContent({ searchParams }: { searchParams: VerifySearchParam
                     <p className="mb-2 text-xs font-semibold tracking-wider text-primary uppercase">
                         - ADMIN SECURITY -
                     </p>
-                    <h1 className={`text-balance text-3xl font-bold ${pangaiaBold.className}`}>
+                    <h1
+                        className={`text-balance text-3xl leading-[1.1] font-bold tracking-[-0.02em] ${pangaiaBold.className}`}
+                    >
                         {uri ? 'Set up 2FA' : 'Verify your login'}
                     </h1>
                     <p className="mt-2 text-sm text-muted-foreground text-pretty">

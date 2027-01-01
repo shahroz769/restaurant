@@ -27,7 +27,7 @@ export default async function Home() {
         <>
             <Hero brand={config.brand} />
             <Marquee brand={config.brand} />
-            <section id="menu" className="pb-10 pt-4 md:pt-8">
+            <section id="menu" className="py-8 md:py-10">
                 <SectionHeader sub="BROWSE BY CATEGORY">Menu</SectionHeader>
                 {categories.length > 0 && (
                     <>
